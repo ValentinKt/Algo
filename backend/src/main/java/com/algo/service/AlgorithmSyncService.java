@@ -3,12 +3,15 @@ package com.algo.service;
 import com.algo.base.Algorithm;
 import com.algo.entity.AlgorithmEntity;
 import com.algo.repository.AlgorithmRepository;
+import com.algo.utils.IO;
 import jakarta.annotation.PostConstruct;
+import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-
+/// # AlgorithmSyncService
+///
+/// Service responsable de la synchronisation des algorithmes disponibles avec la base de données.
 @Service
 public class AlgorithmSyncService {
 
@@ -20,11 +23,12 @@ public class AlgorithmSyncService {
         this.algorithms = algorithms;
     }
 
+    /// Synchronise les algorithmes au démarrage de l'application.
     @PostConstruct
     @Transactional
     public void syncAlgorithms() {
-        for (Algorithm algo : algorithms) {
-            AlgorithmEntity entity = new AlgorithmEntity(
+        for (var algo : algorithms) {
+            var entity = new AlgorithmEntity(
                 algo.getId(),
                 algo.getName(),
                 algo.getDescription(),
@@ -32,6 +36,6 @@ public class AlgorithmSyncService {
             );
             repository.save(entity);
         }
-        System.out.println("Synchronisation de " + algorithms.size() + " algorithmes terminée.");
+        IO.println("Synchronisation de " + algorithms.size() + " algorithmes terminée.");
     }
 }
