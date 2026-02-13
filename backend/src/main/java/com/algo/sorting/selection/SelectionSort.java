@@ -40,9 +40,9 @@ public class SelectionSort implements Algorithm {
 
     @Override
     public Object execute(Map<String, Object> params, Consumer<AlgorithmStep> stepListener) {
-        int[] input = (int[]) params.get("input");
+        var input = (int[]) params.get("input");
         if (input == null) return null;
-        int[] result = input.clone();
+        var result = input.clone();
         sort(result, stepListener);
         return result;
     }
@@ -50,10 +50,11 @@ public class SelectionSort implements Algorithm {
     /// Méthode pour trier un tableau en utilisant le tri par sélection.
     /// 
     /// ### Complexité
-    /// - **Temporelle** : `O(n²)` dans tous les cas.
+    /// - **Temporelle** : `O(n²)`
+    /// - **Spatiale** : `O(1)`
     /// 
-    /// - **param** `array` le tableau d'entiers à trier.
-    /// - **param** `stepListener` listener pour la visualisation.
+    /// @param array le tableau d'entiers à trier.
+    /// @param stepListener listener pour la visualisation.
     public void sort(int[] array, Consumer<AlgorithmStep> stepListener) {
         var length = array.length;
         var stepCount = 0;
