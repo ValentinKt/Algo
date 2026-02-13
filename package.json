@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Algorithm Visualizer with Spring Boot 4.0.2 (Java 25) and React (Vite)",
   "scripts": {
-    "start:backend": "cd backend && mvn spring-boot:run",
+    "start:backend": "cd backend && mvn spring-boot:run -Dmaven.test.skip=true",
     "start:frontend": "cd frontend && npm run dev",
     "db:up": "docker-compose up -d",
     "db:down": "docker-compose down",
