@@ -23,6 +23,27 @@ graph TD
     NotFound --> End
 ```
 
+## Pseudo-code
+
+```text
+fonction rechercheBinaire(Tableau T, cible)
+    bas ← 0
+    haut ← taille de T - 1
+    
+    tant que bas <= haut
+        milieu ← bas + (haut - bas) / 2
+        si T[milieu] == cible alors
+            retourner milieu
+        sinon si T[milieu] < cible alors
+            bas ← milieu + 1
+        sinon
+            haut ← milieu - 1
+        fin si
+    fin tant que
+    retourner -1
+fin fonction
+```
+
 1. Commencer par l'intervalle couvrant toute la liste triée.
 2. Si la valeur de l'élément à chercher est inférieure à l'élément au milieu de l'intervalle, restreindre l'intervalle à la moitié inférieure.
 3. Sinon, si la valeur est supérieure, restreindre l'intervalle à la moitié supérieure.

@@ -19,6 +19,20 @@ graph TD
     NotFound --> End
 ```
 
+## Pseudo-code
+
+```text
+fonction rechercheLineaire(Tableau T, cible)
+    n ← taille de T
+    pour i allant de 0 à n-1
+        si T[i] == cible alors
+            retourner i
+        fin si
+    fin pour
+    retourner -1
+fin fonction
+```
+
 1. On commence par le premier élément du tableau.
 2. On compare l'élément actuel avec la valeur recherchée.
 3. Si les valeurs correspondent, on renvoie l'index actuel.
