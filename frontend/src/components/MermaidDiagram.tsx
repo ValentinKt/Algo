@@ -72,24 +72,26 @@ const MermaidDiagram: React.FC<MermaidDiagramProps> = ({ chart }) => {
           zoomRef.current = zoom;
           svgD3.call(zoom);
 
-          // Initial fit
-          const container = containerRef.current;
-          const { width: containerWidth, height: containerHeight } = container.getBoundingClientRect();
-          const bbox = (g.node() as SVGGElement).getBBox();
-          
-          const scale = Math.min(
-            (containerWidth - 40) / bbox.width,
-            (containerHeight - 40) / bbox.height,
-            1
-          );
+          // Initial fit with a small delay to ensure accurate bbox
+          setTimeout(() => {
+            if (!containerRef.current) return;
+            const container = containerRef.current;
+            const { width: containerWidth, height: containerHeight } = container.getBoundingClientRect();
+            const bbox = (g.node() as SVGGElement).getBBox();
+            
+            const scale = Math.min(
+              (containerWidth - 60) / bbox.width,
+              (containerHeight - 60) / bbox.height
+            );
 
-          const tx = (containerWidth - bbox.width * scale) / 2 - bbox.x * scale;
-          const ty = (containerHeight - bbox.height * scale) / 2 - bbox.y * scale;
+            const tx = (containerWidth - bbox.width * scale) / 2 - bbox.x * scale;
+            const ty = (containerHeight - bbox.height * scale) / 2 - bbox.y * scale;
 
-          svgD3.call(
-            zoom.transform,
-            d3Zoom.zoomIdentity.translate(tx, ty).scale(scale)
-          );
+            svgD3.call(
+              zoom.transform,
+              d3Zoom.zoomIdentity.translate(tx, ty).scale(scale)
+            );
+          }, 50);
         }
       } catch (error) {
         console.error('Failed to render mermaid diagram:', error);
@@ -125,9 +127,8 @@ const MermaidDiagram: React.FC<MermaidDiagramProps> = ({ chart }) => {
       const bbox = (svg.select('g').node() as SVGGElement).getBBox();
       
       const scale = Math.min(
-        (containerWidth - 40) / bbox.width,
-        (containerHeight - 40) / bbox.height,
-        1 // Don't scale up more than 100%
+        (containerWidth - 60) / bbox.width,
+        (containerHeight - 60) / bbox.height
       );
 
       const tx = (containerWidth - bbox.width * scale) / 2 - bbox.x * scale;

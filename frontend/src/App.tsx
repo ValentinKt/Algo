@@ -252,7 +252,7 @@ function App() {
                   </div>
                   <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100 uppercase tracking-wider">Flux Logique</h3>
                 </div>
-                <Card className="h-[400px] border-zinc-200/60 shadow-sm overflow-hidden bg-white/50 backdrop-blur-sm">
+                <Card className="h-[600px] border-zinc-200/60 shadow-sm overflow-hidden bg-white/50 backdrop-blur-sm">
                   {selectedAlgo.mermaid ? (
                     <MermaidDiagram chart={selectedAlgo.mermaid} />
                   ) : (
