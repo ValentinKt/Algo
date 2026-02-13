@@ -5,10 +5,12 @@ package com.algo.sorting.shell;
 
 
 import com.algo.base.Algorithm;
+import com.algo.model.AlgorithmStep;
 import static com.algo.utils.ColorUtils.*;
 import com.algo.utils.IO;
 import java.util.Arrays;
 import java.util.Map;
+import java.util.function.Consumer;
 import org.springframework.stereotype.Component;
 
 /// # ShellSort
@@ -18,6 +20,8 @@ import org.springframework.stereotype.Component;
 /// éloignés grâce à un concept d'écart (**gap**).
 @Component
 public class ShellSort implements Algorithm {
+
+    private int stepCount = 0;
 
     @Override
     public String getId() {
@@ -40,11 +44,24 @@ public class ShellSort implements Algorithm {
     }
 
     @Override
-    public Object execute(Map<String, Object> params) {
-        int[] input = (int[]) params.get("input");
+    public Object execute(Map<String, Object> params, Consumer<AlgorithmStep> stepListener) {
+        var input = (int[]) params.get("input");
         if (input == null) return null;
-        int[] result = input.clone();
-        sort(result);
+        var result = input.clone();
+        this.stepCount = 0;
+
+        stepListener.accept(new AlgorithmStep(
+            getId(), ++stepCount, "État initial", 
+            Map.of("array", result.clone()), "ARRAY"
+        ));
+        
+        sort(result, stepListener);
+        
+        stepListener.accept(new AlgorithmStep(
+            getId(), ++stepCount, "Tri terminé", 
+            Map.of("array", result.clone()), "ARRAY"
+        ));
+        
         return result;
     }
 
@@ -52,8 +69,13 @@ public class ShellSort implements Algorithm {
     /// Le tableau est trié par étapes avec des écarts décroissants (séquence de Knuth ou autre).
     /// Ici on utilise la séquence simple : `length/2, length/4, ..., 1`.
     /// 
-    /// - **param** `array` le tableau d'entiers à trier.
-    public void sort(int[] array) {
+    /// ### Complexité
+    /// - **Temporelle** : `O(n log n)` à `O(n²)` selon la séquence d'écarts
+    /// - **Spatiale** : `O(1)`
+    ///
+    /// @param array le tableau d'entiers à trier.
+    /// @param stepListener listener pour la visualisation.
+    public void sort(int[] array, Consumer<AlgorithmStep> stepListener) {
         var length = array.length;
         IO.println(colorize("Début du tri Shell sur : %s".formatted(Arrays.toString(array)), ANSI_BLUE));
 
@@ -68,27 +90,33 @@ public class ShellSort implements Algorithm {
 
                 IO.println(colorize("  Comparaison de %d (index %d)".formatted(currentValue, currentIndex), ANSI_CYAN));
 
+                stepListener.accept(new AlgorithmStep(
+                    getId(), ++stepCount, "Comparaison avec gap " + gapSize, 
+                    Map.of("array", array.clone(), "currentIndex", currentIndex, "gap", gapSize, "comparing", new int[]{currentIndex, comparisonIndex - gapSize}), "ARRAY"
+                ));
+
                 // Décaler les éléments précédemment triés jusqu'à trouver la bonne position pour currentValue
                 while (comparisonIndex >= gapSize && array[comparisonIndex - gapSize] > currentValue) {
                     IO.println("    -> %d est plus grand que %d. Déplacement de %d vers la droite.".formatted(array[comparisonIndex - gapSize], currentValue, array[comparisonIndex - gapSize]));
                     array[comparisonIndex] = array[comparisonIndex - gapSize];
                     comparisonIndex -= gapSize;
+
+                    stepListener.accept(new AlgorithmStep(
+                        getId(), ++stepCount, "Déplacement de l'élément (gap " + gapSize + ")", 
+                        Map.of("array", array.clone(), "swapped", true), "ARRAY"
+                    ));
                 }
                 
                 // Placer currentValue à sa position correcte
                 array[comparisonIndex] = currentValue;
-                if (comparisonIndex != currentIndex) {
-                    IO.println(colorize("    Insertion de %d à l'index %d".formatted(currentValue, comparisonIndex), ANSI_GREEN));
-                }
-                IO.println("  État actuel : %s".formatted(Arrays.toString(array)));
+                IO.println("    -> Placement de %d à l'index %d".formatted(currentValue, comparisonIndex));
             }
         }
-        IO.println(colorize("\nTri Shell terminé : %s".formatted(Arrays.toString(array)), ANSI_BLUE));
     }
 
     void main() {
         var numbers = new int[]{12, 34, 54, 2, 3};
         var shellSorter = new ShellSort();
-        shellSorter.sort(numbers);
+        shellSorter.sort(numbers, step -> {});
     }
 }
