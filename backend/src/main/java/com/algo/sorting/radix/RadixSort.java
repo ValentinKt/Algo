@@ -5,10 +5,12 @@ package com.algo.sorting.radix;
 
 
 import com.algo.base.Algorithm;
+import com.algo.model.AlgorithmStep;
 import static com.algo.utils.ColorUtils.*;
 import com.algo.utils.IO;
 import java.util.Arrays;
 import java.util.Map;
+import java.util.function.Consumer;
 import org.springframework.stereotype.Component;
 
 /// # RadixSort
@@ -18,6 +20,8 @@ import org.springframework.stereotype.Component;
 /// chaque chiffre individuellement (unités, dizaines, centaines, etc.).
 @Component
 public class RadixSort implements Algorithm {
+
+    private int stepCount = 0;
 
     @Override
     public String getId() {
@@ -40,19 +44,32 @@ public class RadixSort implements Algorithm {
     }
 
     @Override
-    public Object execute(Map<String, Object> params) {
-        int[] input = (int[]) params.get("input");
+    public Object execute(Map<String, Object> params, Consumer<AlgorithmStep> stepListener) {
+        var input = (int[]) params.get("input");
         if (input == null) return null;
-        int[] result = input.clone();
-        sort(result);
+        var result = input.clone();
+        this.stepCount = 0;
+
+        stepListener.accept(new AlgorithmStep(
+            getId(), ++stepCount, "État initial", 
+            Map.of("array", result.clone()), "ARRAY"
+        ));
+        
+        sort(result, stepListener);
+        
+        stepListener.accept(new AlgorithmStep(
+            getId(), ++stepCount, "Tri terminé", 
+            Map.of("array", result.clone()), "ARRAY"
+        ));
+        
         return result;
     }
 
     /// Une fonction utilitaire pour obtenir la valeur maximale dans le tableau.
     /// Cette valeur détermine le nombre de chiffres à traiter (ex: si max=802, on traite 3 positions).
     /// 
-    /// - **param** `array` le tableau d'entiers.
-    /// - **return** la valeur maximale.
+    /// @param array le tableau d'entiers.
+    /// @return la valeur maximale.
     private int getMaxValue(int[] array) {
         var maxValue = array[0];
         for (var currentIndex = 1; currentIndex < array.length; currentIndex++) {
@@ -66,9 +83,10 @@ public class RadixSort implements Algorithm {
     /// Effectue le tri par comptage sur le tableau selon le chiffre représenté par l'exposant.
     /// Le tri par comptage utilisé ici doit être stable pour que le tri par base fonctionne correctement.
     /// 
-    /// - **param** `array` le tableau d'entiers.
-    /// - **param** `exponent` l'exposant (1 pour unités, 10 pour dizaines, 100 pour centaines, ...).
-    private void countingSortByDigit(int[] array, int exponent) {
+    /// @param array le tableau d'entiers.
+    /// @param exponent l'exposant (1 pour unités, 10 pour dizaines, 100 pour centaines, ...).
+    /// @param stepListener listener pour la visualisation.
+    private void countingSortByDigit(int[] array, int exponent, Consumer<AlgorithmStep> stepListener) {
         var length = array.length;
         var outputArray = new int[length]; // Tableau de sortie temporaire
         var countArray = new int[10];      // 10 chiffres possibles (0-9)
@@ -82,6 +100,11 @@ public class RadixSort implements Algorithm {
             countArray[digitValue]++;
         }
         IO.println("  Tableau de comptage initial (fréquences) : %s".formatted(Arrays.toString(countArray)));
+
+        stepListener.accept(new AlgorithmStep(
+            getId(), ++stepCount, "Comptage des chiffres pour l'exposant " + exponent, 
+            Map.of("array", array.clone(), "exponent", exponent, "count", countArray.clone()), "ARRAY"
+        ));
 
         // 2. Transformer countArray en positions réelles dans le tableau de sortie
         for (var digitIndex = 1; digitIndex < 10; digitIndex++) {
@@ -99,15 +122,22 @@ public class RadixSort implements Algorithm {
         // 4. Copier le tableau de sortie dans le tableau original
         System.arraycopy(outputArray, 0, array, 0, length);
         IO.println(colorize("  Tableau après tri pour cet exposant : %s".formatted(Arrays.toString(array)), ANSI_GREEN));
+
+        stepListener.accept(new AlgorithmStep(
+            getId(), ++stepCount, "Fin du tri pour l'exposant " + exponent, 
+            Map.of("array", array.clone(), "exponent", exponent), "ARRAY"
+        ));
     }
 
     /// La fonction principale qui trie le tableau en utilisant le tri par base.
     /// 
     /// ### Complexité
     /// - **Temporelle** : `O(d * (n + k))` où `d` est le nombre de chiffres, `n` la taille du tableau, `k` la base (10).
-    /// 
-    /// - **param** `array` le tableau d'entiers à trier.
-    public void sort(int[] array) {
+    /// - **Spatiale** : `O(n + k)`
+    ///
+    /// @param array le tableau d'entiers à trier.
+    /// @param stepListener listener pour la visualisation.
+    public void sort(int[] array, Consumer<AlgorithmStep> stepListener) {
         if (array == null || array.length == 0) return;
 
         IO.println(colorize("Début du tri par base sur le tableau : %s".formatted(Arrays.toString(array)), ANSI_BLUE));
@@ -119,7 +149,7 @@ public class RadixSort implements Algorithm {
         // Effectuer un tri par comptage pour chaque position de chiffre (1, 10, 100...)
         for (var exponent = 1; maxValue / exponent > 0; exponent *= 10) {
             IO.println(colorize("\nEffectuer un tri par comptage pour chaque position de chiffre (1, 10, 100, ...), with exponent : %s".formatted(exponent), ANSI_BLUE));
-            countingSortByDigit(array, exponent);
+            countingSortByDigit(array, exponent, stepListener);
         }
 
         IO.println(colorize("\nTri par base terminé. Tableau trié : %s".formatted(Arrays.toString(array)), ANSI_BLUE));
@@ -128,6 +158,6 @@ public class RadixSort implements Algorithm {
     void main() {
         var radixSorter = new RadixSort();
         var numbers = new int[]{170, 45, 75, 90, 802, 24, 2, 66, 1003, 4};
-        radixSorter.sort(numbers);
+        radixSorter.sort(numbers, step -> {});
     }
 }
