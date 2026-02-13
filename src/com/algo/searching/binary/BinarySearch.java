@@ -3,22 +3,24 @@ package com.algo.searching.binary;
 import static com.algo.utils.ColorUtils.*;
 import java.util.Arrays;
 
-/**
- * La classe BinarySearch implémente l'algorithme de recherche binaire.
- * Cet algorithme fonctionne sur un tableau TRIÉ en divisant répétitivement 
- * l'intervalle de recherche par deux.
- */
+/// La classe BinarySearch implémente l'algorithme de recherche binaire.
+/// Cet algorithme fonctionne sur un tableau TRIÉ en divisant répétitivement 
+/// l'intervalle de recherche par deux.
 public class BinarySearch {
 
-    /**
-     * Effectue une recherche binaire dans un tableau trié.
-     * Complexité temporelle : O(log n).
-     * 
-     * @param sortedArray le tableau d'entiers triés.
-     * @param targetValue la valeur à rechercher.
-     * @return l'index de la valeur recherchée, ou -1 si elle n'est pas présente.
-     */
-    public int search(int[] sortedArray, int targetValue) {
+    /// # BinarySearch
+///
+/// La classe BinarySearch implémente l'algorithme de recherche binaire.
+/// Cet algorithme recherche un élément dans un tableau **trié** en divisant
+/// répétitivement l'intervalle de recherche par deux.
+///
+/// ### Complexité
+/// - **Temporelle** : `O(log n)`
+///
+/// - **param** `sortedArray` le tableau d'entiers triés.
+/// - **param** `targetValue` la valeur à rechercher.
+/// - **return** l'index de la valeur recherchée, ou `-1` si elle n'est pas présente.
+public int search(int[] sortedArray, int targetValue) {
         var leftIndex = 0;
         var rightIndex = sortedArray.length - 1;
 
@@ -56,7 +58,7 @@ public class BinarySearch {
         return -1;
     }
 
-    public static void main(String[] args) {
+    void main() {
         var binarySearcher = new BinarySearch();
         var sortedNumbers = new int[]{2, 3, 4, 10, 40};
         var target = 10;

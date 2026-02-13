@@ -3,23 +3,24 @@ package com.algo.searching.jump;
 import static com.algo.utils.ColorUtils.*;
 import java.util.Arrays;
 
-/**
- * La classe JumpSearch implémente l'algorithme de recherche par saut (Jump Search).
- * Il fonctionne sur un tableau trié en sautant des blocs de taille fixe pour trouver
- * la zone où se situe la valeur, puis effectue une recherche linéaire dans ce bloc.
- */
+/// La classe JumpSearch implémente l'algorithme de recherche par saut (Jump Search).
+/// Il fonctionne sur un tableau trié en sautant des blocs de taille fixe pour trouver
+/// la zone où se situe la valeur, puis effectue une recherche linéaire dans ce bloc.
 public class JumpSearch {
 
-    /**
-     * Effectue une recherche par saut dans un tableau trié.
-     * La taille optimale du saut est √n.
-     * Complexité temporelle : O(√n).
-     * 
-     * @param sortedArray le tableau d'entiers triés.
-     * @param targetValue la valeur à rechercher.
-     * @return l'index de la valeur recherchée, ou -1 si elle n'est pas présente.
-     */
-    public int search(int[] sortedArray, int targetValue) {
+    /// # JumpSearch
+///
+/// La classe JumpSearch implémente l'algorithme de recherche par saut.
+/// Cet algorithme réduit le nombre de comparaisons en sautant des blocs
+/// de taille fixe dans un tableau **trié**.
+///
+/// ### Complexité
+/// - **Temporelle** : `O(√n)`
+///
+/// - **param** `sortedArray` le tableau d'entiers triés.
+/// - **param** `targetValue` la valeur à rechercher.
+/// - **return** l'index de la valeur recherchée, ou `-1` si elle n'est pas présente.
+public int search(int[] sortedArray, int targetValue) {
         var length = sortedArray.length;
         // Calcul de la taille du saut (racine carrée de la taille du tableau)
         var jumpStep = (int) Math.floor(Math.sqrt(length));
@@ -65,7 +66,7 @@ public class JumpSearch {
         return -1;
     }
 
-    public static void main(String[] args) {
+    void main() {
         var jumpSearcher = new JumpSearch();
         var sortedNumbers = new int[]{0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610};
         var target = 55;
