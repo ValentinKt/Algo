@@ -11,7 +11,7 @@ import {
   Settings2, Database, Share2, Cpu, History
 } from 'lucide-react';
 import TerminalOutput from './components/TerminalOutput';
-import { AlgorithmGraph } from './components/AlgorithmGraph';
+import MermaidDiagram from './components/MermaidDiagram';
 import { toast } from "sonner";
 import {
   Sheet,
@@ -244,20 +244,24 @@ function App() {
 
           <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
             <div className="xl:col-span-2 space-y-8">
-              {/* Algorithm Explorer Graph */}
+              {/* Flow Diagram Section */}
               <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-bold text-zinc-900 uppercase tracking-widest flex items-center gap-2">
-                    <Database className="h-4 w-4 text-teal-600" /> Explorateur de graphe
-                  </h3>
+                <div className="flex items-center gap-2">
+                  <div className="bg-teal-100 p-2 rounded-lg">
+                    <Share2 className="w-4 h-4 text-teal-700" />
+                  </div>
+                  <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100 uppercase tracking-wider">Flux Logique</h3>
                 </div>
-                <AlgorithmGraph 
-                  selectedId={selectedAlgo.id} 
-                  onSelectAlgorithm={(id) => {
-                    const algo = ALGORITHMS.find(a => a.id === id);
-                    if (algo) handleAlgoChange(algo);
-                  }} 
-                />
+                <Card className="h-[400px] border-zinc-200/60 shadow-sm overflow-hidden bg-white/50 backdrop-blur-sm">
+                  {selectedAlgo.mermaid ? (
+                    <MermaidDiagram chart={selectedAlgo.mermaid} />
+                  ) : (
+                    <div className="flex flex-col items-center justify-center h-full text-zinc-400 gap-4">
+                      <Share2 className="w-12 h-12 opacity-20" />
+                      <p className="text-sm font-medium">Aucun diagramme de flux disponible</p>
+                    </div>
+                  )}
+                </Card>
               </div>
 
               {/* Complexities Grid */}
