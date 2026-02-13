@@ -1,5 +1,6 @@
-import com.algo.utils.IO;
 package com.algo.sorting.radix;
+
+import com.algo.utils.IO;
 
 import static com.algo.utils.ColorUtils.*;
 import java.util.Arrays;

@@ -1,5 +1,8 @@
-import com.algo.utils.IO;
 package com.algo.utils;
+
+import com.algo.utils.IO;
+
+import com.algo.utils.IO;
 
 /// Utilitaire pour la coloration de la console à l'aide des codes ANSI.
 /// Cette classe fournit des constantes et des méthodes pour formater
