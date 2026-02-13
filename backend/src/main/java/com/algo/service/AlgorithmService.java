@@ -26,18 +26,23 @@ public class AlgorithmService {
         this.repository = repository;
         this.messagingTemplate = messagingTemplate;
         this.algorithmMap = new HashMap<>();
-        for (Algorithm algo : algorithms) {
+        for (var algo : algorithms) {
             this.algorithmMap.put(algo.getId(), algo);
         }
     }
 
+    /// Exécute un algorithme par son identifiant.
+    ///
+    /// @param algoId identifiant de l'algorithme.
+    /// @param input données d'entrée.
+    /// @return liste des logs d'exécution.
     public List<String> execute(String algoId, int[] input) {
         IO.startCapturing();
         
         try {
-            Algorithm algorithm = algorithmMap.get(algoId);
+            var algorithm = algorithmMap.get(algoId);
             if (algorithm != null) {
-                Map<String, Object> params = new HashMap<>();
+                var params = new HashMap<String, Object>();
                 params.put("input", input.clone());
                 // Handle special cases for targets if needed
                 if (algoId.contains("search")) {
@@ -45,7 +50,7 @@ public class AlgorithmService {
                 }
                 // Handle specific parameters for complex algorithms
                 if (algoId.equals("rat-in-a-maze")) {
-                    int[][] maze = {
+                    var maze = new int[][]{
                         {1, 0, 0, 0},
                         {1, 1, 0, 1},
                         {0, 1, 0, 0},
@@ -54,7 +59,7 @@ public class AlgorithmService {
                     params.put("maze", maze);
                 }
                 if (algoId.equals("sudoku-solver")) {
-                    int[][] sudoku = {
+                    var sudoku = new int[][]{
                         {3, 0, 6, 5, 0, 8, 4, 0, 0},
                         {5, 2, 0, 0, 0, 0, 0, 0, 0},
                         {0, 8, 7, 0, 0, 0, 0, 3, 1},
@@ -68,7 +73,7 @@ public class AlgorithmService {
                     params.put("sudoku", sudoku);
                 }
                 if (algoId.equals("graph-coloring")) {
-                    int[][] matrix = {
+                    var matrix = new int[][]{
                         {0, 1, 1, 1},
                         {1, 0, 1, 0},
                         {1, 1, 0, 1},
@@ -98,19 +103,19 @@ public class AlgorithmService {
             e.printStackTrace();
         }
 
-        List<String> logs = IO.stopCapturing();
+        var logs = IO.stopCapturing();
         
         // Save to DB
         try {
-            ExecutionLog log = new ExecutionLog();
+            var log = new ExecutionLog();
             log.setAlgorithmId(algoId);
-            Algorithm algorithm = algorithmMap.get(algoId);
+            var algorithm = algorithmMap.get(algoId);
             log.setAlgorithmName(algorithm != null ? algorithm.getName() : algoId);
             log.setInputData(Arrays.toString(input));
             log.setOutputLogs(logs.stream().collect(Collectors.joining("\n")));
             repository.save(log);
         } catch (Exception e) {
-            System.err.println("Erreur lors de la sauvegarde du log : " + e.getMessage());
+            IO.println("Erreur lors de la sauvegarde du log : " + e.getMessage());
         }
 
         return logs;
