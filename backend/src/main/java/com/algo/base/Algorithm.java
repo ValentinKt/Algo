@@ -1,6 +1,8 @@
 package com.algo.base;
 
 import java.util.Map;
+import java.util.function.Consumer;
+import com.algo.model.AlgorithmStep;
 
 /**
  * Interface de base pour tous les algorithmes.
@@ -32,5 +34,15 @@ public interface Algorithm {
      * @param params Map des paramètres d'entrée.
      * @return Résultat de l'exécution (optionnel).
      */
-    Object execute(Map<String, Object> params);
+    default Object execute(Map<String, Object> params) {
+        return execute(params, step -> {});
+    }
+
+    /**
+     * Exécute l'algorithme avec un listener pour la visualisation en temps réel.
+     * @param params Map des paramètres d'entrée.
+     * @param stepListener Callback appelé à chaque étape significative.
+     * @return Résultat de l'exécution (optionnel).
+     */
+    Object execute(Map<String, Object> params, Consumer<AlgorithmStep> stepListener);
 }

@@ -5,10 +5,9 @@ package com.algo.sorting.insertion;
 
 
 import com.algo.base.Algorithm;
-import static com.algo.utils.ColorUtils.*;
-import com.algo.utils.IO;
-import java.util.Arrays;
+import com.algo.model.AlgorithmStep;
 import java.util.Map;
+import java.util.function.Consumer;
 import org.springframework.stereotype.Component;
 
 /// # InsertionSort
@@ -41,49 +40,73 @@ public class InsertionSort implements Algorithm {
     }
 
     @Override
-    public Object execute(Map<String, Object> params) {
+    public Object execute(Map<String, Object> params, Consumer<AlgorithmStep> stepListener) {
         int[] input = (int[]) params.get("input");
         if (input == null) return null;
         int[] result = input.clone();
-        sort(result);
+        sort(result, stepListener);
         return result;
     }
 
     /// Méthode pour trier un tableau en utilisant le tri par insertion.
     /// 
     /// - **param** `array` le tableau d'entiers à trier.
-    public void sort(int[] array) {
+    /// - **param** `stepListener` listener pour la visualisation.
+    public void sort(int[] array, Consumer<AlgorithmStep> stepListener) {
         var length = array.length;
-        IO.println(colorize("Début du tri par insertion sur : %s".formatted(Arrays.toString(array)), ANSI_BLUE));
+        var stepCount = 0;
+
+        stepListener.accept(new AlgorithmStep(
+            getId(), ++stepCount, "État initial", 
+            Map.of("array", array.clone()), "ARRAY"
+        ));
 
         // On commence à partir du deuxième élément (index 1)
         for (var currentIndex = 1; currentIndex < length; ++currentIndex) {
             var currentValue = array[currentIndex];
             var comparisonIndex = currentIndex - 1;
 
-            IO.println(colorize("\nÉlément à insérer : %d (index %d)".formatted(currentValue, currentIndex), ANSI_PURPLE));
+            stepListener.accept(new AlgorithmStep(
+                getId(), ++stepCount, "Élément à insérer : %d".formatted(currentValue), 
+                Map.of("array", array.clone(), "current", currentIndex), "ARRAY"
+            ));
 
             // Déplacer les éléments de array[0..currentIndex-1] qui sont
             // plus grands que currentValue vers une position en avant
             // de leur position actuelle.
             while (comparisonIndex >= 0 && array[comparisonIndex] > currentValue) {
-                IO.println(colorize("  Déplacement de %d vers l'index %d".formatted(array[comparisonIndex], comparisonIndex + 1), ANSI_CYAN));
+                stepListener.accept(new AlgorithmStep(
+                    getId(), ++stepCount, "Déplacement de %d".formatted(array[comparisonIndex]), 
+                    Map.of("array", array.clone(), "comparing", new int[]{comparisonIndex, comparisonIndex + 1}), "ARRAY"
+                ));
+                
                 array[comparisonIndex + 1] = array[comparisonIndex];
                 comparisonIndex = comparisonIndex - 1;
+
+                stepListener.accept(new AlgorithmStep(
+                    getId(), ++stepCount, "Après déplacement", 
+                    Map.of("array", array.clone()), "ARRAY"
+                ));
             }
             
             // Insérer currentValue à sa position correcte
             array[comparisonIndex + 1] = currentValue;
-            IO.println(colorize("  Insertion finale de %d à l'index %d".formatted(currentValue, comparisonIndex + 1), ANSI_GREEN));
-            IO.println("  État actuel du tableau : %s".formatted(Arrays.toString(array)));
+            
+            stepListener.accept(new AlgorithmStep(
+                getId(), ++stepCount, "Insertion de %d à l'index %d".formatted(currentValue, comparisonIndex + 1), 
+                Map.of("array", array.clone(), "current", comparisonIndex + 1), "ARRAY"
+            ));
         }
-        IO.println(colorize("\nTri par insertion terminé. Résultat : %s".formatted(Arrays.toString(array)), ANSI_BLUE));
+        
+        stepListener.accept(new AlgorithmStep(
+            getId(), ++stepCount, "Tri terminé", 
+            Map.of("array", array.clone()), "ARRAY"
+        ));
     }
 
-    /// Point d'entrée pour tester l'algorithme de tri par insertion.
     void main() {
         var numbers = new int[]{12, 11, 13, 5, 6};
-        var insertionSorter = new InsertionSort();
-        insertionSorter.sort(numbers);
+        var insertionSort = new InsertionSort();
+        insertionSort.execute(Map.of("input", numbers), step -> {});
     }
 }

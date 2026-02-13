@@ -7,6 +7,8 @@ import static com.algo.utils.ColorUtils.*;
 import com.algo.utils.IO;
 import java.util.Arrays;
 import java.util.Map;
+import java.util.function.Consumer;
+import com.algo.model.AlgorithmStep;
 import org.springframework.stereotype.Component;
 
 /// # LinearSearch
@@ -41,35 +43,55 @@ public class LinearSearch implements Algorithm {
     }
 
     @Override
-    public Object execute(Map<String, Object> params) {
+    public Object execute(Map<String, Object> params, Consumer<AlgorithmStep> stepListener) {
         int[] input = (int[]) params.get("input");
         int target = (int) params.getOrDefault("target", 0);
-        return search(input, target);
+        return search(input, target, stepListener);
     }
-
-    /// Effectue une recherche linéaire dans un tableau.
 
     /// Effectue une recherche linéaire dans un tableau.
     ///
     /// - **param** `array` le tableau d'entiers (pas nécessairement trié).
     /// - **param** `targetValue` la valeur à rechercher.
+    /// - **param** `stepListener` listener pour la visualisation.
     /// - **return** l'index de la valeur recherchée, ou `-1` si elle n'est pas présente.
-    public int search(int[] array, int targetValue) {
+    public int search(int[] array, int targetValue, Consumer<AlgorithmStep> stepListener) {
+        var stepCount = 0;
         IO.println(colorize("Début de la recherche linéaire pour %d dans : %s".formatted(targetValue, Arrays.toString(array)), ANSI_BLUE));
 
         // Parcourir chaque élément du tableau
         for (var currentIndex = 0; currentIndex < array.length; currentIndex++) {
             IO.println("Vérification de l'index %d (valeur: %d)".formatted(currentIndex, array[currentIndex]));
             
+            // Signaler la vérification
+            stepListener.accept(new AlgorithmStep(
+                getId(), ++stepCount, "Vérification de l'index %d".formatted(currentIndex), 
+                Map.of("array", array.clone(), "currentIndex", currentIndex, "target", targetValue), "ARRAY"
+            ));
+
             // Si l'élément actuel correspond à la cible
             if (array[currentIndex] == targetValue) {
                 IO.println(colorize("-> Valeur trouvée à l'index %d !".formatted(currentIndex), ANSI_GREEN));
+                
+                // Signaler le succès
+                stepListener.accept(new AlgorithmStep(
+                    getId(), ++stepCount, "Valeur trouvée à l'index %d".formatted(currentIndex), 
+                    Map.of("array", array.clone(), "currentIndex", currentIndex, "target", targetValue, "found", true), "ARRAY"
+                ));
+                
                 return currentIndex;
             }
         }
 
         // Si on sort de la boucle sans avoir trouvé la cible
         IO.println(colorize("Valeur %d non trouvée dans le tableau.".formatted(targetValue), ANSI_RED));
+        
+        // Signaler l'échec
+        stepListener.accept(new AlgorithmStep(
+            getId(), ++stepCount, "Valeur non trouvée", 
+            Map.of("array", array.clone(), "currentIndex", -1, "target", targetValue, "found", false), "ARRAY"
+        ));
+        
         return -1;
     }
 
@@ -77,6 +99,6 @@ public class LinearSearch implements Algorithm {
         var linearSearcher = new LinearSearch();
         var numbers = new int[]{2, 3, 4, 10, 40};
         var target = 10;
-        linearSearcher.search(numbers, target);
+        linearSearcher.search(numbers, target, step -> {});
     }
 }

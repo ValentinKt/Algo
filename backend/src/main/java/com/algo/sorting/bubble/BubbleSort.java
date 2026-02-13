@@ -9,6 +9,8 @@ import static com.algo.utils.ColorUtils.*;
 import com.algo.utils.IO;
 import java.util.Arrays;
 import java.util.Map;
+import java.util.function.Consumer;
+import com.algo.model.AlgorithmStep;
 import org.springframework.stereotype.Component;
 
 /// # BubbleSort
@@ -41,32 +43,43 @@ public class BubbleSort implements Algorithm {
     }
 
     @Override
-    public Object execute(Map<String, Object> params) {
+    public Object execute(Map<String, Object> params, Consumer<AlgorithmStep> stepListener) {
         int[] input = (int[]) params.get("input");
-        bubbleSort(input);
-        return input;
+        if (input == null) return null;
+        int[] result = input.clone();
+        bubbleSort(result, stepListener);
+        return result;
     }
-
-    /// Méthode principale pour trier un tableau en utilisant le tri à bulles.
 
     /// Méthode principale pour trier un tableau en utilisant le tri à bulles.
     /// 
     /// - **param** `array` le tableau d'entiers à trier.
-    public void bubbleSort(int[] array) {
+    /// - **param** `stepListener` listener pour la visualisation.
+    public void bubbleSort(int[] array, Consumer<AlgorithmStep> stepListener) {
         var length = array.length;
+        var stepCount = 0;
         IO.println(colorize("Début du tri à bulles sur le tableau : %s".formatted(Arrays.toString(array)), ANSI_BLUE));
         
+        // État initial
+        stepListener.accept(new AlgorithmStep(
+            getId(), ++stepCount, "État initial", 
+            Map.of("array", array.clone(), "comparing", new int[]{-1, -1}), "ARRAY"
+        ));
+
         // Parcourir tous les éléments du tableau
         for (var passIndex = 0; passIndex < length - 1; passIndex++) {
             IO.println(colorize("\nPassage %d:".formatted(passIndex + 1), ANSI_PURPLE));
-            // Optimisation : si aucun échange n'est fait, le tableau est déjà trié
             var hasSwapped = false;
             
-            // Les derniers passIndex éléments sont déjà à leur place
             for (var elementIndex = 0; elementIndex < length - passIndex - 1; elementIndex++) {
                 IO.println(colorize("  Comparaison de %d et %d".formatted(array[elementIndex], array[elementIndex + 1]), ANSI_CYAN));
                 
-                // Si l'élément actuel est plus grand que le suivant, on les échange
+                // Signaler la comparaison
+                stepListener.accept(new AlgorithmStep(
+                    getId(), ++stepCount, "Comparaison de %d et %d".formatted(array[elementIndex], array[elementIndex + 1]), 
+                    Map.of("array", array.clone(), "comparing", new int[]{elementIndex, elementIndex + 1}), "ARRAY"
+                ));
+
                 if (array[elementIndex] > array[elementIndex + 1]) {
                     IO.println(colorize("    -> Échange de %d et %d".formatted(array[elementIndex], array[elementIndex + 1]), ANSI_RED));
                     
@@ -75,17 +88,29 @@ public class BubbleSort implements Algorithm {
                     array[elementIndex + 1] = temporaryValue;
                     
                     hasSwapped = true;
+
+                    // Signaler l'échange
+                    stepListener.accept(new AlgorithmStep(
+                        getId(), ++stepCount, "Échange de %d et %d".formatted(array[elementIndex], array[elementIndex + 1]), 
+                        Map.of("array", array.clone(), "comparing", new int[]{elementIndex, elementIndex + 1}, "swapped", true), "ARRAY"
+                    ));
+
                     IO.println(colorize("    Tableau après échange : %s".formatted(Arrays.toString(array)), ANSI_YELLOW));
                 }
             }
             
-            // Si aucun élément n'a été échangé par la boucle interne, alors le tableau est trié.
             if (!hasSwapped) {
                 IO.println(colorize("Aucun échange lors de ce passage, le tableau est parfaitement trié.", ANSI_GREEN));
                 break;
             }
-            IO.println(colorize("Tableau à la fin du passage %d: %s".formatted(passIndex + 1, Arrays.toString(array)), ANSI_GREEN));
         }
+        
+        // État final
+        stepListener.accept(new AlgorithmStep(
+            getId(), ++stepCount, "Tri terminé", 
+            Map.of("array", array.clone(), "comparing", new int[]{-1, -1}), "ARRAY"
+        ));
+        
         IO.println(colorize("\nTri à bulles terminé. Résultat final : %s".formatted(Arrays.toString(array)), ANSI_BLUE));
     }
 
@@ -93,6 +118,6 @@ public class BubbleSort implements Algorithm {
     void main() {
         var bubbleSorter = new BubbleSort();
         var numbers = new int[]{64, 34, 25, 12, 22, 11, 90};
-        bubbleSorter.bubbleSort(numbers);
+        bubbleSorter.bubbleSort(numbers, step -> {});
     }
 }

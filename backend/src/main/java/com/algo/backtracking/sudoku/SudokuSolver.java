@@ -5,9 +5,9 @@ package com.algo.backtracking.sudoku;
 
 
 import com.algo.base.Algorithm;
-import static com.algo.utils.ColorUtils.*;
-import com.algo.utils.IO;
+import com.algo.model.AlgorithmStep;
 import java.util.Map;
+import java.util.function.Consumer;
 import org.springframework.stereotype.Component;
 
 /// # SudokuSolver
@@ -36,13 +36,20 @@ public class SudokuSolver implements Algorithm {
         return "BACKTRACKING";
     }
 
+    private int stepCount = 0;
+
     @Override
-    public Object execute(Map<String, Object> params) {
+    public Object execute(Map<String, Object> params, Consumer<AlgorithmStep> stepListener) {
         int[][] sudokuGrid = (int[][]) params.get("sudoku");
         if (sudokuGrid == null) return false;
-        // Clone the grid to avoid modifying the input if needed, 
-        // but solve() modifies it in place, which is typical for this implementation.
-        return solve(sudokuGrid);
+        stepCount = 0;
+        
+        stepListener.accept(new AlgorithmStep(
+            getId(), ++stepCount, "État initial", 
+            Map.of("board", cloneBoard(sudokuGrid), "n", 9), "GRID"
+        ));
+        
+        return solve(sudokuGrid, stepListener);
     }
 
     private static final int GRID_SIZE = 9;
@@ -51,36 +58,57 @@ public class SudokuSolver implements Algorithm {
     /// Résout la grille de Sudoku.
     ///
     /// - **param** `sudokuGrid` la grille `9x9` à résoudre.
+    /// - **param** `stepListener` listener pour la visualisation.
     /// - **return** `true` si une solution est trouvée.
-    public boolean solve(int[][] sudokuGrid) {
-        IO.println(colorize("Début de la résolution du Sudoku...", ANSI_BLUE));
-        if (solveRecursive(sudokuGrid)) {
-            IO.println(colorize("\nSudoku résolu avec succès :", ANSI_GREEN));
-            printSudokuGrid(sudokuGrid);
+    public boolean solve(int[][] sudokuGrid, Consumer<AlgorithmStep> stepListener) {
+        if (solveRecursive(sudokuGrid, stepListener)) {
+            stepListener.accept(new AlgorithmStep(
+                getId(), ++stepCount, "Sudoku résolu !", 
+                Map.of("board", cloneBoard(sudokuGrid), "n", 9), "GRID"
+            ));
             return true;
         } else {
-            IO.println(colorize("\nAucune solution n'existe pour ce Sudoku.", ANSI_RED));
+            stepListener.accept(new AlgorithmStep(
+                getId(), ++stepCount, "Aucune solution trouvée", 
+                Map.of("board", cloneBoard(sudokuGrid), "n", 9), "GRID"
+            ));
             return false;
         }
     }
 
-    private boolean solveRecursive(int[][] grid) {
-        for (var currentRow = 0; currentRow < GRID_SIZE; currentRow++) {
-            for (var currentCol = 0; currentCol < GRID_SIZE; currentCol++) {
+    private boolean solveRecursive(int[][] grid, Consumer<AlgorithmStep> stepListener) {
+        for (int currentRow = 0; currentRow < GRID_SIZE; currentRow++) {
+            for (int currentCol = 0; currentCol < GRID_SIZE; currentCol++) {
                 // Trouver une case vide
                 if (grid[currentRow][currentCol] == EMPTY_CELL) {
                     // Essayer les chiffres de 1 à 9
-                    for (var candidateNumber = 1; candidateNumber <= GRID_SIZE; candidateNumber++) {
+                    for (int candidateNumber = 1; candidateNumber <= GRID_SIZE; candidateNumber++) {
+                        
+                        stepListener.accept(new AlgorithmStep(
+                            getId(), ++stepCount, "Essai de %d à [%d][%d]".formatted(candidateNumber, currentRow, currentCol), 
+                            Map.of("board", cloneBoard(grid), "n", 9, "trying", new int[]{currentRow, currentCol}), "GRID"
+                        ));
+
                         if (isValidPlacement(grid, currentRow, currentCol, candidateNumber)) {
                             grid[currentRow][currentCol] = candidateNumber;
 
+                            stepListener.accept(new AlgorithmStep(
+                                getId(), ++stepCount, "Placement de %d à [%d][%d]".formatted(candidateNumber, currentRow, currentCol), 
+                                Map.of("board", cloneBoard(grid), "n", 9, "placed", new int[]{currentRow, currentCol}), "GRID"
+                            ));
+
                             // Récursion pour la case suivante
-                            if (solveRecursive(grid)) {
+                            if (solveRecursive(grid, stepListener)) {
                                 return true;
                             }
 
                             // Backtrack
                             grid[currentRow][currentCol] = EMPTY_CELL;
+                            
+                            stepListener.accept(new AlgorithmStep(
+                                getId(), ++stepCount, "Backtrack à [%d][%d]".formatted(currentRow, currentCol), 
+                                Map.of("board", cloneBoard(grid), "n", 9, "backtrack", new int[]{currentRow, currentCol}), "GRID"
+                            ));
                         }
                     }
                     return false; // Déclenche le backtracking
@@ -92,42 +120,37 @@ public class SudokuSolver implements Algorithm {
 
     private boolean isValidPlacement(int[][] grid, int row, int col, int number) {
         // Vérifier la ligne
-        for (var x = 0; x < GRID_SIZE; x++) {
+        for (int x = 0; x < GRID_SIZE; x++) {
             if (grid[row][x] == number) return false;
         }
 
         // Vérifier la colonne
-        for (var x = 0; x < GRID_SIZE; x++) {
+        for (int x = 0; x < GRID_SIZE; x++) {
             if (grid[x][col] == number) return false;
         }
 
-        // Vérifier le carré 3x3
-        var subgridStartRow = row - row % 3;
-        var subgridStartCol = col - col % 3;
-        for (var i = 0; i < 3; i++) {
-            for (var j = 0; j < 3; j++) {
-                if (grid[i + subgridStartRow][j + subgridStartCol] == number) return false;
+        // Vérifier le bloc 3x3
+        int startRow = row - row % 3;
+        int startCol = col - col % 3;
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 3; j++) {
+                if (grid[i + startRow][j + startCol] == number) return false;
             }
         }
 
         return true;
     }
 
-    private void printSudokuGrid(int[][] grid) {
-        for (var rowIndex = 0; rowIndex < GRID_SIZE; rowIndex++) {
-            for (var colIndex = 0; colIndex < GRID_SIZE; colIndex++) {
-                IO.print(grid[rowIndex][colIndex] + " ");
-                if ((colIndex + 1) % 3 == 0 && colIndex < GRID_SIZE - 1) IO.print("| ");
-            }
-            IO.println();
-            if ((rowIndex + 1) % 3 == 0 && rowIndex < GRID_SIZE - 1) {
-                IO.println("---------------------");
-            }
+    private int[][] cloneBoard(int[][] board) {
+        int[][] clone = new int[board.length][board[0].length];
+        for (int i = 0; i < board.length; i++) {
+            clone[i] = board[i].clone();
         }
+        return clone;
     }
 
     void main() {
-        var initialBoard = new int[][]{
+        int[][] board = {
             {5, 3, 0, 0, 7, 0, 0, 0, 0},
             {6, 0, 0, 1, 9, 5, 0, 0, 0},
             {0, 9, 8, 0, 0, 0, 0, 6, 0},
@@ -138,8 +161,6 @@ public class SudokuSolver implements Algorithm {
             {0, 0, 0, 4, 1, 9, 0, 0, 5},
             {0, 0, 0, 0, 8, 0, 0, 7, 9}
         };
-
-        var solver = new SudokuSolver();
-        solver.solve(initialBoard);
+        new SudokuSolver().execute(Map.of("sudoku", board), step -> {});
     }
 }

@@ -6,9 +6,11 @@
 /Users/valentin/IdeaProjects/Algo/backend/src/main/java/com/algo/backtracking/sudoku/SudokuSolver.java
 /Users/valentin/IdeaProjects/Algo/backend/src/main/java/com/algo/base/Algorithm.java
 /Users/valentin/IdeaProjects/Algo/backend/src/main/java/com/algo/config/WebConfig.java
+/Users/valentin/IdeaProjects/Algo/backend/src/main/java/com/algo/config/WebSocketConfig.java
 /Users/valentin/IdeaProjects/Algo/backend/src/main/java/com/algo/controller/AlgorithmController.java
 /Users/valentin/IdeaProjects/Algo/backend/src/main/java/com/algo/entity/AlgorithmEntity.java
 /Users/valentin/IdeaProjects/Algo/backend/src/main/java/com/algo/entity/ExecutionLog.java
+/Users/valentin/IdeaProjects/Algo/backend/src/main/java/com/algo/model/AlgorithmStep.java
 /Users/valentin/IdeaProjects/Algo/backend/src/main/java/com/algo/repository/AlgorithmRepository.java
 /Users/valentin/IdeaProjects/Algo/backend/src/main/java/com/algo/repository/ExecutionLogRepository.java
 /Users/valentin/IdeaProjects/Algo/backend/src/main/java/com/algo/searching/binary/BinarySearch.java

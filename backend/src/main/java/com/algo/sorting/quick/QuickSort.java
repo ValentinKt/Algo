@@ -5,10 +5,11 @@ package com.algo.sorting.quick;
 
 
 import com.algo.base.Algorithm;
+import com.algo.model.AlgorithmStep;
 import static com.algo.utils.ColorUtils.*;
 import com.algo.utils.IO;
-import java.util.Arrays;
 import java.util.Map;
+import java.util.function.Consumer;
 import org.springframework.stereotype.Component;
 
 /// # QuickSort
@@ -40,12 +41,27 @@ public class QuickSort implements Algorithm {
         return "SORTING";
     }
 
+    private int stepCount = 0;
+
     @Override
-    public Object execute(Map<String, Object> params) {
+    public Object execute(Map<String, Object> params, Consumer<AlgorithmStep> stepListener) {
         int[] input = (int[]) params.get("input");
         if (input == null) return null;
         int[] result = input.clone();
-        sort(result, 0, result.length - 1);
+        stepCount = 0;
+        
+        stepListener.accept(new AlgorithmStep(
+            getId(), ++stepCount, "État initial", 
+            Map.of("array", result.clone()), "ARRAY"
+        ));
+        
+        sort(result, 0, result.length - 1, stepListener);
+        
+        stepListener.accept(new AlgorithmStep(
+            getId(), ++stepCount, "Tri terminé", 
+            Map.of("array", result.clone()), "ARRAY"
+        ));
+        
         return result;
     }
 
@@ -56,11 +72,16 @@ public class QuickSort implements Algorithm {
     /// - **param** `array` le tableau d'entiers à partitionner.
     /// - **param** `lowIndex` l'index le plus bas du segment.
     /// - **param** `highIndex` l'index le plus élevé du segment (utilisé comme pivot).
+    /// - **param** `stepListener` listener pour la visualisation.
     /// - **return** l'index final du pivot.
-    private int partition(int[] array, int lowIndex, int highIndex) {
+    private int partition(int[] array, int lowIndex, int highIndex, Consumer<AlgorithmStep> stepListener) {
         var pivotValue = array[highIndex];
         IO.println(colorize("\nPartitionnement - Pivot choisi : %d (index %d)".formatted(pivotValue, highIndex), ANSI_PURPLE));
-        IO.println("  Segment à traiter : %s".formatted(Arrays.toString(Arrays.copyOfRange(array, lowIndex, highIndex + 1))));
+        
+        stepListener.accept(new AlgorithmStep(
+            getId(), ++stepCount, "Pivot choisi : %d à l'index %d".formatted(pivotValue, highIndex), 
+            Map.of("array", array.clone(), "pivotIndex", highIndex, "low", lowIndex, "high", highIndex), "ARRAY"
+        ));
 
         // Index du plus petit élément et indique la position correcte du pivot trouvée jusqu'à présent
         var smallerElementIndex = (lowIndex - 1);
@@ -68,6 +89,11 @@ public class QuickSort implements Algorithm {
         for (var currentIndex = lowIndex; currentIndex < highIndex; currentIndex++) {
             IO.println(colorize("  Comparaison de %d avec le pivot %d".formatted(array[currentIndex], pivotValue), ANSI_CYAN));
             
+            stepListener.accept(new AlgorithmStep(
+                getId(), ++stepCount, "Comparaison de %d avec le pivot %d".formatted(array[currentIndex], pivotValue), 
+                Map.of("array", array.clone(), "comparing", new int[]{currentIndex, highIndex}, "low", lowIndex, "high", highIndex), "ARRAY"
+            ));
+
             // Si l'élément actuel est plus petit ou égal au pivot
             if (array[currentIndex] <= pivotValue) {
                 smallerElementIndex++;
@@ -78,7 +104,10 @@ public class QuickSort implements Algorithm {
                 array[smallerElementIndex] = array[currentIndex];
                 array[currentIndex] = temporaryValue;
                 
-                IO.println("    Tableau partiel : %s".formatted(Arrays.toString(Arrays.copyOfRange(array, lowIndex, highIndex + 1))));
+                stepListener.accept(new AlgorithmStep(
+                    getId(), ++stepCount, "Échange pour partitionnement", 
+                    Map.of("array", array.clone(), "swapping", new int[]{smallerElementIndex, currentIndex}, "low", lowIndex, "high", highIndex), "ARRAY"
+                ));
             }
         }
 
@@ -90,9 +119,11 @@ public class QuickSort implements Algorithm {
         array[smallerElementIndex + 1] = array[highIndex];
         array[highIndex] = temporaryValue;
 
-        IO.println(colorize("  Segment après partitionnement : %s".formatted(
-            Arrays.toString(Arrays.copyOfRange(array, lowIndex, highIndex + 1))), ANSI_GREEN));
-        
+        stepListener.accept(new AlgorithmStep(
+            getId(), ++stepCount, "Placement final du pivot", 
+            Map.of("array", array.clone(), "swapping", new int[]{smallerElementIndex + 1, highIndex}, "low", lowIndex, "high", highIndex), "ARRAY"
+        ));
+
         return smallerElementIndex + 1;
     }
 
@@ -101,28 +132,21 @@ public class QuickSort implements Algorithm {
     /// - **param** `array` le tableau d'entiers à trier.
     /// - **param** `lowIndex` l'index de début.
     /// - **param** `highIndex` l'index de fin.
-    public void sort(int[] array, int lowIndex, int highIndex) {
+    /// - **param** `stepListener` listener pour la visualisation.
+    public void sort(int[] array, int lowIndex, int highIndex, Consumer<AlgorithmStep> stepListener) {
         if (lowIndex < highIndex) {
             // pivotIndex est l'index de partitionnement, array[pivotIndex] est maintenant à la bonne place
-            var pivotIndex = partition(array, lowIndex, highIndex);
+            int pivotIndex = partition(array, lowIndex, highIndex, stepListener);
 
             // Trier séparément les éléments avant et après la partition
-            IO.println(colorize("Appel récursif GAUCHE (index %d à %d)".formatted(lowIndex, pivotIndex - 1), ANSI_BLUE));
-            sort(array, lowIndex, pivotIndex - 1);
-            
-            IO.println(colorize("Appel récursif DROITE (index %d à %d)".formatted(pivotIndex + 1, highIndex), ANSI_BLUE));
-            sort(array, pivotIndex + 1, highIndex);
+            sort(array, lowIndex, pivotIndex - 1, stepListener);
+            sort(array, pivotIndex + 1, highIndex, stepListener);
         }
     }
 
-    /// Point d'entrée pour tester l'algorithme de tri rapide.
     void main() {
-        var quickSorter = new QuickSort();
+        var quickSort = new QuickSort();
         var numbers = new int[]{10, 7, 8, 9, 1, 5};
-        IO.println("Tableau initial : " + Arrays.toString(numbers));
-
-        quickSorter.sort(numbers, 0, numbers.length - 1);
-
-        IO.println("\nTri rapide terminé. Résultat final : " + Arrays.toString(numbers));
+        quickSort.execute(Map.of("input", numbers), step -> {});
     }
 }

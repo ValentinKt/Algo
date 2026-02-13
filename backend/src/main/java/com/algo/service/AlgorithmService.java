@@ -4,6 +4,7 @@ package com.algo.service;
 
 import com.algo.base.Algorithm;
 import com.algo.entity.ExecutionLog;
+import com.algo.model.AlgorithmStep;
 import com.algo.repository.ExecutionLogRepository;
 import com.algo.utils.IO;
 import java.util.Arrays;
@@ -11,6 +12,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -18,9 +20,11 @@ public class AlgorithmService {
 
     private final ExecutionLogRepository repository;
     private final Map<String, Algorithm> algorithmMap;
+    private final SimpMessagingTemplate messagingTemplate;
 
-    public AlgorithmService(ExecutionLogRepository repository, List<Algorithm> algorithms) {
+    public AlgorithmService(ExecutionLogRepository repository, List<Algorithm> algorithms, SimpMessagingTemplate messagingTemplate) {
         this.repository = repository;
+        this.messagingTemplate = messagingTemplate;
         this.algorithmMap = new HashMap<>();
         for (Algorithm algo : algorithms) {
             this.algorithmMap.put(algo.getId(), algo);
@@ -79,7 +83,12 @@ public class AlgorithmService {
                 if (algoId.equals("n-queens")) {
                     params.put("n", input.length > 0 ? input[0] : 8);
                 }
-                algorithm.execute(params);
+                
+                algorithm.execute(params, step -> {
+                    messagingTemplate.convertAndSend("/topic/steps", step);
+                    // Optionnel : ajouter un petit délai pour la visualisation en temps réel
+                    try { Thread.sleep(500); } catch (InterruptedException ignored) {}
+                });
             } else {
                 // No more fallback needed as all algorithms are refactored
                 IO.println("Algorithme non supporté : " + algoId);

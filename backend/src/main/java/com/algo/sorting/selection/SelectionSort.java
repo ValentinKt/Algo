@@ -5,10 +5,9 @@ package com.algo.sorting.selection;
 
 
 import com.algo.base.Algorithm;
-import static com.algo.utils.ColorUtils.*;
-import com.algo.utils.IO;
-import java.util.Arrays;
+import com.algo.model.AlgorithmStep;
 import java.util.Map;
+import java.util.function.Consumer;
 import org.springframework.stereotype.Component;
 
 /// # SelectionSort
@@ -40,11 +39,11 @@ public class SelectionSort implements Algorithm {
     }
 
     @Override
-    public Object execute(Map<String, Object> params) {
+    public Object execute(Map<String, Object> params, Consumer<AlgorithmStep> stepListener) {
         int[] input = (int[]) params.get("input");
         if (input == null) return null;
         int[] result = input.clone();
-        sort(result);
+        sort(result, stepListener);
         return result;
     }
 
@@ -54,41 +53,63 @@ public class SelectionSort implements Algorithm {
     /// - **Temporelle** : `O(n²)` dans tous les cas.
     /// 
     /// - **param** `array` le tableau d'entiers à trier.
-    public void sort(int[] array) {
+    /// - **param** `stepListener` listener pour la visualisation.
+    public void sort(int[] array, Consumer<AlgorithmStep> stepListener) {
         var length = array.length;
-        IO.println(colorize("Début du tri par sélection sur : %s".formatted(Arrays.toString(array)), ANSI_BLUE));
+        var stepCount = 0;
+
+        stepListener.accept(new AlgorithmStep(
+            getId(), ++stepCount, "État initial", 
+            Map.of("array", array.clone()), "ARRAY"
+        ));
 
         // On parcourt tout le tableau sauf le dernier élément (qui sera forcément trié)
         for (var currentIndex = 0; currentIndex < length - 1; currentIndex++) {
             // Trouver le minimum dans la partie non triée [currentIndex...length-1]
             var minElementIndex = currentIndex;
-            IO.println(colorize("\nRecherche du minimum à partir de l'index %d (valeur: %d)".formatted(currentIndex, array[currentIndex]), ANSI_PURPLE));
+            
+            stepListener.accept(new AlgorithmStep(
+                getId(), ++stepCount, "Recherche du minimum à partir de l'index %d".formatted(currentIndex), 
+                Map.of("array", array.clone(), "current", currentIndex, "min", minElementIndex), "ARRAY"
+            ));
 
             for (var comparisonIndex = currentIndex + 1; comparisonIndex < length; comparisonIndex++) {
-                IO.println("  Comparaison avec l'index %d (valeur: %d)".formatted(comparisonIndex, array[comparisonIndex]));
+                stepListener.accept(new AlgorithmStep(
+                    getId(), ++stepCount, "Comparaison avec l'index %d".formatted(comparisonIndex), 
+                    Map.of("array", array.clone(), "comparing", new int[]{comparisonIndex, minElementIndex}, "current", currentIndex), "ARRAY"
+                ));
+                
                 if (array[comparisonIndex] < array[minElementIndex]) {
                     minElementIndex = comparisonIndex;
-                    IO.println(colorize("    -> Nouveau minimum trouvé à l'index %d".formatted(minElementIndex), ANSI_CYAN));
+                    stepListener.accept(new AlgorithmStep(
+                        getId(), ++stepCount, "Nouveau minimum trouvé à l'index %d".formatted(minElementIndex), 
+                        Map.of("array", array.clone(), "current", currentIndex, "min", minElementIndex), "ARRAY"
+                    ));
                 }
             }
 
             // Échanger le minimum trouvé avec l'élément à l'index actuel (si différent)
             if (minElementIndex != currentIndex) {
-                IO.println(colorize("  Échange de %d (index %d) avec %d (index %d)".formatted(array[currentIndex], currentIndex, array[minElementIndex], minElementIndex), ANSI_RED));
                 var temporaryValue = array[minElementIndex];
                 array[minElementIndex] = array[currentIndex];
                 array[currentIndex] = temporaryValue;
-            } else {
-                IO.println("  Le minimum est déjà à sa place.");
+                
+                stepListener.accept(new AlgorithmStep(
+                    getId(), ++stepCount, "Échange du minimum", 
+                    Map.of("array", array.clone(), "swapping", new int[]{currentIndex, minElementIndex}), "ARRAY"
+                ));
             }
-            IO.println("  État actuel : %s".formatted(Arrays.toString(array)));
         }
-        IO.println(colorize("\nTri par sélection terminé : %s".formatted(Arrays.toString(array)), ANSI_BLUE));
+        
+        stepListener.accept(new AlgorithmStep(
+            getId(), ++stepCount, "Tri terminé", 
+            Map.of("array", array.clone()), "ARRAY"
+        ));
     }
 
     void main() {
         var numbers = new int[]{64, 25, 12, 22, 11};
-        var selectionSorter = new SelectionSort();
-        selectionSorter.sort(numbers);
+        var selectionSort = new SelectionSort();
+        selectionSort.execute(Map.of("input", numbers), step -> {});
     }
 }
