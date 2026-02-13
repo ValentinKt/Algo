@@ -5,9 +5,11 @@ package com.algo.backtracking.maze;
 
 
 import com.algo.base.Algorithm;
+import com.algo.model.AlgorithmStep;
 import static com.algo.utils.ColorUtils.*;
 import com.algo.utils.IO;
 import java.util.Map;
+import java.util.function.Consumer;
 import org.springframework.stereotype.Component;
 
 /// # RatInAMaze
@@ -20,6 +22,7 @@ public class RatInAMaze implements Algorithm {
     private int gridSize;
     private int[][] mazeLayout;
     private int[][] solutionPath;
+    private int stepCount = 0;
 
     public RatInAMaze() {
         // Default constructor for Spring component
@@ -52,35 +55,60 @@ public class RatInAMaze implements Algorithm {
     }
 
     @Override
-    public Object execute(Map<String, Object> params) {
-        int[][] maze = (int[][]) params.get("maze");
+    public Object execute(Map<String, Object> params, Consumer<AlgorithmStep> stepListener) {
+        var maze = (int[][]) params.get("maze");
         if (maze == null) return false;
         
         // Re-initialize for each execution since it's a Component
         this.gridSize = maze.length;
         this.mazeLayout = maze;
         this.solutionPath = new int[gridSize][gridSize];
+        this.stepCount = 0;
+
+        stepListener.accept(new AlgorithmStep(
+            getId(), ++stepCount, "État initial", 
+            Map.of("board", cloneBoard(mazeLayout), "n", gridSize), "GRID"
+        ));
         
-        return solve();
+        return solve(stepListener);
     }
 
     /// Résout le problème du labyrinthe.
     ///
-    /// - **return** `true` si un chemin existe, `false` sinon.
-    public boolean solve() {
+    /// ### Complexité
+    /// - **Temporelle** : `O(2^(n²))`
+    /// - **Spatiale** : `O(n²)`
+    ///
+    /// @param stepListener listener pour la visualisation.
+    /// @return `true` si un chemin existe, `false` sinon.
+    public boolean solve(Consumer<AlgorithmStep> stepListener) {
         IO.println(colorize("Début de la recherche de chemin dans le labyrinthe...", ANSI_BLUE));
         
-        if (solveRecursive(0, 0)) {
+        if (solveRecursive(0, 0, stepListener)) {
             IO.println(colorize("\nChemin trouvé :", ANSI_GREEN));
             printSolutionPath();
+            stepListener.accept(new AlgorithmStep(
+                getId(), ++stepCount, "Chemin trouvé !", 
+                Map.of("board", cloneBoard(solutionPath), "n", gridSize), "GRID"
+            ));
             return true;
         } else {
             IO.println(colorize("\nAucun chemin n'existe dans ce labyrinthe.", ANSI_RED));
+            stepListener.accept(new AlgorithmStep(
+                getId(), ++stepCount, "Aucun chemin possible", 
+                Map.of("board", cloneBoard(solutionPath), "n", gridSize), "GRID"
+            ));
             return false;
         }
     }
 
-    private boolean solveRecursive(int currentX, int currentY) {
+    /// Fonction récursive de backtracking pour résoudre le problème du labyrinthe.
+    ///
+    /// @param currentX coordonnée X actuelle.
+    /// @param currentY coordonnée Y actuelle.
+    /// @param stepListener listener pour la visualisation.
+    /// @return `true` si la solution est trouvée.
+    private boolean solveRecursive(int currentX, int currentY, Consumer<AlgorithmStep> stepListener) {
         // Cas de base : destination atteinte
         if (currentX == gridSize - 1 && currentY == gridSize - 1) {
             solutionPath[currentX][currentY] = 1;
@@ -88,17 +116,17 @@ public class RatInAMaze implements Algorithm {
         }
 
         // Vérifier si [currentX, currentY] est valide
-        if (isValidMove(currentX, currentY)) {
+        if (isSafe(currentX, currentY)) {
             // Marquer cette case comme faisant partie du chemin
             solutionPath[currentX][currentY] = 1;
 
             // Se déplacer vers le bas
-            if (solveRecursive(currentX + 1, currentY)) {
+            if (solveRecursive(currentX + 1, currentY, stepListener)) {
                 return true;
             }
 
             // Se déplacer vers la droite
-            if (solveRecursive(currentX, currentY + 1)) {
+            if (solveRecursive(currentX, currentY + 1, stepListener)) {
                 return true;
             }
 
@@ -110,10 +138,16 @@ public class RatInAMaze implements Algorithm {
         return false;
     }
 
-    private boolean isValidMove(int x, int y) {
+    /// Vérifie si le mouvement est valide (dans les limites et case libre).
+    ///
+    /// @param x coordonnée X.
+    /// @param y coordonnée Y.
+    /// @return `true` si le mouvement est sûr.
+    private boolean isSafe(int x, int y) {
         return (x >= 0 && x < gridSize && y >= 0 && y < gridSize && mazeLayout[x][y] == 1);
     }
 
+    /// Affiche le chemin de solution trouvé.
     private void printSolutionPath() {
         for (var row : solutionPath) {
             for (var cell : row) {
@@ -127,6 +161,18 @@ public class RatInAMaze implements Algorithm {
         }
     }
 
+    /// Crée une copie profonde du labyrinthe.
+    ///
+    /// @param board le tableau à cloner.
+    /// @return la copie du tableau.
+    private int[][] cloneBoard(int[][] board) {
+        var clone = new int[board.length][board[0].length];
+        for (var i = 0; i < board.length; i++) {
+            clone[i] = board[i].clone();
+        }
+        return clone;
+    }
+
     void main() {
         // 1 = libre, 0 = mur
         var maze = new int[][]{
@@ -137,6 +183,6 @@ public class RatInAMaze implements Algorithm {
         };
 
         var solver = new RatInAMaze(maze);
-        solver.solve();
+        solver.solve(step -> {});
     }
 }
