@@ -6,6 +6,17 @@ Le tri Radix est un algorithme de tri non basé sur des comparaisons qui trie le
 
 ## Fonctionnement
 
+```mermaid
+graph TD
+    Start([Début]) --> FindMax[Trouver Max]
+    FindMax --> Loop[Boucle sur chaque chiffre exp]
+    Loop --> CountingSort[Appliquer CountingSort sur exp]
+    CountingSort --> NextExp[exp *= 10]
+    NextExp --> EndLoop{Plus de chiffres?}
+    EndLoop -- Non --> Loop
+    EndLoop -- Oui --> End([Fin])
+```
+
 1. Trouver le nombre maximum pour connaître le nombre de chiffres.
 2. Pour chaque position de chiffre (unités, dizaines, centaines, etc.) :
    - Effectuer un tri stable (généralement le tri par comptage) sur les éléments en fonction de ce chiffre.

@@ -6,6 +6,16 @@ Le tri par comptage est un algorithme de tri non basé sur des comparaisons. Il 
 
 ## Fonctionnement
 
+```mermaid
+graph TD
+    Start([Début]) --> FindMax[Trouver Max]
+    FindMax --> InitCount[Initialiser tableau Count]
+    InitCount --> FillCount[Remplir Count avec fréquences]
+    FillCount --> Cumulative[Calculer sommes cumulées]
+    Cumulative --> Place[Placer éléments dans Sortie]
+    Place --> End([Fin])
+```
+
 1. Trouver la valeur maximale dans le tableau.
 2. Créer un tableau de comptage de taille `max + 1` et l'initialiser à zéro.
 3. Parcourir le tableau d'entrée et incrémenter le compteur pour chaque valeur.

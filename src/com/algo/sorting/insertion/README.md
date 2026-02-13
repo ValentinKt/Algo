@@ -6,6 +6,21 @@ Le tri par insertion est un algorithme de tri simple qui construit le tableau tr
 
 ## Fonctionnement
 
+```mermaid
+graph TD
+    Start([Début]) --> Loop[Boucle i de 1 à N-1]
+    Loop --> Current[Clé = array[i]]
+    Current --> LoopJ[Boucle j de i-1 à 0]
+    LoopJ --> Compare{array[j] > Clé?}
+    Compare -- Oui --> Shift[Décaler array[j] vers j+1]
+    Shift --> NextJ[Décrémenter j]
+    NextJ --> LoopJ
+    Compare -- Non --> Insert[Placer Clé à j+1]
+    Insert --> NextI[Incrémenter i]
+    NextI --> Loop
+    NextI --> End([Fin])
+```
+
 1. On commence à partir du deuxième élément (l'index 1).
 2. On compare cet élément avec celui qui le précède.
 3. Si l'élément est plus petit, on le déplace vers la gauche jusqu'à ce qu'il soit à sa place correcte parmi les éléments déjà triés.

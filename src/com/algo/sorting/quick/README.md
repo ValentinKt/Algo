@@ -6,6 +6,18 @@ Le tri rapide est un algorithme de tri très efficace basé sur le paradigme "Di
 
 ## Fonctionnement
 
+```mermaid
+graph TD
+    Start([Début QuickSort]) --> Base{Taille <= 1?}
+    Base -- Oui --> Return[Retourner]
+    Base -- Non --> Pivot[Choisir un Pivot]
+    Pivot --> Partition[Partitionner le tableau]
+    Partition --> Left[Appeler QuickSort sur Gauche]
+    Partition --> Right[Appeler QuickSort sur Droite]
+    Left --> Join([Fin])
+    Right --> Join
+```
+
 1. **Pivot :** Choisir un élément du tableau (souvent le dernier).
 2. **Partitionnement :** Réorganiser le tableau de sorte que tous les éléments avec des valeurs inférieures au pivot soient placés avant le pivot, et tous les éléments avec des valeurs supérieures soient placés après.
 3. **Récursion :** Appliquer récursivement les étapes ci-dessus aux sous-tableaux de gauche et de droite.

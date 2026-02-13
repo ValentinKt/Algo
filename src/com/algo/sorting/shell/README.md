@@ -6,6 +6,20 @@ Le tri Shell est une généralisation du tri par insertion. Il permet d'échange
 
 ## Fonctionnement
 
+```mermaid
+graph TD
+    Start([Début]) --> InitGap[Initialiser Gap = N/2]
+    InitGap --> LoopGap[Boucle tant que Gap > 0]
+    LoopGap --> LoopI[Boucle i de Gap à N-1]
+    LoopI --> Insert[Tri par insertion avec écart Gap]
+    Insert --> NextI[Continuer i]
+    NextI --> EndLoopI{Fin boucle i?}
+    EndLoopI -- Non --> LoopI
+    EndLoopI -- Oui --> ReduceGap[Gap /= 2]
+    ReduceGap --> LoopGap
+    LoopGap -- Fin --> End([Fin])
+```
+
 1. On choisit une séquence d'écarts (gaps), par exemple en commençant par `n/2` et en divisant par 2 à chaque étape.
 2. Pour chaque écart, on effectue un tri par insertion sur les éléments séparés par cet écart.
 3. L'écart diminue jusqu'à atteindre 1, ce qui correspond à un tri par insertion final sur un tableau presque trié.

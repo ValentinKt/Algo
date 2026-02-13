@@ -6,6 +6,18 @@ Le tri fusion est un algorithme de tri basé sur le paradigme "Diviser pour Rég
 
 ## Fonctionnement
 
+```mermaid
+graph TD
+    Start([Début MergeSort]) --> Split{Peut être divisé?}
+    Split -- Non --> Return[Retourner]
+    Split -- Oui --> Mid[Trouver le milieu]
+    Mid --> Left[MergeSort Moitié Gauche]
+    Mid --> Right[MergeSort Moitié Droite]
+    Left --> Merge[Fusionner les deux moitiés triées]
+    Right --> Merge
+    Merge --> End([Fin])
+```
+
 1. **Diviser :** Trouver le milieu du tableau et le diviser en deux sous-tableaux.
 2. **Régner :** Trier récursivement les deux sous-tableaux en utilisant le tri fusion.
 3. **Fusionner :** Combiner les deux sous-tableaux triés pour former un seul tableau trié.

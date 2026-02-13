@@ -6,6 +6,21 @@ Le tri à bulles est un algorithme de tri simple qui parcourt plusieurs fois la 
 
 ## Fonctionnement
 
+```mermaid
+graph TD
+    Start([Début]) --> Loop1[Boucle i de 0 à N-1]
+    Loop1 --> Loop2[Boucle j de 0 à N-i-2]
+    Loop2 --> Compare{array[j] > array[j+1]?}
+    Compare -- Oui --> Swap[Échanger array[j] et array[j+1]]
+    Swap --> NextJ
+    Compare -- Non --> NextJ[Continuer j]
+    NextJ --> EndLoop2{Fin boucle j?}
+    EndLoop2 -- Non --> Loop2
+    EndLoop2 -- Oui --> EndLoop1{Fin boucle i?}
+    EndLoop1 -- Non --> Loop1
+    EndLoop1 -- Oui --> End([Fin])
+```
+
 1. On compare le premier et le deuxième élément. S'ils sont mal ordonnés, on les échange.
 2. On passe ensuite au deuxième et au troisième élément, et ainsi de suite jusqu'à la fin de la liste.
 3. À la fin de la première itération, le plus grand élément se trouve à la dernière position.
