@@ -45,9 +45,9 @@ public class MergeSort implements Algorithm {
 
     @Override
     public Object execute(Map<String, Object> params, Consumer<AlgorithmStep> stepListener) {
-        int[] input = (int[]) params.get("input");
+        var input = (int[]) params.get("input");
         if (input == null) return null;
-        int[] result = input.clone();
+        var result = input.clone();
         stepCount = 0;
         
         stepListener.accept(new AlgorithmStep(
@@ -67,13 +67,18 @@ public class MergeSort implements Algorithm {
 
     /// Fusionne deux sous-tableaux de `array[]`.
     /// 
-    /// - Le premier sous-tableau est `array[leftIndex..middleIndex]`.
-    /// - Le second sous-tableau est `array[middleIndex+1..rightIndex]`.
-    /// - **param** `array` le tableau d'entiers.
-    /// - **param** `leftIndex` l'index de début.
-    /// - **param** `middleIndex` l'index du milieu.
-    /// - **param** `rightIndex` l'index de fin.
-    /// - **param** `stepListener` listener pour la visualisation.
+    /// Le premier sous-tableau est `array[leftIndex..middleIndex]`.
+    /// Le second sous-tableau est `array[middleIndex+1..rightIndex]`.
+    ///
+    /// ### Complexité
+    /// - **Temporelle** : `O(n log n)`
+    /// - **Spatiale** : `O(n)`
+    ///
+    /// @param array le tableau d'entiers.
+    /// @param leftIndex l'index de début.
+    /// @param middleIndex l'index du milieu.
+    /// @param rightIndex l'index de fin.
+    /// @param stepListener listener pour la visualisation.
     void merge(int[] array, int leftIndex, int middleIndex, int rightIndex, Consumer<AlgorithmStep> stepListener) {
         // Tailles des deux sous-tableaux à fusionner
         var leftSize = middleIndex - leftIndex + 1;
@@ -101,67 +106,53 @@ public class MergeSort implements Algorithm {
         var rightPointer = 0;
         var mergedPointer = leftIndex;
 
-        // Fusionner les tableaux temporaires
         while (leftPointer < leftSize && rightPointer < rightSize) {
-            IO.println(colorize("  Comparaison : gauche[%d]=%d vs droit[%d]=%d".formatted(
-                leftPointer, leftSubArray[leftPointer], rightPointer, rightSubArray[rightPointer]), ANSI_PURPLE));
-            
-            stepListener.accept(new AlgorithmStep(
-                getId(), ++stepCount, "Comparaison pour fusion", 
-                Map.of("array", array.clone(), "comparing", new int[]{leftIndex + leftPointer, middleIndex + 1 + rightPointer}, "left", leftIndex, "right", rightIndex), "ARRAY"
-            ));
-
             if (leftSubArray[leftPointer] <= rightSubArray[rightPointer]) {
-                array[mergedPointer] = leftSubArray[leftPointer++];
+                array[mergedPointer] = leftSubArray[leftPointer];
+                leftPointer++;
             } else {
-                array[mergedPointer] = rightSubArray[rightPointer++];
+                array[mergedPointer] = rightSubArray[rightPointer];
+                rightPointer++;
             }
-            
+            mergedPointer++;
+
             stepListener.accept(new AlgorithmStep(
                 getId(), ++stepCount, "Élément placé dans le tableau fusionné", 
-                Map.of("array", array.clone(), "current", mergedPointer, "left", leftIndex, "right", rightIndex), "ARRAY"
+                Map.of("array", array.clone(), "mergedPointer", mergedPointer - 1, "leftIndex", leftIndex, "right", rightIndex), "ARRAY"
             ));
-            
-            mergedPointer++;
         }
 
         // Copier les éléments restants de leftSubArray[] s'il y en a
         while (leftPointer < leftSize) {
-            array[mergedPointer] = leftSubArray[leftPointer++];
-            stepListener.accept(new AlgorithmStep(
-                getId(), ++stepCount, "Copie du reste du sous-tableau gauche", 
-                Map.of("array", array.clone(), "current", mergedPointer, "left", leftIndex, "right", rightIndex), "ARRAY"
-            ));
+            array[mergedPointer] = leftSubArray[leftPointer];
+            leftPointer++;
             mergedPointer++;
         }
 
         // Copier les éléments restants de rightSubArray[] s'il y en a
         while (rightPointer < rightSize) {
-            array[mergedPointer] = rightSubArray[rightPointer++];
-            stepListener.accept(new AlgorithmStep(
-                getId(), ++stepCount, "Copie du reste du sous-tableau droit", 
-                Map.of("array", array.clone(), "current", mergedPointer, "left", leftIndex, "right", rightIndex), "ARRAY"
-            ));
+            array[mergedPointer] = rightSubArray[rightPointer];
+            rightPointer++;
             mergedPointer++;
         }
     }
 
-    /// Méthode récursive principale pour le tri fusion.
-    /// 
-    /// - **param** `array` le tableau d'entiers à trier.
-    /// - **param** `leftIndex` l'index de début.
-    /// - **param** `rightIndex` l'index de fin.
-    /// - **param** `stepListener` listener pour la visualisation.
-    public void sort(int[] array, int leftIndex, int rightIndex, Consumer<AlgorithmStep> stepListener) {
+    /// Trie récursivement le tableau en utilisant le tri fusion.
+    ///
+    /// @param array le tableau à trier.
+    /// @param leftIndex index de gauche.
+    /// @param rightIndex index de droite.
+    /// @param stepListener listener pour la visualisation.
+    void sort(int[] array, int leftIndex, int rightIndex, Consumer<AlgorithmStep> stepListener) {
         if (leftIndex < rightIndex) {
-            // Trouver le point milieu
+            // Trouver le milieu
             var middleIndex = leftIndex + (rightIndex - leftIndex) / 2;
 
-            // Trier récursivement les deux moitiés
+            // Trier les deux moitiés
             sort(array, leftIndex, middleIndex, stepListener);
             sort(array, middleIndex + 1, rightIndex, stepListener);
 
-            // Fusionner les deux moitiés triées
+            // Fusionner les moitiés triées
             merge(array, leftIndex, middleIndex, rightIndex, stepListener);
         }
     }
