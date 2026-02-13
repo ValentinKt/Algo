@@ -33,17 +33,17 @@ export const ALGORITHMS: Algorithm[] = [
   end for
 end procedure`,
     mermaid: `graph TD
-    A[Début] --> B[Parcourir de i = 0 à n-2]
-    B --> C[Parcourir de j = 0 à n-i-2]
-    C --> D{T[j] > T[j+1] ?}
-    D -- Oui --> E[Échanger T[j] et T[j+1]]
-    E --> F[Continuer]
-    D -- Non --> F
-    F --> G{Fin boucle j ?}
-    G -- Non --> C
-    G -- Oui --> H{Fin boucle i ?}
-    H -- Non --> B
-    H -- Oui --> I[Fin]`
+    A["Début"] --> B["Parcourir de i = 0 à n-2"]
+    B --> C["Parcourir de j = 0 à n-i-2"]
+    C --> D{"T[j] > T[j+1] ?"}
+    D -- "Oui" --> E["Échanger T[j] et T[j+1]"]
+    E --> F["Continuer"]
+    D -- "Non" --> F
+    F --> G{"Fin boucle j ?"}
+    G -- "Non" --> C
+    G -- "Oui" --> H{"Fin boucle i ?"}
+    H -- "Non" --> B
+    H -- "Oui" --> I["Fin"]`
   },
   {
     id: 'counting-sort',
@@ -72,18 +72,18 @@ end procedure`,
   return output
 end procedure`,
     mermaid: `graph TD
-    A[Début] --> B[Trouver la valeur maximale K]
-    B --> C[Initialiser tableau de comptage de taille K+1 à 0]
-    C --> D[Parcourir tableau d'entrée]
-    D --> E[Incrémenter comptage pour chaque valeur]
-    E --> F{Fin du tableau ?}
-    F -- Non --> D
-    F -- Oui --> G[Reconstruire le tableau d'entrée]
-    G --> H[Parcourir tableau de comptage]
-    H --> I[Placer les éléments selon leur fréquence]
-    I --> J{Fin du comptage ?}
-    J -- Non --> H
-    J -- Oui --> K[Fin]`
+    A["Début"] --> B["Trouver la valeur maximale K"]
+    B --> C["Initialiser tableau de comptage de taille K+1 à 0"]
+    C --> D["Parcourir tableau d'entrée"]
+    D --> E["Incrémenter comptage pour chaque valeur"]
+    E --> F{"Fin du tableau ?"}
+    F -- "Non" --> D
+    F -- "Oui" --> G["Reconstruire le tableau d'entrée"]
+    G --> H["Parcourir tableau de comptage"]
+    H --> I["Placer les éléments selon leur fréquence"]
+    I --> J{"Fin du comptage ?"}
+    J -- "Non" --> H
+    J -- "Oui" --> K["Fin"]`
   },
   {
     id: 'heap-sort',
@@ -115,15 +115,15 @@ procedure heapSort(array)
     heapify(array, i, 0)
 end procedure`,
     mermaid: `graph TD
-    A[Début] --> B[Construire un Max-Heap à partir du tableau]
-    B --> C[Prendre le dernier index i = n-1]
-    C --> D[Échanger racine index 0 avec index i]
-    D --> E[Réduire taille du tas de 1]
-    E --> F[Appliquer Heapify sur la racine]
-    F --> G{i > 0 ?}
-    G -- Oui --> H[i = i - 1]
+    A["Début"] --> B["Construire un Max-Heap à partir du tableau"]
+    B --> C["Prendre le dernier index i = n-1"]
+    C --> D["Échanger racine index 0 avec index i"]
+    D --> E["Réduire taille du tas de 1"]
+    E --> F["Appliquer Heapify sur la racine"]
+    F --> G{"i > 0 ?"}
+    G -- "Oui" --> H["i = i - 1"]
     H --> D
-    G -- Non --> I[Fin]`
+    G -- "Non" --> I["Fin"]`
   },
   {
     id: 'insertion-sort',
@@ -147,18 +147,18 @@ end procedure`,
   end for
 end procedure`,
     mermaid: `graph TD
-    A[Début] --> B[Prendre l'élément index i = 1]
-    B --> C[Stocker valeur T[i] dans 'clé']
-    C --> D[Prendre j = i - 1]
-    D --> E{j >= 0 ET T[j] > clé ?}
-    E -- Oui --> F[Décaler T[j] vers T[j+1]]
-    F --> G[j = j - 1]
+    A["Début"] --> B["Prendre l'élément index i = 1"]
+    B --> C["Stocker valeur T[i] dans 'clé'"]
+    C --> D["Prendre j = i - 1"]
+    D --> E{"j >= 0 ET T[j] > clé ?"}
+    E -- "Oui" --> F["Décaler T[j] vers T[j+1]"]
+    F --> G["j = j - 1"]
     G --> E
-    E -- Non --> H[Placer 'clé' à T[j+1]]
-    H --> I{i < n-1 ?}
-    I -- Oui --> J[i = i + 1]
+    E -- "Non" --> H["Placer 'clé' à T[j+1]"]
+    H --> I{"i < n-1 ?"}
+    I -- "Oui" --> J["i = i + 1"]
     J --> C
-    I -- Non --> K[Fin]`
+    I -- "Non" --> K["Fin"]`
   },
   {
     id: 'merge-sort',
@@ -193,13 +193,13 @@ procedure mergeSort(array, l, r)
     merge(array, l, m, r)
 end procedure`,
     mermaid: `graph TD
-    A[Début] --> B[Est-ce que début < fin ?]
-    B -- Non --> C[Retourner]
-    B -- Oui --> D[Calculer milieu = début + fin / 2]
-    D --> E[Appel récursif : triFusion gauche]
-    E --> F[Appel récursif : triFusion droite]
-    F --> G[Fusionner les deux moitiés triées]
-    G --> H[Fin]`
+    A["Début"] --> B{"Est-ce que début < fin ?"}
+    B -- "Non" --> C["Retourner"]
+    B -- "Oui" --> D["Calculer milieu = début + fin / 2"]
+    D --> E["Appel récursif : triFusion gauche"]
+    E --> F["Appel récursif : triFusion droite"]
+    F --> G["Fusionner les deux moitiés triées"]
+    G --> H["Fin"]`
   },
   {
     id: 'quick-sort',
@@ -228,14 +228,14 @@ procedure quickSort(array, low, high)
     quickSort(array, p + 1, high)
 end procedure`,
     mermaid: `graph TD
-    A[Début] --> B[Est-ce que bas < haut ?]
-    B -- Non --> C[Retourner]
-    B -- Oui --> D[Choisir un Pivot]
-    D --> E[Partitionner le tableau]
-    E --> F[Pivot à sa place finale P]
-    F --> G[Appel récursif : triRapide segment gauche bas..P-1]
-    G --> H[Appel récursif : triRapide segment droit P+1..haut]
-    H --> I[Fin]`
+    A["Début"] --> B{"Est-ce que bas < haut ?"}
+    B -- "Non" --> C["Retourner"]
+    B -- "Oui" --> D["Choisir un Pivot"]
+    D --> E["Partitionner le tableau"]
+    E --> F["Pivot à sa place finale P"]
+    F --> G["Appel récursif : triRapide segment gauche bas..P-1"]
+    G --> H["Appel récursif : triRapide segment droit P+1..haut"]
+    H --> I["Fin"]`
   },
   {
     id: 'radix-sort',
@@ -252,13 +252,13 @@ end procedure`,
     countingSortByDigit(array, exp)
 end procedure`,
     mermaid: `graph TD
-    A[Début] --> B[Trouver la valeur maximale Max]
-    B --> C[Initialiser exposant exp = 1]
-    C --> D{Max / exp > 0 ?}
-    D -- Oui --> E[Appliquer Tri par Comptage stable selon le chiffre à l'exposant exp]
-    E --> F[exp = exp * 10]
+    A["Début"] --> B["Trouver la valeur maximale Max"]
+    B --> C["Initialiser exposant exp = 1"]
+    C --> D{"Max / exp > 0 ?"}
+    D -- "Oui" --> E["Appliquer Tri par Comptage stable selon le chiffre à l'exposant exp"]
+    E --> F["exp = exp * 10"]
     F --> D
-    D -- Non --> G[Fin]`
+    D -- "Non" --> G["Fin"]`
   },
   {
     id: 'selection-sort',
@@ -279,19 +279,19 @@ end procedure`,
     swap(array[minIdx], array[i])
 end procedure`,
     mermaid: `graph TD
-    A[Début] --> B[Parcourir de i = 0 à n-2]
-    B --> C[Initialiser min_idx = i]
-    C --> D[Parcourir de j = i+1 à n-1]
-    D --> E{T[j] < T[min_idx] ?}
-    E -- Oui --> F[min_idx = j]
-    F --> G[Continuer boucle j]
-    E -- Non --> G
-    G --> H{Fin boucle j ?}
-    H -- Non --> D
-    H -- Oui --> I[Échanger T[i] et T[min_idx]]
-    I --> J{Fin boucle i ?}
-    J -- Non --> B
-    J -- Oui --> K[Fin]`
+    A["Début"] --> B["Parcourir de i = 0 à n-2"]
+    B --> C["Initialiser min_idx = i"]
+    C --> D["Parcourir de j = i+1 à n-1"]
+    D --> E{"T[j] < T[min_idx] ?"}
+    E -- "Oui" --> F["min_idx = j"]
+    F --> G["Continuer boucle j"]
+    E -- "Non" --> G
+    G --> H{"Fin boucle j ?"}
+    H -- "Non" --> D
+    H -- "Oui" --> I["Échanger T[i] et T[min_idx]"]
+    I --> J{"Fin boucle i ?"}
+    J -- "Non" --> B
+    J -- "Oui" --> K["Fin"]`
   },
   {
     id: 'shell-sort',
@@ -314,20 +314,20 @@ end procedure`,
       array[j] = temp
 end procedure`,
     mermaid: `graph TD
-    A[Début] --> B[Initialiser gap = n/2]
-    B --> C{gap > 0 ?}
-    C -- Non --> D[Fin]
-    C -- Oui --> E[Parcourir de i = gap à n-1]
-    E --> F[Stocker clé = T[i]]
-    F --> G[Initialiser j = i]
-    G --> H{j >= gap ET T[j-gap] > clé ?}
-    H -- Oui --> I[T[j] = T[j-gap]]
-    I --> J[j = j - gap]
+    A["Début"] --> B["Initialiser gap = n/2"]
+    B --> C{"gap > 0 ?"}
+    C -- "Non" --> D["Fin"]
+    C -- "Oui" --> E["Parcourir de i = gap à n-1"]
+    E --> F["Stocker clé = T[i]"]
+    F --> G["Initialiser j = i"]
+    G --> H{"j >= gap ET T[j-gap] > clé ?"}
+    H -- "Oui" --> I["T[j] = T[j-gap]"]
+    I --> J["j = j - gap"]
     J --> H
-    H -- Non --> K[T[j] = clé]
-    K --> L{Fin boucle i ?}
-    L -- Non --> E
-    L -- Oui --> M[gap = gap / 2]
+    H -- "Non" --> K["T[j] = clé"]
+    K --> L{"Fin boucle i ?"}
+    L -- "Non" --> E
+    L -- "Oui" --> M["gap = gap / 2"]
     M --> C`
   },
 
@@ -356,18 +356,18 @@ end procedure`,
   return -1
 end procedure`,
     mermaid: `graph TD
-    A[Début] --> B[Initialiser Gauche = 0, Droite = N-1]
-    B --> C{Gauche <= Droite?}
-    C -- Non --> D[Cible non trouvée]
-    C -- Oui --> E[Milieu = Gauche + Droite-Gauche / 2]
-    E --> F{Tableau[Milieu] == Cible?}
-    F -- Oui --> G[Retourner Milieu]
-    F -- Non --> H{Tableau[Milieu] < Cible?}
-    H -- Oui --> I[Gauche = Milieu + 1]
-    H -- Non --> J[Droite = Milieu - 1]
+    A["Début"] --> B["Initialiser Gauche = 0, Droite = N-1"]
+    B --> C{"Gauche <= Droite?"}
+    C -- "Non" --> D["Cible non trouvée"]
+    C -- "Oui" --> E["Milieu = Gauche + Droite-Gauche / 2"]
+    E --> F{"Tableau[Milieu] == Cible?"}
+    F -- "Oui" --> G["Retourner Milieu"]
+    F -- "Non" --> H{"Tableau[Milieu] < Cible?"}
+    H -- "Oui" --> I["Gauche = Milieu + 1"]
+    H -- "Non" --> J["Droite = Milieu - 1"]
     I --> C
     J --> C
-    D --> K[Fin]
+    D --> K["Fin"]
     G --> K`
   },
   {
@@ -394,15 +394,15 @@ end procedure`,
   return -1
 end procedure`,
     mermaid: `graph TD
-    A[Début] --> B[Sauter par blocs de taille m = √n]
-    B --> C{Cible > T[m] ?}
-    C -- Oui --> D[Sauter au bloc suivant]
+    A["Début"] --> B["Sauter par blocs de taille m = √n"]
+    B --> C{"Cible > T[m] ?"}
+    C -- "Oui" --> D["Sauter au bloc suivant"]
     D --> C
-    C -- Non --> E[Recherche linéaire dans le bloc]
-    E --> F{Cible trouvée ?}
-    F -- Oui --> G[Retourner Index]
-    F -- Non --> H[Retourner -1]
-    G --> I[Fin]
+    C -- "Non" --> E["Recherche linéaire dans le bloc"]
+    E --> F{"Cible trouvée ?"}
+    F -- "Oui" --> G["Retourner Index"]
+    F -- "Non" --> H["Retourner -1"]
+    G --> I["Fin"]
     H --> I`
   },
   {
@@ -421,14 +421,14 @@ end procedure`,
   return -1
 end procedure`,
     mermaid: `graph TD
-    A[Début] --> B[Parcourir de i = 0 à n-1]
-    B --> C{T[i] == Cible ?}
-    C -- Oui --> D[Retourner i]
-    C -- Non --> E[Continuer]
-    E --> F{Fin du tableau ?}
-    F -- Non --> B
-    F -- Oui --> G[Retourner -1]
-    D --> H[Fin]
+    A["Début"] --> B["Parcourir de i = 0 à n-1"]
+    B --> C{"T[i] == Cible ?"}
+    C -- "Oui" --> D["Retourner i"]
+    C -- "Non" --> E["Continuer"]
+    E --> F{"Fin du tableau ?"}
+    F -- "Non" --> B
+    F -- "Oui" --> G["Retourner -1"]
+    D --> H["Fin"]
     G --> H`
   },
 
@@ -456,20 +456,20 @@ procedure solve(v, m, graph, colors)
       colors[v] = 0 // backtrack
   return false`,
     mermaid: `graph TD
-    A[Début] --> B[Initialiser les couleurs à 0]
-    B --> C{Tous les sommets colorés ?}
-    C -- Oui --> D[Retourner Succès]
-    C -- Non --> E[Prendre le sommet suivant v]
-    E --> F[Essayer couleur c de 1 à m]
-    F --> G{Couleur c est-elle valide pour v ?}
-    G -- Oui --> H[Assigner couleur c à v]
-    H --> I[Appel récursif pour v+1]
-    I -- Succès --> D
-    I -- Échec --> J[Réinitialiser couleur de v - Backtrack]
-    J --> K{Toutes couleurs essayées ?}
-    G -- Non --> K
-    K -- Non --> F
-    K -- Oui --> L[Retourner Échec]`
+    A["Début"] --> B["Initialiser les couleurs à 0"]
+    B --> C{"Tous les sommets colorés ?"}
+    C -- "Oui" --> D["Retourner Succès"]
+    C -- "Non" --> E["Prendre le sommet suivant v"]
+    E --> F["Essayer couleur c de 1 à m"]
+    F --> G{"Couleur c est-elle valide pour v ?"}
+    G -- "Oui" --> H["Assigner couleur c à v"]
+    H --> I["Appel récursif pour v+1"]
+    I -- "Succès" --> D
+    I -- "Échec" --> J["Réinitialiser couleur de v - Backtrack"]
+    J --> K{"Toutes couleurs essayées ?"}
+    G -- "Non" --> K
+    K -- "Non" --> F
+    K -- "Oui" --> L["Retourner Échec"]`
   },
   {
     id: 'knights-tour',
@@ -490,20 +490,20 @@ procedure solve(v, m, graph, colors)
       board[nx][ny] = -1 // backtrack
   return false`,
     mermaid: `graph TD
-    A[Début] --> B[Placer le cavalier en [0,0]]
-    B --> C[Compteur de mouvements k = 1]
-    C --> D{k == n*n ?}
-    D -- Oui --> E[Retourner Succès]
-    D -- Non --> F[Essayer les 8 mouvements possibles]
-    F --> G{Mouvement valide ?}
-    G -- Oui --> H[Marquer la case avec k]
-    H --> I[Appel récursif pour k + 1]
-    I -- Succès --> E
-    I -- Échec --> J[Démousser la case - Backtrack]
-    J --> K{Plus de mouvements ?}
-    G -- Non --> K
-    K -- Non --> F
-    K -- Oui --> L[Retourner Échec]`
+    A["Début"] --> B["Placer le cavalier en [0,0]"]
+    B --> C["Compteur de mouvements k = 1"]
+    C --> D{"k == n*n ?"}
+    D -- "Oui" --> E["Retourner Succès"]
+    D -- "Non" --> F["Essayer les 8 mouvements possibles"]
+    F --> G{"Mouvement valide ?"}
+    G -- "Oui" --> H["Marquer la case avec k"]
+    H --> I["Appel récursif pour k + 1"]
+    I -- "Succès" --> E
+    I -- "Échec" --> J["Démousser la case - Backtrack"]
+    J --> K{"Plus de mouvements ?"}
+    G -- "Non" --> K
+    K -- "Non" --> F
+    K -- "Oui" --> L["Retourner Échec"]`
   },
   {
     id: 'rat-in-a-maze',
@@ -525,19 +525,19 @@ procedure solve(v, m, graph, colors)
     solution[x][y] = 0 // backtrack
   return false`,
     mermaid: `graph TD
-    A[Début] --> B[Position actuelle [x,y] = [0,0]]
-    B --> C{Est-ce la destination [n-1,n-1] ?}
-    C -- Oui --> D[Retourner Succès]
-    C -- Non --> E[Essayer mouvement DROITE et BAS]
-    E --> F{Mouvement valide ?}
-    F -- Oui --> G[Marquer case comme faisant partie du chemin]
-    G --> H[Appel récursif pour nouvelle position]
-    H -- Succès --> D
-    H -- Échec --> I[Démousser la case - Backtrack]
-    I --> J{Toutes directions essayées ?}
-    F -- Non --> J
-    J -- Non --> E
-    J -- Oui --> K[Retourner Échec]`
+    A["Début"] --> B["Position actuelle [x,y] = [0,0]"]
+    B --> C{"Est-ce la destination [n-1,n-1] ?"}
+    C -- "Oui" --> D["Retourner Succès"]
+    C -- "Non" --> E["Essayer mouvement DROITE et BAS"]
+    E --> F{"Mouvement valide ?"}
+    F -- "Oui" --> G["Marquer case comme faisant partie du chemin"]
+    G --> H["Appel récursif pour nouvelle position"]
+    H -- "Succès" --> D
+    H -- "Échec" --> I["Démousser la case - Backtrack"]
+    I --> J{"Toutes directions essayées ?"}
+    F -- "Non" --> J
+    J -- "Non" --> E
+    J -- "Oui" --> K["Retourner Échec"]`
   },
   {
     id: 'n-queens',
@@ -557,19 +557,19 @@ procedure solve(v, m, graph, colors)
       board[i][col] = 0 // backtrack
   return false`,
     mermaid: `graph TD
-    A[Début] --> B[Placer Reine dans la colonne c = 0]
-    B --> C{Toutes les reines placées ?}
-    C -- Oui --> D[Retourner Succès]
-    C -- Non --> E[Parcourir chaque ligne l de la colonne c]
-    E --> F{Position [l,c] est-elle sûre ?}
-    F -- Oui --> G[Placer la reine à [l,c]]
-    G --> H[Appel récursif pour colonne c + 1]
-    H -- Succès --> D
-    H -- Échec --> I[Retirer la reine - Backtrack]
-    I --> J{Toutes les lignes essayées ?}
-    F -- Non --> J
-    J -- Non --> E
-    J -- Oui --> K[Retourner Échec]`
+    A["Début"] --> B["Placer Reine dans la colonne c = 0"]
+    B --> C{"Toutes les reines placées ?"}
+    C -- "Oui" --> D["Retourner Succès"]
+    C -- "Non" --> E["Parcourir chaque ligne l de la colonne c"]
+    E --> F{"Position [l,c] est-elle sûre ?"}
+    F -- "Oui" --> G["Placer la reine à [l,c]"]
+    G --> H["Appel récursif pour colonne c + 1"]
+    H -- "Succès" --> D
+    H -- "Échec" --> I["Retirer la reine - Backtrack"]
+    I --> J{"Toutes les lignes essayées ?"}
+    F -- "Non" --> J
+    J -- "Non" --> E
+    J -- "Oui" --> K["Retourner Échec"]`
   },
   {
     id: 'sudoku-solver',
@@ -590,18 +590,18 @@ procedure solve(v, m, graph, colors)
       grid[row][col] = 0 // backtrack
   return false`,
     mermaid: `graph TD
-    A[Début] --> B[Trouver une case vide [l,c]]
-    B --> C{Plus de case vide ?}
-    C -- Oui --> D[Retourner Succès]
-    C -- Non --> E[Essayer chiffre n de 1 à 9]
-    E --> F{Chiffre n est-il valide ?}
-    F -- Oui --> G[Placer n dans la case [l,c]]
-    G --> H[Appel récursif pour case suivante]
-    H -- Succès --> D
-    H -- Échec --> I[Vider la case - Backtrack]
-    I --> J{Tous chiffres essayés ?}
-    F -- Non --> J
-    J -- Non --> E
-    J -- Oui --> K[Retourner Échec]`
+    A["Début"] --> B["Trouver une case vide [l,c]"]
+    B --> C{"Plus de case vide ?"}
+    C -- "Oui" --> D["Retourner Succès"]
+    C -- "Non" --> E["Essayer chiffre n de 1 à 9"]
+    E --> F{"Chiffre n est-il valide ?"}
+    F -- "Oui" --> G["Placer n dans la case [l,c]"]
+    G --> H["Appel récursif pour case suivante"]
+    H -- "Succès" --> D
+    H -- "Échec" --> I["Vider la case - Backtrack"]
+    I --> J{"Tous chiffres essayés ?"}
+    F -- "Non" --> J
+    J -- "Non" --> E
+    J -- "Oui" --> K["Retourner Échec"]`
   },
 ];
