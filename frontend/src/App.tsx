@@ -11,6 +11,7 @@ import {
   Settings2, Database, Share2, Cpu, History
 } from 'lucide-react';
 import TerminalOutput from './components/TerminalOutput';
+import { AlgorithmGraph } from './components/AlgorithmGraph';
 import { toast } from "sonner";
 import {
   Sheet,
@@ -243,6 +244,22 @@ function App() {
 
           <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
             <div className="xl:col-span-2 space-y-8">
+              {/* Algorithm Explorer Graph */}
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-bold text-zinc-900 uppercase tracking-widest flex items-center gap-2">
+                    <Database className="h-4 w-4 text-teal-600" /> Explorateur de graphe
+                  </h3>
+                </div>
+                <AlgorithmGraph 
+                  selectedId={selectedAlgo.id} 
+                  onSelectAlgorithm={(id) => {
+                    const algo = ALGORITHMS.find(a => a.id === id);
+                    if (algo) handleAlgoChange(algo);
+                  }} 
+                />
+              </div>
+
               {/* Complexities Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Card className="border-none bg-white shadow-sm ring-1 ring-zinc-200/60 rounded-3xl p-6">
