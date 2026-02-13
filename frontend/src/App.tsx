@@ -1,23 +1,49 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { ALGORITHMS, type Algorithm } from './data/algorithms';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Code2, Info, Timer, Box, ChevronRight, Play, RefreshCw, Terminal, Sparkles, LayoutDashboard } from 'lucide-react';
+import { 
+  Code2, Info, Timer, Box, ChevronRight, Play, RefreshCw, 
+  Terminal, Sparkles, LayoutDashboard, Search, Menu, 
+  Settings2, Database, Share2, Cpu, History
+} from 'lucide-react';
 import TerminalOutput from './components/TerminalOutput';
+import { toast } from "sonner";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { Separator } from "@/components/ui/separator";
 
 function App() {
   const [selectedAlgo, setSelectedAlgo] = useState<Algorithm>(ALGORITHMS[0]);
   const [activeTab, setActiveTab] = useState<string>("pseudo");
   const [isSimulating, setIsSimulating] = useState(false);
   const [logs, setLogs] = useState<string[]>([]);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const filteredAlgorithms = ALGORITHMS.filter(algo => 
+    algo.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    algo.category.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   const handleAlgoChange = (algo: Algorithm) => {
     setSelectedAlgo(algo);
     setLogs([]);
     setIsSimulating(false);
+    toast.info(`Chargement de l'algorithme : ${algo.name}`);
   };
 
   const handleTestClick = () => {
@@ -26,234 +52,329 @@ function App() {
 
   const executeAlgorithm = async () => {
     setIsSimulating(true);
-    setLogs(prev => [...prev, `> Appel au backend Spring Boot (Java 25)...`]);
+    setLogs([]); // Reset logs for new execution
+    const startTime = Date.now();
     
-    try {
-      const response = await fetch(`http://localhost:8080/api/algorithms/${selectedAlgo.id}/execute`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
+    toast.promise(
+      async () => {
+        const response = await fetch(`http://localhost:8080/api/algorithms/${selectedAlgo.id}/execute`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ input: [64, 34, 25, 12, 22, 11, 90] }),
+        });
+
+        if (!response.ok) throw new Error(`Erreur serveur: ${response.status}`);
+        const results = await response.json();
+        setLogs(results);
+        return results;
+      },
+      {
+        loading: 'Exécution de l\'algorithme en cours...',
+        success: (data) => {
+          const duration = Date.now() - startTime;
+          return `Exécution terminée en ${duration}ms !`;
         },
-        body: JSON.stringify({
-          input: [64, 34, 25, 12, 22, 11, 90] // Default input for now
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error(`Erreur serveur: ${response.status}`);
+        error: 'Erreur lors de l\'exécution.',
       }
-
-      const results = await response.json();
-      setLogs(results);
-    } catch (error) {
-      setLogs(prev => [...prev, `❌ Erreur : ${error instanceof Error ? error.message : 'Impossible de contacter le backend'}`]);
-      setLogs(prev => [...prev, `💡 Assurez-vous que le backend Spring Boot est lancé sur le port 8080.`]);
-    } finally {
-      setIsSimulating(false);
-    }
+    );
+    
+    setIsSimulating(false);
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-teal-50 via-white to-emerald-50 p-4 md:p-8">
-      <div className="max-w-7xl mx-auto space-y-8">
-        {/* Header */}
-        <header className="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-teal-100 pb-8 animate-in fade-in slide-in-from-top-4 duration-700">
-          <div className="space-y-2">
-            <div className="flex items-center gap-3">
-              <div className="bg-teal-600 p-2 rounded-xl shadow-lg shadow-teal-200">
-                <LayoutDashboard className="w-8 h-8 text-white" />
+    <div className="min-h-screen bg-[#fafafa] dark:bg-zinc-950 font-sans selection:bg-teal-100 selection:text-teal-900">
+      {/* Top Navigation */}
+      <nav className="sticky top-0 z-50 w-full border-b bg-white/80 backdrop-blur-xl dark:bg-zinc-950/80">
+        <div className="max-w-screen-2xl mx-auto flex h-16 items-center justify-between px-6">
+          <div className="flex items-center gap-6">
+            <div className="flex items-center gap-3 group">
+              <div className="bg-teal-600 p-2 rounded-xl shadow-lg shadow-teal-200 group-hover:rotate-12 transition-transform duration-300">
+                <Cpu className="w-6 h-6 text-white" />
               </div>
-              <h1 className="text-4xl font-extrabold text-teal-950 tracking-tight flex items-center gap-3">
-                Algo Visualizer
-                <Sparkles className="w-6 h-6 text-amber-400 animate-pulse" />
-              </h1>
+              <span className="text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
+                AlgoLab <span className="text-teal-600">Pro</span>
+              </span>
             </div>
-            <p className="text-teal-600 text-lg font-medium">
-              Exploration interactive et test des algorithmes implémentés en Java 25
-            </p>
+            <Separator orientation="vertical" className="h-6" />
+            <div className="hidden md:flex items-center gap-4">
+              <Badge variant="secondary" className="bg-teal-50 text-teal-700 hover:bg-teal-100 border-none px-3 py-1 font-medium">
+                Java 25 (Spring 4.0.2)
+              </Badge>
+              <Badge variant="outline" className="text-zinc-500 font-medium">
+                v1.0.0
+              </Badge>
+            </div>
           </div>
-          <div className="flex gap-3">
-            <Badge variant="outline" className="bg-white/80 backdrop-blur-sm text-teal-700 border-teal-200 px-4 py-1.5 text-sm font-semibold shadow-sm">
-              <span className="w-2 h-2 rounded-full bg-teal-500 mr-2 animate-ping" />
-              Java 25 (Spring 4.0.2)
-            </Badge>
-            <Badge variant="outline" className="bg-white/80 backdrop-blur-sm text-teal-700 border-teal-200 px-4 py-1.5 text-sm font-semibold shadow-sm">
-              React 19 + Tailwind
-            </Badge>
-          </div>
-        </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          {/* Sidebar - Algorithm List */}
-          <aside className="lg:col-span-3 space-y-4 animate-in fade-in slide-in-from-left-4 duration-700 delay-200">
-            <div className="flex items-center gap-2 px-2">
-              <Terminal className="w-4 h-4 text-teal-600" />
-              <h2 className="text-xs font-bold text-teal-900 uppercase tracking-[0.2em]">Bibliothèque</h2>
+          <div className="flex items-center gap-3">
+            <div className="relative hidden sm:block">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+              <input
+                type="text"
+                placeholder="Rechercher un algo..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="h-10 w-64 rounded-full border border-zinc-200 bg-zinc-50 pl-10 pr-4 text-sm transition-all focus:w-80 focus:border-teal-500 focus:outline-none focus:ring-4 focus:ring-teal-500/10"
+              />
             </div>
-            <ScrollArea className="h-[600px] rounded-2xl border border-teal-100 bg-white/50 backdrop-blur-md p-2 shadow-inner">
-              <div className="space-y-1.5">
-                {ALGORITHMS.map((algo) => (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button variant="ghost" size="icon" className="rounded-full">
+                  <Settings2 className="h-5 w-5 text-zinc-500" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Paramètres</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button variant="ghost" size="icon" className="rounded-full">
+                  <Share2 className="h-5 w-5 text-zinc-500" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Partager</TooltipContent>
+            </Tooltip>
+          </div>
+        </div>
+      </nav>
+
+      <div className="max-w-screen-2xl mx-auto grid grid-cols-1 lg:grid-cols-[280px_1fr] min-h-[calc(100-4rem)]">
+        {/* Sidebar */}
+        <aside className="hidden lg:flex flex-col border-r bg-zinc-50/50 p-6 space-y-8">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between px-2">
+              <h2 className="text-xs font-bold text-zinc-400 uppercase tracking-widest">Algorithmes</h2>
+              <Badge className="bg-zinc-200 text-zinc-700 hover:bg-zinc-200 border-none">{filteredAlgorithms.length}</Badge>
+            </div>
+            <ScrollArea className="h-[calc(100vh-200px)]">
+              <div className="space-y-1.5 pr-4">
+                {filteredAlgorithms.map((algo) => (
                   <button
                     key={algo.id}
                     onClick={() => handleAlgoChange(algo)}
-                    className={`w-full flex items-center justify-between p-3.5 rounded-xl text-sm transition-all duration-300 group ${
+                    className={`w-full group flex items-center gap-3 p-3 rounded-xl text-sm font-medium transition-all duration-200 ${
                       selectedAlgo.id === algo.id
-                        ? 'bg-teal-600 text-white shadow-lg shadow-teal-200 scale-[1.02]'
-                        : 'text-teal-700 hover:bg-white hover:shadow-md hover:scale-[1.01]'
+                        ? 'bg-white text-teal-700 shadow-sm ring-1 ring-zinc-200'
+                        : 'text-zinc-600 hover:bg-white hover:shadow-sm'
                     }`}
                   >
-                    <span className="font-semibold tracking-tight">{algo.name}</span>
-                    <ChevronRight className={`w-4 h-4 transition-transform duration-300 ${
-                      selectedAlgo.id === algo.id ? 'translate-x-0 opacity-100' : '-translate-x-2 opacity-0 group-hover:opacity-50 group-hover:translate-x-0'
+                    <div className={`h-2 w-2 rounded-full transition-all ${
+                      selectedAlgo.id === algo.id ? 'bg-teal-500 scale-125' : 'bg-zinc-300 group-hover:bg-zinc-400'
+                    }`} />
+                    {algo.name}
+                    <ChevronRight className={`ml-auto h-4 w-4 transition-transform duration-200 ${
+                      selectedAlgo.id === algo.id ? 'translate-x-0 opacity-100' : '-translate-x-2 opacity-0'
                     }`} />
                   </button>
                 ))}
               </div>
             </ScrollArea>
-          </aside>
+          </div>
+        </aside>
 
-          {/* Main Content */}
-          <main className="lg:col-span-9 space-y-6 animate-in fade-in slide-in-from-right-4 duration-700 delay-300">
-            {/* Algorithm Info Card */}
-            <Card className="border-teal-100 shadow-xl shadow-teal-900/5 overflow-hidden rounded-3xl group">
-              <CardHeader className="bg-gradient-to-r from-teal-600 to-emerald-600 text-white p-8 relative overflow-hidden">
-                <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:scale-110 transition-transform duration-700">
-                  <Code2 className="w-32 h-32" />
+        {/* Mobile Nav Trigger */}
+        <div className="lg:hidden p-4 border-b bg-white">
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="outline" className="w-full justify-start gap-2 rounded-xl">
+                <Menu className="h-4 w-4" />
+                Menu des algorithmes
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="w-[300px] p-0">
+              <div className="p-6 border-b">
+                <SheetHeader>
+                  <SheetTitle>Algorithmes</SheetTitle>
+                  <SheetDescription>Sélectionnez un algorithme à visualiser</SheetDescription>
+                </SheetHeader>
+              </div>
+              <ScrollArea className="h-[calc(100vh-100px)] p-4">
+                <div className="space-y-1.5">
+                  {ALGORITHMS.map((algo) => (
+                    <button
+                      key={algo.id}
+                      onClick={() => handleAlgoChange(algo)}
+                      className={`w-full flex items-center gap-3 p-3 rounded-xl text-sm font-medium transition-all ${
+                        selectedAlgo.id === algo.id ? 'bg-teal-50 text-teal-700' : 'text-zinc-600'
+                      }`}
+                    >
+                      {algo.name}
+                    </button>
+                  ))}
                 </div>
-                <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-                  <div>
-                    <Badge variant="secondary" className="bg-white/20 text-white border-none mb-3 px-3 py-1 backdrop-blur-md">
-                      {selectedAlgo.category}
-                    </Badge>
-                    <CardTitle className="text-4xl font-black tracking-tight drop-shadow-sm">
-                      {selectedAlgo.name}
-                    </CardTitle>
-                  </div>
-                  <Button 
-                    variant="secondary" 
-                    className="bg-white text-teal-700 hover:bg-teal-50 shadow-xl shadow-black/10 px-6 py-6 rounded-2xl font-bold transition-all hover:scale-105 active:scale-95"
-                    onClick={handleTestClick}
-                  >
-                    <Play className="w-5 h-5 mr-2 fill-current" />
-                    Tester l'Algo
-                  </Button>
-                </div>
-              </CardHeader>
-              <CardContent className="p-8">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                  <div className="md:col-span-2 space-y-6">
-                    <div className="flex items-center gap-3 text-teal-950 font-bold text-lg">
-                      <div className="p-2 bg-teal-50 rounded-lg">
-                        <Info className="w-5 h-5 text-teal-600" />
-                      </div>
-                      Description
-                    </div>
-                    <p className="text-teal-700 leading-relaxed text-lg">
-                      {selectedAlgo.description}
-                    </p>
-                  </div>
-                  <div className="space-y-6">
-                    <div className="flex items-center gap-3 text-teal-950 font-bold text-lg">
-                      <div className="p-2 bg-teal-50 rounded-lg">
-                        <Box className="w-5 h-5 text-teal-600" />
-                      </div>
-                      Complexité
-                    </div>
-                    <div className="space-y-4">
-                      <div className="group/item flex justify-between items-center p-4 bg-teal-50/50 rounded-2xl border border-teal-100 transition-colors hover:bg-teal-50">
-                        <span className="text-sm font-semibold text-teal-600 flex items-center gap-3">
-                          <Timer className="w-4 h-4" /> Temporelle
-                        </span>
-                        <code className="text-teal-900 font-black text-base">{selectedAlgo.complexity.time}</code>
-                      </div>
-                      <div className="group/item flex justify-between items-center p-4 bg-teal-50/50 rounded-2xl border border-teal-100 transition-colors hover:bg-teal-50">
-                        <span className="text-sm font-semibold text-teal-600 flex items-center gap-3">
-                          <Box className="w-4 h-4" /> Spatiale
-                        </span>
-                        <code className="text-teal-900 font-black text-base">{selectedAlgo.complexity.space}</code>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+              </ScrollArea>
+            </SheetContent>
+          </Sheet>
+        </div>
 
-            {/* Implementation Details */}
-            <Tabs 
-              value={activeTab} 
-              onValueChange={setActiveTab} 
-              className="w-full"
-            >
-              <TabsList className="grid w-full grid-cols-2 bg-teal-100/30 p-1.5 rounded-2xl backdrop-blur-sm h-14">
-                <TabsTrigger value="pseudo" className="rounded-xl text-base font-bold data-[state=active]:bg-white data-[state=active]:text-teal-700 data-[state=active]:shadow-lg transition-all">
-                  <Code2 className="w-5 h-5 mr-2" /> Pseudo-code
-                </TabsTrigger>
-                <TabsTrigger value="test" className="rounded-xl text-base font-bold data-[state=active]:bg-white data-[state=active]:text-teal-700 data-[state=active]:shadow-lg transition-all">
-                  <Play className="w-5 h-5 mr-2" /> Playground
-                </TabsTrigger>
-              </TabsList>
-              
-              <TabsContent value="pseudo" className="mt-6 animate-in fade-in zoom-in-95 duration-500">
-                <Card className="border-teal-100 shadow-xl shadow-teal-900/5 rounded-3xl overflow-hidden">
-                  <CardContent className="p-0">
-                    <div className="flex items-center justify-between px-6 py-4 bg-teal-950/95 border-b border-teal-900">
-                      <div className="flex gap-1.5">
-                        <div className="w-3 h-3 rounded-full bg-rose-500" />
-                        <div className="w-3 h-3 rounded-full bg-amber-500" />
-                        <div className="w-3 h-3 rounded-full bg-emerald-500" />
-                      </div>
-                      <span className="text-xs font-mono text-teal-500 uppercase tracking-widest">pseudo_code.txt</span>
+        {/* Main Content */}
+        <main className="p-6 lg:p-10 space-y-8 overflow-y-auto">
+          {/* Hero Section */}
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <Badge className="bg-teal-600/10 text-teal-700 hover:bg-teal-600/10 border-none font-bold uppercase tracking-widest text-[10px]">
+                  {selectedAlgo.category}
+                </Badge>
+                <span className="text-zinc-300">•</span>
+                <div className="flex items-center gap-1 text-zinc-400 text-xs">
+                  <History className="h-3 w-3" /> Dernière mise à jour : Java 25
+                </div>
+              </div>
+              <h1 className="text-5xl font-black tracking-tighter text-zinc-900 leading-none">
+                {selectedAlgo.name}
+              </h1>
+              <p className="text-zinc-500 text-lg max-w-2xl font-medium leading-relaxed">
+                {selectedAlgo.description}
+              </p>
+            </div>
+            <div className="flex items-center gap-3">
+              <Button 
+                onClick={executeAlgorithm}
+                disabled={isSimulating}
+                className="h-14 px-8 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white shadow-xl shadow-teal-600/20 font-bold text-lg transition-all hover:scale-[1.02] active:scale-95"
+              >
+                {isSimulating ? (
+                  <RefreshCw className="mr-3 h-5 w-5 animate-spin" />
+                ) : (
+                  <Play className="mr-3 h-5 w-5 fill-current" />
+                )}
+                Visualiser
+              </Button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
+            <div className="xl:col-span-2 space-y-8">
+              {/* Complexities Grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <Card className="border-none bg-white shadow-sm ring-1 ring-zinc-200/60 rounded-3xl p-6">
+                  <div className="flex items-center gap-4">
+                    <div className="h-12 w-12 rounded-2xl bg-amber-50 flex items-center justify-center">
+                      <Timer className="h-6 w-6 text-amber-600" />
                     </div>
-                    <pre className="p-8 bg-teal-950 text-teal-50 overflow-x-auto font-mono text-sm leading-relaxed scrollbar-thin scrollbar-thumb-teal-800">
+                    <div>
+                      <p className="text-xs font-bold text-zinc-400 uppercase tracking-widest">Complexité Temporelle</p>
+                      <p className="text-2xl font-black text-zinc-900">{selectedAlgo.complexity.time}</p>
+                    </div>
+                  </div>
+                </Card>
+                <Card className="border-none bg-white shadow-sm ring-1 ring-zinc-200/60 rounded-3xl p-6">
+                  <div className="flex items-center gap-4">
+                    <div className="h-12 w-12 rounded-2xl bg-blue-50 flex items-center justify-center">
+                      <Box className="h-6 w-6 text-blue-600" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold text-zinc-400 uppercase tracking-widest">Complexité Spatiale</p>
+                      <p className="text-2xl font-black text-zinc-900">{selectedAlgo.complexity.space}</p>
+                    </div>
+                  </div>
+                </Card>
+              </div>
+
+              {/* Tabs Section */}
+              <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+                <TabsList className="bg-zinc-100/50 p-1 rounded-2xl h-14 border mb-6">
+                  <TabsTrigger value="pseudo" className="rounded-xl text-sm font-bold data-[state=active]:bg-white data-[state=active]:text-teal-700 data-[state=active]:shadow-sm px-8 transition-all">
+                    <Code2 className="h-4 w-4 mr-2" /> Pseudo-code
+                  </TabsTrigger>
+                  <TabsTrigger value="test" className="rounded-xl text-sm font-bold data-[state=active]:bg-white data-[state=active]:text-teal-700 data-[state=active]:shadow-sm px-8 transition-all">
+                    <Terminal className="h-4 w-4 mr-2" /> Playground
+                  </TabsTrigger>
+                </TabsList>
+                
+                <TabsContent value="pseudo" className="animate-in fade-in slide-in-from-bottom-2 duration-500">
+                  <div className="rounded-3xl border border-zinc-200 bg-[#0d1117] overflow-hidden shadow-2xl">
+                    <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-800 bg-zinc-900/50">
+                      <div className="flex items-center gap-2">
+                        <div className="flex gap-1.5">
+                          <div className="h-3 w-3 rounded-full bg-rose-500/80" />
+                          <div className="h-3 w-3 rounded-full bg-amber-500/80" />
+                          <div className="h-3 w-3 rounded-full bg-emerald-500/80" />
+                        </div>
+                        <Separator orientation="vertical" className="h-4 mx-2 bg-zinc-800" />
+                        <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-[0.2em]">logic.java</span>
+                      </div>
+                    </div>
+                    <pre className="p-8 text-sm font-mono leading-relaxed text-zinc-300 overflow-x-auto scrollbar-thin scrollbar-thumb-zinc-800">
                       <code>{selectedAlgo.pseudoCode}</code>
                     </pre>
-                  </CardContent>
-                </Card>
-              </TabsContent>
+                  </div>
+                </TabsContent>
 
-              <TabsContent value="test" className="mt-6 animate-in fade-in zoom-in-95 duration-500">
-                <Card className="border-teal-100 shadow-xl shadow-teal-900/5 bg-white rounded-3xl overflow-hidden">
-                  <div className="p-8 space-y-8">
-                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-                      <div className="space-y-1">
-                        <h3 className="text-2xl font-bold text-teal-950 tracking-tight">Console de Simulation</h3>
-                        <p className="text-teal-600 font-medium">Visualisez l'exécution pas à pas de l'algorithme</p>
+                <TabsContent value="test" className="animate-in fade-in slide-in-from-bottom-2 duration-500">
+                  <div className="rounded-3xl border border-zinc-200 bg-[#022c22] overflow-hidden shadow-2xl">
+                    <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-800/50 bg-emerald-950/50 backdrop-blur-md">
+                      <div className="flex items-center gap-3">
+                        <div className="h-8 w-8 rounded-lg bg-teal-600/20 flex items-center justify-center">
+                          <Terminal className="h-4 w-4 text-teal-400" />
+                        </div>
+                        <span className="text-xs font-bold text-teal-400 uppercase tracking-widest">stdout</span>
                       </div>
-                      <Button 
-                        onClick={executeAlgorithm} 
-                        disabled={isSimulating}
-                        size="lg"
-                        className="bg-teal-600 hover:bg-teal-700 text-white shadow-xl shadow-teal-600/20 px-8 py-7 rounded-2xl font-bold transition-all hover:scale-105 active:scale-95 disabled:opacity-50"
-                      >
-                        {isSimulating ? (
-                          <RefreshCw className="w-5 h-5 mr-3 animate-spin" />
-                        ) : (
-                          <Play className="w-5 h-5 mr-3 fill-current" />
-                        )}
-                        {isSimulating ? 'Calcul en cours...' : 'Exécuter maintenant'}
-                      </Button>
+                      <div className="flex items-center gap-2">
+                        <div className="h-2 w-2 rounded-full bg-teal-500 animate-pulse" />
+                        <span className="text-[10px] font-bold text-teal-500/50 uppercase tracking-widest">Connected</span>
+                      </div>
                     </div>
-
-                    <div className="bg-[#022c22] rounded-3xl p-6 font-mono text-[13px] h-[400px] overflow-y-auto shadow-2xl relative border border-white/5">
-                      <div className="flex items-center justify-between text-teal-500 mb-6 border-b border-teal-900/50 pb-4 sticky top-0 bg-[#022c22]/95 backdrop-blur-md z-10">
-                        <div className="flex items-center gap-3">
-                          <Terminal className="w-5 h-5" />
-                          <span className="font-bold tracking-tight">logs@algo-visualizer: ~</span>
-                        </div>
-                        <div className="flex gap-2">
-                          <div className="px-2 py-0.5 rounded bg-teal-900/50 text-[10px] uppercase font-bold tracking-widest text-teal-400">bash</div>
-                          <div className="px-2 py-0.5 rounded bg-teal-900/50 text-[10px] uppercase font-bold tracking-widest text-teal-400">utf-8</div>
-                        </div>
-                      </div>
-                      
+                    <div className="p-8 font-mono text-[13px] h-[500px] overflow-y-auto scrollbar-thin scrollbar-thumb-teal-900">
                       <TerminalOutput logs={logs} />
                     </div>
                   </div>
-                </Card>
-              </TabsContent>
-            </Tabs>
-          </main>
-        </div>
+                </TabsContent>
+              </Tabs>
+            </div>
+
+            {/* Sidebar Stats */}
+            <div className="space-y-6">
+              <Card className="border-none bg-gradient-to-br from-teal-600 to-emerald-700 text-white rounded-3xl p-8 shadow-xl shadow-teal-900/20 relative overflow-hidden group">
+                <Sparkles className="absolute -top-4 -right-4 h-32 w-32 opacity-10 group-hover:scale-125 transition-transform duration-700" />
+                <div className="relative z-10 space-y-6">
+                  <h3 className="text-2xl font-black tracking-tight leading-none">Statistiques de Simulation</h3>
+                  <div className="space-y-4">
+                    <div className="flex justify-between items-center py-3 border-b border-white/10">
+                      <span className="text-teal-100 text-sm font-medium">Appels API</span>
+                      <span className="font-black text-xl">124</span>
+                    </div>
+                    <div className="flex justify-between items-center py-3 border-b border-white/10">
+                      <span className="text-teal-100 text-sm font-medium">Réussite</span>
+                      <span className="font-black text-xl text-emerald-300">98.2%</span>
+                    </div>
+                    <div className="flex justify-between items-center py-3">
+                      <span className="text-teal-100 text-sm font-medium">Temps moyen</span>
+                      <span className="font-black text-xl">42ms</span>
+                    </div>
+                  </div>
+                  <Button className="w-full h-12 rounded-xl bg-white text-teal-700 hover:bg-teal-50 font-bold border-none shadow-lg">
+                    Voir le rapport détaillé
+                  </Button>
+                </div>
+              </Card>
+
+              <Card className="border-none bg-white shadow-sm ring-1 ring-zinc-200/60 rounded-3xl p-8 space-y-6">
+                <h3 className="text-lg font-black tracking-tight text-zinc-900">Ressources Java 25</h3>
+                <div className="space-y-3">
+                  <a href="#" className="group flex items-center gap-3 p-3 rounded-2xl hover:bg-zinc-50 transition-colors border border-transparent hover:border-zinc-100">
+                    <div className="h-10 w-10 rounded-xl bg-zinc-100 flex items-center justify-center group-hover:bg-teal-50 transition-colors">
+                      <Database className="h-5 w-5 text-zinc-500 group-hover:text-teal-600" />
+                    </div>
+                    <div className="flex flex-col">
+                      <span className="text-sm font-bold text-zinc-900">Documentation API</span>
+                      <span className="text-[10px] text-zinc-400 font-bold uppercase tracking-widest">Swagger / OpenAPI</span>
+                    </div>
+                  </a>
+                  <a href="#" className="group flex items-center gap-3 p-3 rounded-2xl hover:bg-zinc-50 transition-colors border border-transparent hover:border-zinc-100">
+                    <div className="h-10 w-10 rounded-xl bg-zinc-100 flex items-center justify-center group-hover:bg-teal-50 transition-colors">
+                      <Code2 className="h-5 w-5 text-zinc-500 group-hover:text-teal-600" />
+                    </div>
+                    <div className="flex flex-col">
+                      <span className="text-sm font-bold text-zinc-900">Source GitHub</span>
+                      <span className="text-[10px] text-zinc-400 font-bold uppercase tracking-widest">Version Open Source</span>
+                    </div>
+                  </a>
+                </div>
+              </Card>
+            </div>
+          </div>
+        </main>
       </div>
     </div>
   );

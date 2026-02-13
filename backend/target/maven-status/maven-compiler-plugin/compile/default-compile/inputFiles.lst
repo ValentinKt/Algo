@@ -4,6 +4,7 @@
 /Users/valentin/IdeaProjects/Algo/backend/src/main/java/com/algo/backtracking/maze/RatInAMaze.java
 /Users/valentin/IdeaProjects/Algo/backend/src/main/java/com/algo/backtracking/nqueens/NQueensSolver.java
 /Users/valentin/IdeaProjects/Algo/backend/src/main/java/com/algo/backtracking/sudoku/SudokuSolver.java
+/Users/valentin/IdeaProjects/Algo/backend/src/main/java/com/algo/config/WebConfig.java
 /Users/valentin/IdeaProjects/Algo/backend/src/main/java/com/algo/controller/AlgorithmController.java
 /Users/valentin/IdeaProjects/Algo/backend/src/main/java/com/algo/entity/ExecutionLog.java
 /Users/valentin/IdeaProjects/Algo/backend/src/main/java/com/algo/repository/ExecutionLogRepository.java
