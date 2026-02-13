@@ -25,6 +25,7 @@ const MermaidDiagram: React.FC<MermaidDiagramProps> = ({ chart }) => {
       flowchart: {
         useMaxWidth: false,
         htmlLabels: true,
+        padding: 0,
       },
     });
   }, []);
@@ -80,8 +81,8 @@ const MermaidDiagram: React.FC<MermaidDiagramProps> = ({ chart }) => {
             const bbox = (g.node() as SVGGElement).getBBox();
             
             const scale = Math.min(
-              (containerWidth - 60) / bbox.width,
-              (containerHeight - 60) / bbox.height
+              (containerWidth - 20) / bbox.width,
+              (containerHeight - 20) / bbox.height
             );
 
             const tx = (containerWidth - bbox.width * scale) / 2 - bbox.x * scale;
@@ -127,8 +128,8 @@ const MermaidDiagram: React.FC<MermaidDiagramProps> = ({ chart }) => {
       const bbox = (svg.select('g').node() as SVGGElement).getBBox();
       
       const scale = Math.min(
-        (containerWidth - 60) / bbox.width,
-        (containerHeight - 60) / bbox.height
+        (containerWidth - 20) / bbox.width,
+        (containerHeight - 20) / bbox.height
       );
 
       const tx = (containerWidth - bbox.width * scale) / 2 - bbox.x * scale;
