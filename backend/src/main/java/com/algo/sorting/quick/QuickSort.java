@@ -4,9 +4,12 @@ package com.algo.sorting.quick;
 
 
 
+import com.algo.base.Algorithm;
 import static com.algo.utils.ColorUtils.*;
 import com.algo.utils.IO;
 import java.util.Arrays;
+import java.util.Map;
+import org.springframework.stereotype.Component;
 
 /// # QuickSort
 ///
@@ -14,7 +17,37 @@ import java.util.Arrays;
 /// C'est un algorithme de type **diviser pour régner** qui choisit un *pivot*
 /// et partitionne le tableau autour de ce pivot, de sorte que les éléments
 /// plus petits soient à gauche et les plus grands à droite.
-public class QuickSort {
+@Component
+public class QuickSort implements Algorithm {
+
+    @Override
+    public String getId() {
+        return "quick-sort";
+    }
+
+    @Override
+    public String getName() {
+        return "Tri Rapide (Quick Sort)";
+    }
+
+    @Override
+    public String getDescription() {
+        return "Algorithme de tri de type 'diviser pour régner' qui utilise un pivot pour partitionner le tableau.";
+    }
+
+    @Override
+    public String getCategory() {
+        return "SORTING";
+    }
+
+    @Override
+    public Object execute(Map<String, Object> params) {
+        int[] input = (int[]) params.get("input");
+        if (input == null) return null;
+        int[] result = input.clone();
+        sort(result, 0, result.length - 1);
+        return result;
+    }
 
     /// Méthode de partitionnement pour le tri rapide.
     /// Cette méthode place le pivot (le dernier élément) à sa position triée,

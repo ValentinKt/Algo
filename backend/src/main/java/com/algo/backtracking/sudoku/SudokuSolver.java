@@ -4,13 +4,46 @@ package com.algo.backtracking.sudoku;
 
 
 
+import com.algo.base.Algorithm;
 import static com.algo.utils.ColorUtils.*;
 import com.algo.utils.IO;
+import java.util.Map;
+import org.springframework.stereotype.Component;
 
 /// # SudokuSolver
 ///
 /// La classe SudokuSolver implémente un solveur de Sudoku utilisant le backtracking.
-public class SudokuSolver {
+@Component
+public class SudokuSolver implements Algorithm {
+
+    @Override
+    public String getId() {
+        return "sudoku-solver";
+    }
+
+    @Override
+    public String getName() {
+        return "Solveur de Sudoku";
+    }
+
+    @Override
+    public String getDescription() {
+        return "Algorithme de backtracking qui résout une grille de Sudoku 9x9.";
+    }
+
+    @Override
+    public String getCategory() {
+        return "BACKTRACKING";
+    }
+
+    @Override
+    public Object execute(Map<String, Object> params) {
+        int[][] sudokuGrid = (int[][]) params.get("sudoku");
+        if (sudokuGrid == null) return false;
+        // Clone the grid to avoid modifying the input if needed, 
+        // but solve() modifies it in place, which is typical for this implementation.
+        return solve(sudokuGrid);
+    }
 
     private static final int GRID_SIZE = 9;
     private static final int EMPTY_CELL = 0;

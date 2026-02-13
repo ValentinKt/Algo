@@ -4,14 +4,46 @@ package com.algo.searching.jump;
 
 
 
+import com.algo.base.Algorithm;
 import static com.algo.utils.ColorUtils.*;
 import com.algo.utils.IO;
 import java.util.Arrays;
+import java.util.Map;
+import org.springframework.stereotype.Component;
 
 /// La classe JumpSearch implémente l'algorithme de recherche par saut (Jump Search).
 /// Il fonctionne sur un tableau trié en sautant des blocs de taille fixe pour trouver
 /// la zone où se situe la valeur, puis effectue une recherche linéaire dans ce bloc.
-public class JumpSearch {
+@Component
+public class JumpSearch implements Algorithm {
+
+    @Override
+    public String getId() {
+        return "jump-search";
+    }
+
+    @Override
+    public String getName() {
+        return "Recherche par Saut (Jump Search)";
+    }
+
+    @Override
+    public String getDescription() {
+        return "Algorithme de recherche pour tableaux triés qui saute des blocs de taille fixe (√n) pour localiser l'élément.";
+    }
+
+    @Override
+    public String getCategory() {
+        return "SEARCHING";
+    }
+
+    @Override
+    public Object execute(Map<String, Object> params) {
+        int[] input = (int[]) params.get("input");
+        int target = (int) params.getOrDefault("target", 0);
+        if (input == null) return -1;
+        return search(input, target);
+    }
 
     /// # JumpSearch
 ///

@@ -4,23 +4,64 @@ package com.algo.backtracking.maze;
 
 
 
+import com.algo.base.Algorithm;
 import static com.algo.utils.ColorUtils.*;
 import com.algo.utils.IO;
+import java.util.Map;
+import org.springframework.stereotype.Component;
 
 /// # RatInAMaze
 ///
 /// La classe RatInAMaze implémente l'algorithme du rat dans un labyrinthe.
 /// Le but est de trouver un chemin du coin supérieur gauche au coin inférieur droit.
-public class RatInAMaze {
+@Component
+public class RatInAMaze implements Algorithm {
 
-    private final int gridSize;
-    private final int[][] mazeLayout;
-    private final int[][] solutionPath;
+    private int gridSize;
+    private int[][] mazeLayout;
+    private int[][] solutionPath;
+
+    public RatInAMaze() {
+        // Default constructor for Spring component
+    }
 
     public RatInAMaze(int[][] mazeLayout) {
         this.gridSize = mazeLayout.length;
         this.mazeLayout = mazeLayout;
         this.solutionPath = new int[gridSize][gridSize];
+    }
+
+    @Override
+    public String getId() {
+        return "rat-in-a-maze";
+    }
+
+    @Override
+    public String getName() {
+        return "Rat dans un Labyrinthe";
+    }
+
+    @Override
+    public String getDescription() {
+        return "Algorithme de backtracking pour trouver un chemin dans un labyrinthe de la case (0,0) à (n-1,n-1).";
+    }
+
+    @Override
+    public String getCategory() {
+        return "BACKTRACKING";
+    }
+
+    @Override
+    public Object execute(Map<String, Object> params) {
+        int[][] maze = (int[][]) params.get("maze");
+        if (maze == null) return false;
+        
+        // Re-initialize for each execution since it's a Component
+        this.gridSize = maze.length;
+        this.mazeLayout = maze;
+        this.solutionPath = new int[gridSize][gridSize];
+        
+        return solve();
     }
 
     /// Résout le problème du labyrinthe.

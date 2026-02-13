@@ -4,16 +4,49 @@ package com.algo.sorting.selection;
 
 
 
+import com.algo.base.Algorithm;
 import static com.algo.utils.ColorUtils.*;
 import com.algo.utils.IO;
 import java.util.Arrays;
+import java.util.Map;
+import org.springframework.stereotype.Component;
 
 /// # SelectionSort
 ///
 /// La classe SelectionSort implémente l'algorithme de tri par sélection.
 /// Le principe est de trouver l'élément minimum dans la partie non triée
 /// et de l'échanger avec l'élément au début de cette partie.
-public class SelectionSort {
+@Component
+public class SelectionSort implements Algorithm {
+
+    @Override
+    public String getId() {
+        return "selection-sort";
+    }
+
+    @Override
+    public String getName() {
+        return "Tri par Sélection";
+    }
+
+    @Override
+    public String getDescription() {
+        return "Algorithme de tri qui divise le tableau en une partie triée et une non triée, en sélectionnant répétitivement le plus petit élément.";
+    }
+
+    @Override
+    public String getCategory() {
+        return "SORTING";
+    }
+
+    @Override
+    public Object execute(Map<String, Object> params) {
+        int[] input = (int[]) params.get("input");
+        if (input == null) return null;
+        int[] result = input.clone();
+        sort(result);
+        return result;
+    }
 
     /// Méthode pour trier un tableau en utilisant le tri par sélection.
     /// 

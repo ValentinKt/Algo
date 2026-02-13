@@ -8,6 +8,10 @@ import static com.algo.utils.ColorUtils.*;
 import com.algo.utils.IO;
 import java.util.Arrays;
 
+import com.algo.base.Algorithm;
+import org.springframework.stereotype.Component;
+import java.util.Map;
+
 /// # CountingSort
 ///
 /// La classe CountingSort implémente l'algorithme de tri par comptage.
@@ -15,7 +19,37 @@ import java.util.Arrays;
 /// en comptant le nombre d'occurrences de chaque valeur distincte.
 /// Il est particulièrement efficace lorsque la plage des valeurs n'est pas
 /// significativement plus grande que le nombre d'éléments.
-public class CountingSort {
+@Component
+public class CountingSort implements Algorithm {
+
+    @Override
+    public String getId() {
+        return "counting-sort";
+    }
+
+    @Override
+    public String getName() {
+        return "Tri par Comptage";
+    }
+
+    @Override
+    public String getDescription() {
+        return "Algorithme de tri non comparatif qui compte les occurrences de chaque valeur pour déterminer leur position.";
+    }
+
+    @Override
+    public String getCategory() {
+        return "SORTING";
+    }
+
+    @Override
+    public Object execute(Map<String, Object> params) {
+        int[] input = (int[]) params.get("input");
+        if (input == null) return null;
+        int[] result = input.clone();
+        countingSort(result);
+        return result;
+    }
 
     /// Méthode pour trier un tableau en utilisant le tri par comptage.
     /// 

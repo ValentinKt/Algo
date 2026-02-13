@@ -1,17 +1,53 @@
 package com.algo.backtracking.nqueens;
 
+import com.algo.base.Algorithm;
 import static com.algo.utils.ColorUtils.*;
 import com.algo.utils.IO;
-
+import java.util.Map;
+import org.springframework.stereotype.Component;
 
 /// # NQueensSolver
 ///
 /// La classe NQueensSolver implémente l'algorithme des N-Reines en utilisant le backtracking.
 /// Le but est de placer `N` reines sur un échiquier de taille `N*N` sans qu'aucune ne puisse en attaquer une autre.
-public class NQueensSolver {
+@Component
+public class NQueensSolver implements Algorithm {
 
-    private final int boardSize;
-    private final int[][] chessBoard;
+    @Override
+    public String getId() {
+        return "n-queens";
+    }
+
+    @Override
+    public String getName() {
+        return "Problème des N-Reines";
+    }
+
+    @Override
+    public String getDescription() {
+        return "Placer N reines sur un échiquier N*N sans qu'elles ne s'attaquent.";
+    }
+
+    @Override
+    public String getCategory() {
+        return "BACKTRACKING";
+    }
+
+    @Override
+    public Object execute(Map<String, Object> params) {
+        int n = (int) params.getOrDefault("n", 8);
+        this.boardSize = n;
+        this.chessBoard = new int[boardSize][boardSize];
+        solve();
+        return null;
+    }
+
+    private int boardSize;
+    private int[][] chessBoard;
+
+    public NQueensSolver() {
+        this(8);
+    }
 
     public NQueensSolver(int boardSize) {
         if (boardSize <= 0) {

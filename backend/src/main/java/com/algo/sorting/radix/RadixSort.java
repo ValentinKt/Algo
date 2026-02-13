@@ -4,16 +4,49 @@ package com.algo.sorting.radix;
 
 
 
+import com.algo.base.Algorithm;
 import static com.algo.utils.ColorUtils.*;
 import com.algo.utils.IO;
 import java.util.Arrays;
+import java.util.Map;
+import org.springframework.stereotype.Component;
 
 /// # RadixSort
 ///
 /// La classe RadixSort implémente l'algorithme de tri par base (Radix Sort).
 /// C'est un algorithme de tri non comparatif qui trie les nombres en traitant
 /// chaque chiffre individuellement (unités, dizaines, centaines, etc.).
-public class RadixSort {
+@Component
+public class RadixSort implements Algorithm {
+
+    @Override
+    public String getId() {
+        return "radix-sort";
+    }
+
+    @Override
+    public String getName() {
+        return "Tri par Base (Radix Sort)";
+    }
+
+    @Override
+    public String getDescription() {
+        return "Algorithme de tri non comparatif qui traite les nombres chiffre par chiffre.";
+    }
+
+    @Override
+    public String getCategory() {
+        return "SORTING";
+    }
+
+    @Override
+    public Object execute(Map<String, Object> params) {
+        int[] input = (int[]) params.get("input");
+        if (input == null) return null;
+        int[] result = input.clone();
+        sort(result);
+        return result;
+    }
 
     /// Une fonction utilitaire pour obtenir la valeur maximale dans le tableau.
     /// Cette valeur détermine le nombre de chiffres à traiter (ex: si max=802, on traite 3 positions).

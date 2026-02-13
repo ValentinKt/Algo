@@ -4,16 +4,49 @@ package com.algo.sorting.shell;
 
 
 
+import com.algo.base.Algorithm;
 import static com.algo.utils.ColorUtils.*;
 import com.algo.utils.IO;
 import java.util.Arrays;
+import java.util.Map;
+import org.springframework.stereotype.Component;
 
 /// # ShellSort
 ///
 /// La classe ShellSort implémente l'algorithme de tri Shell.
 /// C'est une amélioration du tri par insertion qui permet l'échange d'éléments
 /// éloignés grâce à un concept d'écart (**gap**).
-public class ShellSort {
+@Component
+public class ShellSort implements Algorithm {
+
+    @Override
+    public String getId() {
+        return "shell-sort";
+    }
+
+    @Override
+    public String getName() {
+        return "Tri Shell";
+    }
+
+    @Override
+    public String getDescription() {
+        return "Amélioration du tri par insertion qui permet l'échange d'éléments éloignés grâce à un concept d'écart (gap).";
+    }
+
+    @Override
+    public String getCategory() {
+        return "SORTING";
+    }
+
+    @Override
+    public Object execute(Map<String, Object> params) {
+        int[] input = (int[]) params.get("input");
+        if (input == null) return null;
+        int[] result = input.clone();
+        sort(result);
+        return result;
+    }
 
     /// Méthode pour trier un tableau en utilisant le tri Shell.
     /// Le tableau est trié par étapes avec des écarts décroissants (séquence de Knuth ou autre).

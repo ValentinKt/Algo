@@ -4,17 +4,50 @@ package com.algo.sorting.bubble;
 
 
 
+import com.algo.base.Algorithm;
 import static com.algo.utils.ColorUtils.*;
 import com.algo.utils.IO;
 import java.util.Arrays;
+import java.util.Map;
+import org.springframework.stereotype.Component;
 
 /// # BubbleSort
 ///
 /// La classe BubbleSort implémente l'algorithme de tri à bulles.
 /// Le tri à bulles compare chaque paire d'éléments adjacents et les échange
-/// s'ils sont dans le mauvais ordre. Ce processus est répété jusqu'à ce que
+/// s'ils sont dans le mauvais ordre. Ce processus est répétité jusqu'à ce que
 /// le tableau soit trié.
-public class BubbleSort {
+@Component
+public class BubbleSort implements Algorithm {
+
+    @Override
+    public String getId() {
+        return "bubble-sort";
+    }
+
+    @Override
+    public String getName() {
+        return "Tri à bulles";
+    }
+
+    @Override
+    public String getDescription() {
+        return "Un algorithme de tri simple qui parcourt plusieurs fois la liste, compare les éléments adjacents et les échange s'ils sont dans le mauvais ordre.";
+    }
+
+    @Override
+    public String getCategory() {
+        return "SORTING";
+    }
+
+    @Override
+    public Object execute(Map<String, Object> params) {
+        int[] input = (int[]) params.get("input");
+        bubbleSort(input);
+        return input;
+    }
+
+    /// Méthode principale pour trier un tableau en utilisant le tri à bulles.
 
     /// Méthode principale pour trier un tableau en utilisant le tri à bulles.
     /// 

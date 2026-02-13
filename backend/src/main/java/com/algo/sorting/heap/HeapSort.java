@@ -4,16 +4,49 @@ package com.algo.sorting.heap;
 
 
 
+import com.algo.base.Algorithm;
 import static com.algo.utils.ColorUtils.*;
 import com.algo.utils.IO;
 import java.util.Arrays;
+import java.util.Map;
+import org.springframework.stereotype.Component;
 
 /// # HeapSort
 ///
 /// La classe HeapSort implémente l'algorithme de tri par tas (Heap Sort).
 /// Le tri par tas utilise une structure de données de type tas binaire (**max-heap**)
 /// pour extraire successivement l'élément maximum et le placer à la fin du tableau.
-public class HeapSort {
+@Component
+public class HeapSort implements Algorithm {
+
+    @Override
+    public String getId() {
+        return "heap-sort";
+    }
+
+    @Override
+    public String getName() {
+        return "Tri par Tas (Heap Sort)";
+    }
+
+    @Override
+    public String getDescription() {
+        return "Algorithme de tri basé sur une structure de données de tas binaire (Max-Heap).";
+    }
+
+    @Override
+    public String getCategory() {
+        return "SORTING";
+    }
+
+    @Override
+    public Object execute(Map<String, Object> params) {
+        int[] input = (int[]) params.get("input");
+        if (input == null) return null;
+        int[] result = input.clone();
+        sort(result);
+        return result;
+    }
 
     /// La méthode principale pour trier un tableau en utilisant le tri par tas.
     /// 

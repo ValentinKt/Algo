@@ -2,9 +2,12 @@ package com.algo.searching.linear;
 
 
 
+import com.algo.base.Algorithm;
 import static com.algo.utils.ColorUtils.*;
 import com.algo.utils.IO;
 import java.util.Arrays;
+import java.util.Map;
+import org.springframework.stereotype.Component;
 
 /// # LinearSearch
 ///
@@ -14,7 +17,37 @@ import java.util.Arrays;
 ///
 /// ### Complexité
 /// - **Temporelle** : `O(n)`
-public class LinearSearch {
+@Component
+public class LinearSearch implements Algorithm {
+
+    @Override
+    public String getId() {
+        return "linear-search";
+    }
+
+    @Override
+    public String getName() {
+        return "Recherche Linéaire";
+    }
+
+    @Override
+    public String getDescription() {
+        return "Parcourt chaque élément du tableau séquentiellement jusqu'à trouver la cible.";
+    }
+
+    @Override
+    public String getCategory() {
+        return "SEARCHING";
+    }
+
+    @Override
+    public Object execute(Map<String, Object> params) {
+        int[] input = (int[]) params.get("input");
+        int target = (int) params.getOrDefault("target", 0);
+        return search(input, target);
+    }
+
+    /// Effectue une recherche linéaire dans un tableau.
 
     /// Effectue une recherche linéaire dans un tableau.
     ///

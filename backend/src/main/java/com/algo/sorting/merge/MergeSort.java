@@ -4,16 +4,49 @@ package com.algo.sorting.merge;
 
 
 
+import com.algo.base.Algorithm;
 import static com.algo.utils.ColorUtils.*;
 import com.algo.utils.IO;
 import java.util.Arrays;
+import java.util.Map;
+import org.springframework.stereotype.Component;
 
 /// # MergeSort
 ///
 /// La classe MergeSort implémente l'algorithme de tri fusion (Merge Sort).
 /// C'est un algorithme de type **diviser pour régner** qui divise récursivement
 /// le tableau en deux moitiés, les trie, puis les fusionne.
-public class MergeSort {
+@Component
+public class MergeSort implements Algorithm {
+
+    @Override
+    public String getId() {
+        return "merge-sort";
+    }
+
+    @Override
+    public String getName() {
+        return "Tri Fusion (Merge Sort)";
+    }
+
+    @Override
+    public String getDescription() {
+        return "Algorithme de tri stable de type 'diviser pour régner' qui divise le tableau en deux, les trie récursivement et les fusionne.";
+    }
+
+    @Override
+    public String getCategory() {
+        return "SORTING";
+    }
+
+    @Override
+    public Object execute(Map<String, Object> params) {
+        int[] input = (int[]) params.get("input");
+        if (input == null) return null;
+        int[] result = input.clone();
+        sort(result, 0, result.length - 1);
+        return result;
+    }
 
     /// Fusionne deux sous-tableaux de `array[]`.
     /// 

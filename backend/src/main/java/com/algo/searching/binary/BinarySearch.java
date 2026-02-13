@@ -4,14 +4,45 @@ package com.algo.searching.binary;
 
 
 
+import com.algo.base.Algorithm;
 import static com.algo.utils.ColorUtils.*;
 import com.algo.utils.IO;
 import java.util.Arrays;
+import java.util.Map;
+import org.springframework.stereotype.Component;
 
 /// La classe BinarySearch implémente l'algorithme de recherche binaire.
 /// Cet algorithme fonctionne sur un tableau TRIÉ en divisant répétitivement 
 /// l'intervalle de recherche par deux.
-public class BinarySearch {
+@Component
+public class BinarySearch implements Algorithm {
+
+    @Override
+    public String getId() {
+        return "binary-search";
+    }
+
+    @Override
+    public String getName() {
+        return "Recherche Binaire";
+    }
+
+    @Override
+    public String getDescription() {
+        return "Recherche un élément dans un tableau trié en divisant répétitivement l'intervalle de recherche par deux.";
+    }
+
+    @Override
+    public String getCategory() {
+        return "SEARCHING";
+    }
+
+    @Override
+    public Object execute(Map<String, Object> params) {
+        int[] input = (int[]) params.get("input");
+        int target = (int) params.getOrDefault("target", 0);
+        return search(input, target);
+    }
 
     /// # BinarySearch
 ///

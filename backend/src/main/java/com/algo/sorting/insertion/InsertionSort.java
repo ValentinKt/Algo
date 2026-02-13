@@ -4,9 +4,12 @@ package com.algo.sorting.insertion;
 
 
 
+import com.algo.base.Algorithm;
 import static com.algo.utils.ColorUtils.*;
 import com.algo.utils.IO;
 import java.util.Arrays;
+import java.util.Map;
+import org.springframework.stereotype.Component;
 
 /// # InsertionSort
 ///
@@ -14,7 +17,37 @@ import java.util.Arrays;
 /// Le tri par insertion construit le tableau final un élément à la fois,
 /// en insérant chaque nouvel élément à sa position correcte parmi les
 /// éléments déjà triés. C'est très efficace pour les petits ensembles de données.
-public class InsertionSort {
+@Component
+public class InsertionSort implements Algorithm {
+
+    @Override
+    public String getId() {
+        return "insertion-sort";
+    }
+
+    @Override
+    public String getName() {
+        return "Tri par Insertion";
+    }
+
+    @Override
+    public String getDescription() {
+        return "Algorithme de tri simple qui construit le tableau trié un élément à la fois en insérant chaque élément à sa place.";
+    }
+
+    @Override
+    public String getCategory() {
+        return "SORTING";
+    }
+
+    @Override
+    public Object execute(Map<String, Object> params) {
+        int[] input = (int[]) params.get("input");
+        if (input == null) return null;
+        int[] result = input.clone();
+        sort(result);
+        return result;
+    }
 
     /// Méthode pour trier un tableau en utilisant le tri par insertion.
     /// 
