@@ -8,23 +8,31 @@ import static com.algo.utils.ColorUtils.*;
  */
 public class LinearSearch {
 
-    public int search(int[] arr, int x) {
-        System.out.println(colorize("Début de la recherche linéaire de %d dans : %s".formatted(x, Arrays.toString(arr)), ANSI_BLUE));
+    /**
+     * Méthode pour effectuer une recherche linéaire dans un tableau.
+     * @param array le tableau d'entiers.
+     * @param targetValue la valeur à rechercher.
+     * @return l'index de la valeur recherchée, ou -1 si elle n'est pas présente.
+     */
+    public int search(int[] array, int targetValue) {
+        System.out.println(colorize("Début de la recherche linéaire pour %d dans : %s".formatted(targetValue, Arrays.toString(array)), ANSI_BLUE));
 
-        for (var i = 0; i < arr.length; i++) {
-            System.out.println(colorize("  Vérification de l'index %d (valeur : %d)".formatted(i, arr[i]), ANSI_YELLOW));
-            if (arr[i] == x) {
-                System.out.println(colorize("  Élément trouvé à l'index %d !".formatted(i), ANSI_GREEN));
-                return i;
+        for (var currentIndex = 0; currentIndex < array.length; currentIndex++) {
+            System.out.println("Vérification de l'index %d (valeur: %d)".formatted(currentIndex, array[currentIndex]));
+            if (array[currentIndex] == targetValue) {
+                System.out.println(colorize("-> Valeur trouvée à l'index %d !".formatted(currentIndex), ANSI_GREEN));
+                return currentIndex;
             }
         }
-        System.out.println(colorize("  Élément non trouvé dans le tableau.", ANSI_RED));
+
+        System.out.println(colorize("Valeur %d non trouvée dans le tableau.".formatted(targetValue), ANSI_RED));
         return -1;
     }
 
     public static void main(String[] args) {
-        var arr = new int[]{10, 20, 80, 30, 60, 50, 110, 100, 130, 170};
-        var x = 110;
-        new LinearSearch().search(arr, x);
+        var linearSearcher = new LinearSearch();
+        var numbers = new int[]{2, 3, 4, 10, 40};
+        var target = 10;
+        linearSearcher.search(numbers, target);
     }
 }

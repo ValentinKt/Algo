@@ -1,9 +1,11 @@
 # Recherche Linéaire (Linear Search)
 
 ## Description
+
 La recherche linéaire est la méthode de recherche la plus simple. Elle consiste à parcourir tous les éléments d'une liste un par un jusqu'à trouver l'élément recherché.
 
 ## Fonctionnement
+
 1. On commence par le premier élément du tableau.
 2. On compare l'élément actuel avec la valeur recherchée.
 3. Si les valeurs correspondent, on renvoie l'index actuel.
@@ -11,6 +13,7 @@ La recherche linéaire est la méthode de recherche la plus simple. Elle consist
 5. Si on arrive à la fin du tableau sans trouver de correspondance, on renvoie -1.
 
 ## Complexité
+
 - **Temporelle (Pire cas) :** O(n)
 - **Temporelle (Meilleur cas) :** O(1) - l'élément est au début
 - **Spatiale :** O(1)

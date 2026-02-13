@@ -1,39 +1,49 @@
 package com.algo.sorting.shell;
 
-import java.util.Arrays;
 import static com.algo.utils.ColorUtils.*;
+import java.util.Arrays;
 
 /**
  * La classe ShellSort implémente l'algorithme de tri Shell.
  */
 public class ShellSort {
 
-    public void sort(int[] arr) {
-        var n = arr.length;
-        System.out.println(colorize("Début du tri Shell sur : %s".formatted(Arrays.toString(arr)), ANSI_BLUE));
+    /**
+     * Méthode pour trier un tableau en utilisant le tri Shell.
+     * @param array le tableau d'entiers à trier.
+     */
+    public void sort(int[] array) {
+        var length = array.length;
+        System.out.println(colorize("Début du tri Shell sur : %s".formatted(Arrays.toString(array)), ANSI_BLUE));
 
-        for (var gap = n / 2; gap > 0; gap /= 2) {
-            System.out.println(colorize("\nUtilisation d'un écart (gap) de %d".formatted(gap), ANSI_PURPLE));
-            for (var i = gap; i < n; i += 1) {
-                var temp = arr[i];
-                var j = i;
-                System.out.println(colorize("  Comparaison de l'élément %d (index %d) avec les éléments à distance %d".formatted(temp, i, gap), ANSI_CYAN));
-                
-                while (j >= gap && arr[j - gap] > temp) {
-                    System.out.println(colorize("    Déplacement de %d vers l'index %d".formatted(arr[j - gap], j), ANSI_YELLOW));
-                    arr[j] = arr[j - gap];
-                    j -= gap;
+        for (var gapSize = length / 2; gapSize > 0; gapSize /= 2) {
+            System.out.println(colorize("\n--- Utilisation d'un écart (gap) de %d ---".formatted(gapSize), ANSI_PURPLE));
+            
+            for (var currentIndex = gapSize; currentIndex < length; currentIndex++) {
+                var currentValue = array[currentIndex];
+                var comparisonIndex = currentIndex;
+
+                System.out.println(colorize("  Comparaison de %d (index %d)".formatted(currentValue, currentIndex), ANSI_CYAN));
+
+                while (comparisonIndex >= gapSize && array[comparisonIndex - gapSize] > currentValue) {
+                    System.out.println("    -> %d est plus grand que %d. Déplacement de %d vers la droite.".formatted(array[comparisonIndex - gapSize], currentValue, array[comparisonIndex - gapSize]));
+                    array[comparisonIndex] = array[comparisonIndex - gapSize];
+                    comparisonIndex -= gapSize;
                 }
-                arr[j] = temp;
-                System.out.println(colorize("    Placement de %d à l'index %d".formatted(temp, j), ANSI_GREEN));
+                
+                array[comparisonIndex] = currentValue;
+                if (comparisonIndex != currentIndex) {
+                    System.out.println(colorize("    Insertion de %d à l'index %d".formatted(currentValue, comparisonIndex), ANSI_GREEN));
+                }
+                System.out.println("  État actuel : %s".formatted(Arrays.toString(array)));
             }
-            System.out.println("  État actuel du tableau : %s".formatted(Arrays.toString(arr)));
         }
-        System.out.println(colorize("\nTri Shell terminé : %s".formatted(Arrays.toString(arr)), ANSI_BLUE));
+        System.out.println(colorize("\nTri Shell terminé : %s".formatted(Arrays.toString(array)), ANSI_BLUE));
     }
 
     public static void main(String[] args) {
-        var arr = new int[]{12, 34, 54, 2, 3};
-        new ShellSort().sort(arr);
+        var numbers = new int[]{12, 34, 54, 2, 3};
+        var shellSorter = new ShellSort();
+        shellSorter.sort(numbers);
     }
 }

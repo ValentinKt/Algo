@@ -1,42 +1,49 @@
 package com.algo.sorting.selection;
 
-import java.util.Arrays;
 import static com.algo.utils.ColorUtils.*;
+import java.util.Arrays;
 
 /**
  * La classe SelectionSort implémente l'algorithme de tri par sélection.
  */
 public class SelectionSort {
 
-    public void sort(int[] arr) {
-        var n = arr.length;
-        System.out.println(colorize("Début du tri par sélection sur : %s".formatted(Arrays.toString(arr)), ANSI_BLUE));
+    /**
+     * Méthode pour trier un tableau en utilisant le tri par sélection.
+     * @param array le tableau d'entiers à trier.
+     */
+    public void sort(int[] array) {
+        var length = array.length;
+        System.out.println(colorize("Début du tri par sélection sur : %s".formatted(Arrays.toString(array)), ANSI_BLUE));
 
-        for (var i = 0; i < n - 1; i++) {
-            var minIdx = i;
-            System.out.println(colorize("\nRecherche du minimum pour la position %d (valeur actuelle : %d)".formatted(i, arr[i]), ANSI_PURPLE));
+        for (var currentIndex = 0; currentIndex < length - 1; currentIndex++) {
+            var minElementIndex = currentIndex;
+            System.out.println(colorize("\nRecherche du minimum à partir de l'index %d (valeur: %d)".formatted(currentIndex, array[currentIndex]), ANSI_PURPLE));
 
-            for (var j = i + 1; j < n; j++) {
-                if (arr[j] < arr[minIdx]) {
-                    minIdx = j;
+            for (var comparisonIndex = currentIndex + 1; comparisonIndex < length; comparisonIndex++) {
+                System.out.println("  Comparaison avec l'index %d (valeur: %d)".formatted(comparisonIndex, array[comparisonIndex]));
+                if (array[comparisonIndex] < array[minElementIndex]) {
+                    minElementIndex = comparisonIndex;
+                    System.out.println(colorize("    -> Nouveau minimum trouvé à l'index %d".formatted(minElementIndex), ANSI_CYAN));
                 }
             }
 
-            if (minIdx != i) {
-                System.out.println(colorize("  Minimum trouvé : %d (index %d). Échange avec %d".formatted(arr[minIdx], minIdx, arr[i]), ANSI_RED));
-                var temp = arr[minIdx];
-                arr[minIdx] = arr[i];
-                arr[i] = temp;
+            if (minElementIndex != currentIndex) {
+                System.out.println(colorize("  Échange de %d (index %d) avec %d (index %d)".formatted(array[currentIndex], currentIndex, array[minElementIndex], minElementIndex), ANSI_RED));
+                var temporaryValue = array[minElementIndex];
+                array[minElementIndex] = array[currentIndex];
+                array[currentIndex] = temporaryValue;
             } else {
-                System.out.println(colorize("  L'élément à la position %d est déjà le minimum.".formatted(i), ANSI_GREEN));
+                System.out.println("  Le minimum est déjà à sa place.");
             }
-            System.out.println("  État actuel : %s".formatted(Arrays.toString(arr)));
+            System.out.println("  État actuel : %s".formatted(Arrays.toString(array)));
         }
-        System.out.println(colorize("\nTri par sélection terminé : %s".formatted(Arrays.toString(arr)), ANSI_BLUE));
+        System.out.println(colorize("\nTri par sélection terminé : %s".formatted(Arrays.toString(array)), ANSI_BLUE));
     }
 
     public static void main(String[] args) {
-        var arr = new int[]{64, 25, 12, 22, 11};
-        new SelectionSort().sort(arr);
+        var numbers = new int[]{64, 25, 12, 22, 11};
+        var selectionSorter = new SelectionSort();
+        selectionSorter.sort(numbers);
     }
 }

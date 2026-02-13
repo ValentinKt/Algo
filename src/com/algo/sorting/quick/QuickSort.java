@@ -3,88 +3,70 @@ package com.algo.sorting.quick;
 import static com.algo.utils.ColorUtils.*;
 import java.util.Arrays;
 
+/**
+ * La classe QuickSort implémente l'algorithme de tri rapide.
+ */
 public class QuickSort {
 
     /**
-     * Méthode principale pour trier un tableau en utilisant l'algorithme QuickSort.
+     * Méthode de partitionnement pour le tri rapide.
+     * @param array le tableau d'entiers à partitionner.
+     * @param lowIndex l'index le plus bas du segment à partitionner.
+     * @param highIndex l'index le plus élevé du segment à partitionner.
+     * @return l'index du pivot après partitionnement.
      */
-    private void quickSort(int[] arr, int low, int high) {
-        System.out.println(colorize("Appel de quickSort sur le sous-tableau de %d à %d".formatted(low, high), ANSI_BLUE));
+    private int partition(int[] array, int lowIndex, int highIndex) {
+        var pivotValue = array[highIndex];
+        System.out.println(colorize("\nPartitionnement avec le pivot : %d (index %d)".formatted(pivotValue, highIndex), ANSI_PURPLE));
+        System.out.println("  Segment actuel : %s".formatted(Arrays.toString(Arrays.copyOfRange(array, lowIndex, highIndex + 1))));
 
-        if (low < high) {
-            System.out.println(colorize("Partitionnement du sous-tableau de %d à %d".formatted(low, high), ANSI_YELLOW));
-            var pi = partition(arr, low, high);
-            System.out.println(colorize("Pivot positionné à l'indice: %d".formatted(pi), ANSI_GREEN));
+        var smallerElementIndex = (lowIndex - 1);
 
-            System.out.print(colorize("Tableau après partitionnement: ", ANSI_CYAN));
-            printArray(arr);
-
-            System.out.println(colorize("Tri du sous-tableau gauche de %d à %d".formatted(low, pi - 1), ANSI_PURPLE));
-            quickSort(arr, low, pi - 1);
-
-            System.out.println(colorize("Tri du sous-tableau droit de %d à %d".formatted(pi + 1, high), ANSI_PURPLE));
-            quickSort(arr, pi + 1, high);
-        } else {
-            System.out.println(colorize("Sous-tableau de %d à %d déjà trié.".formatted(low, high), ANSI_GREEN));
-        }
-    }
-
-    private int partition(int[] arr, int low, int high) {
-        var pivot = arr[high];
-        System.out.println(colorize("Pivot choisi: %d".formatted(pivot), ANSI_YELLOW));
-
-        var i = low - 1;
-
-        for (var j = low; j < high; j++) {
-            System.out.println(colorize("Comparaison de arr[%d] = %d avec pivot %d".formatted(j, arr[j], pivot), ANSI_CYAN));
-
-            if (arr[j] < pivot) {
-                i++;
-                System.out.println(colorize("Échange de arr[%d] = %d avec arr[%d] = %d".formatted(i, arr[i], j, arr[j]), ANSI_RED));
-                swap(arr, i, j);
-                System.out.print(colorize("Tableau après échange: ", ANSI_CYAN));
-                printArray(arr);
+        for (var currentIndex = lowIndex; currentIndex < highIndex; currentIndex++) {
+            System.out.println(colorize("  Comparaison de %d avec le pivot %d".formatted(array[currentIndex], pivotValue), ANSI_CYAN));
+            if (array[currentIndex] <= pivotValue) {
+                smallerElementIndex++;
+                System.out.println(colorize("    -> %d est plus petit ou égal au pivot. Échange avec %d (index %d)".formatted(array[currentIndex], array[smallerElementIndex], smallerElementIndex), ANSI_YELLOW));
+                var temporaryValue = array[smallerElementIndex];
+                array[smallerElementIndex] = array[currentIndex];
+                array[currentIndex] = temporaryValue;
+                System.out.println("    Tableau après échange : %s".formatted(Arrays.toString(Arrays.copyOfRange(array, lowIndex, highIndex + 1))));
             }
         }
 
-        System.out.println(colorize("Placement du pivot à l'indice %d".formatted(i + 1), ANSI_GREEN));
-        swap(arr, i + 1, high);
-        System.out.print(colorize("Tableau après placement du pivot: ", ANSI_CYAN));
-        printArray(arr);
+        System.out.println(colorize("  Placement final du pivot : Échange de %d (index %d) avec %d (index %d)".formatted(array[smallerElementIndex + 1], smallerElementIndex + 1, array[highIndex], highIndex), ANSI_RED));
+        var temporaryValue = array[smallerElementIndex + 1];
+        array[smallerElementIndex + 1] = array[highIndex];
+        array[highIndex] = temporaryValue;
 
-        return i + 1;
+        System.out.println(colorize("  Segment après partitionnement : %s".formatted(Arrays.toString(Arrays.copyOfRange(array, lowIndex, highIndex + 1))), ANSI_GREEN));
+        return smallerElementIndex + 1;
     }
 
-    private void swap(int[] array, int i, int j) {
-        var idx1 = Math.clamp(i, 0, array.length - 1);
-        var idx2 = Math.clamp(j, 0, array.length - 1);
+    /**
+     * Méthode récursive pour trier le tableau.
+     * @param array le tableau d'entiers à trier.
+     * @param lowIndex l'index le plus bas.
+     * @param highIndex l'index le plus élevé.
+     */
+    public void sort(int[] array, int lowIndex, int highIndex) {
+        if (lowIndex < highIndex) {
+            var pivotIndex = partition(array, lowIndex, highIndex);
 
-        System.out.println(colorize("Échange des éléments aux indices %d et %d".formatted(idx1, idx2), ANSI_RED));
-
-        var temp = array[idx1];
-        array[idx1] = array[idx2];
-        array[idx2] = temp;
-    }
-
-    private void printArray(int[] arr) {
-        System.out.println(Arrays.toString(arr));
-    }
-
-    public void sort(int[] array) {
-        if (array == null || array.length <= 1) {
-            System.out.println(colorize("Tableau vide ou déjà trié.", ANSI_GREEN));
-            return;
+            System.out.println(colorize("Appel récursif pour la partie gauche (index %d à %d)".formatted(lowIndex, pivotIndex - 1), ANSI_BLUE));
+            sort(array, lowIndex, pivotIndex - 1);
+            System.out.println(colorize("Appel récursif pour la partie droite (index %d à %d)".formatted(pivotIndex + 1, highIndex), ANSI_BLUE));
+            sort(array, pivotIndex + 1, highIndex);
         }
-        System.out.println(colorize("Début du tri QuickSort:", ANSI_BLUE));
-        quickSort(array, 0, array.length - 1);
-        System.out.println(colorize("Fin du tri QuickSort.", ANSI_BLUE));
     }
 
     public static void main(String[] args) {
-        var sorter = new QuickSort();
-        var data = new int[]{12, 7, 14, 9, 10, 11, 6};
-        System.out.println("Tableau initial : " + Arrays.toString(data));
-        sorter.sort(data);
-        System.out.println("Tableau trié : " + Arrays.toString(data));
+        var quickSorter = new QuickSort();
+        var numbers = new int[]{10, 7, 8, 9, 1, 5};
+        System.out.println("Tableau initial : " + Arrays.toString(numbers));
+
+        quickSorter.sort(numbers, 0, numbers.length - 1);
+
+        System.out.println("\nTableau trié : " + Arrays.toString(numbers));
     }
 }

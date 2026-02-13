@@ -8,71 +8,71 @@ import java.util.Arrays;
  */
 public class MergeSort {
 
-    void merge(int[] arr, int l, int m, int r) {
-        var n1 = m - l + 1;
-        var n2 = r - m;
+    void merge(int[] array, int leftIndex, int middleIndex, int rightIndex) {
+        var leftSize = middleIndex - leftIndex + 1;
+        var rightSize = rightIndex - middleIndex;
 
         System.out.println(colorize("\nFusion des sous-tableaux : %s et %s".formatted(
-                Arrays.toString(Arrays.copyOfRange(arr, l, m + 1)),
-                Arrays.toString(Arrays.copyOfRange(arr, m + 1, r + 1))), ANSI_YELLOW));
+                Arrays.toString(Arrays.copyOfRange(array, leftIndex, middleIndex + 1)),
+                Arrays.toString(Arrays.copyOfRange(array, middleIndex + 1, rightIndex + 1))), ANSI_YELLOW));
 
-        var leftArray = new int[n1];
-        var rightArray = new int[n2];
+        var leftSubArray = new int[leftSize];
+        var rightSubArray = new int[rightSize];
 
-        System.arraycopy(arr, l, leftArray, 0, n1);
-        System.arraycopy(arr, m + 1, rightArray, 0, n2);
+        System.arraycopy(array, leftIndex, leftSubArray, 0, leftSize);
+        System.arraycopy(array, middleIndex + 1, rightSubArray, 0, rightSize);
 
-        System.out.println(colorize("  Sous-tableau gauche : %s".formatted(Arrays.toString(leftArray)), ANSI_CYAN));
-        System.out.println(colorize("  Sous-tableau droit : %s".formatted(Arrays.toString(rightArray)), ANSI_CYAN));
+        System.out.println(colorize("  Sous-tableau gauche : %s".formatted(Arrays.toString(leftSubArray)), ANSI_CYAN));
+        System.out.println(colorize("  Sous-tableau droit : %s".formatted(Arrays.toString(rightSubArray)), ANSI_CYAN));
 
-        var i = 0;
-        var j = 0;
-        var k = l;
+        var leftPointer = 0;
+        var rightPointer = 0;
+        var mergedPointer = leftIndex;
 
-        while (i < n1 && j < n2) {
-            System.out.println(colorize("  Comparaison de %d (gauche) et %d (droit)".formatted(leftArray[i], rightArray[j]), ANSI_PURPLE));
-            if (leftArray[i] <= rightArray[j]) {
-                System.out.println("    -> %d est plus petit ou égal, on l'ajoute au tableau fusionné.".formatted(leftArray[i]));
-                arr[k] = leftArray[i++];
+        while (leftPointer < leftSize && rightPointer < rightSize) {
+            System.out.println(colorize("  Comparaison de %d (gauche) et %d (droit)".formatted(leftSubArray[leftPointer], rightSubArray[rightPointer]), ANSI_PURPLE));
+            if (leftSubArray[leftPointer] <= rightSubArray[rightPointer]) {
+                System.out.println("    -> %d est plus petit ou égal, on l'ajoute au tableau fusionné.".formatted(leftSubArray[leftPointer]));
+                array[mergedPointer] = leftSubArray[leftPointer++];
             } else {
-                System.out.println("    -> %d est plus petit, on l'ajoute au tableau fusionné.".formatted(rightArray[j]));
-                arr[k] = rightArray[j++];
+                System.out.println("    -> %d est plus petit, on l'ajoute au tableau fusionné.".formatted(rightSubArray[rightPointer]));
+                array[mergedPointer] = rightSubArray[rightPointer++];
             }
-            k++;
-            System.out.println(colorize("  État actuel du tableau fusionné (partiel) : %s".formatted(Arrays.toString(Arrays.copyOfRange(arr, l, k))), ANSI_GREEN));
+            mergedPointer++;
+            System.out.println(colorize("  État actuel du tableau fusionné (partiel) : %s".formatted(Arrays.toString(Arrays.copyOfRange(array, leftIndex, mergedPointer))), ANSI_GREEN));
         }
 
-        while (i < n1) {
-            arr[k++] = leftArray[i++];
+        while (leftPointer < leftSize) {
+            array[mergedPointer++] = leftSubArray[leftPointer++];
         }
 
-        while (j < n2) {
-            arr[k++] = rightArray[j++];
+        while (rightPointer < rightSize) {
+            array[mergedPointer++] = rightSubArray[rightPointer++];
         }
-        System.out.println(colorize("Sous-tableaux fusionnés : %s".formatted(Arrays.toString(Arrays.copyOfRange(arr, l, r + 1))), ANSI_GREEN));
+        System.out.println(colorize("Sous-tableaux fusionnés : %s".formatted(Arrays.toString(Arrays.copyOfRange(array, leftIndex, rightIndex + 1))), ANSI_GREEN));
     }
 
-    public void sort(int[] arr, int l, int r) {
-        if (l < r) {
-            var m = l + (r - l) / 2;
+    public void sort(int[] array, int leftIndex, int rightIndex) {
+        if (leftIndex < rightIndex) {
+            var middleIndex = leftIndex + (rightIndex - leftIndex) / 2;
 
             System.out.println(colorize("Division du tableau : %s en deux moitiés à l'index %d".formatted(
-                    Arrays.toString(Arrays.copyOfRange(arr, l, r + 1)), m), ANSI_BLUE));
+                    Arrays.toString(Arrays.copyOfRange(array, leftIndex, rightIndex + 1)), middleIndex), ANSI_BLUE));
 
-            sort(arr, l, m);
-            sort(arr, m + 1, r);
+            sort(array, leftIndex, middleIndex);
+            sort(array, middleIndex + 1, rightIndex);
 
-            merge(arr, l, m, r);
+            merge(array, leftIndex, middleIndex, rightIndex);
         }
     }
 
     public static void main(String[] args) {
-        var arr = new int[]{12, 11, 13, 5, 6, 7};
-        System.out.println("Tableau initial : " + Arrays.toString(arr));
+        var numbers = new int[]{12, 11, 13, 5, 6, 7};
+        System.out.println("Tableau initial : " + Arrays.toString(numbers));
 
-        var ob = new MergeSort();
-        ob.sort(arr, 0, arr.length - 1);
+        var mergeSorter = new MergeSort();
+        mergeSorter.sort(numbers, 0, numbers.length - 1);
 
-        System.out.println("\nTableau trié : " + Arrays.toString(arr));
+        System.out.println("\nTableau trié : " + Arrays.toString(numbers));
     }
 }
