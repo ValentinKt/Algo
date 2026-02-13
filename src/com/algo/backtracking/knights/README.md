@@ -7,6 +7,7 @@ Le problème du cavalier consiste à trouver un chemin sur un échiquier tel que
 ## Fonctionnement
 
 L'algorithme utilise le **backtracking** :
+
 1. Commencer à la case de départ (souvent [0,0]).
 2. Essayer l'un des 8 mouvements possibles du cavalier.
 3. Si le mouvement mène à une case non visitée sur l'échiquier, marquer la case et passer récursivement au mouvement suivant.

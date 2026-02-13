@@ -7,6 +7,7 @@ Le problème consiste à assigner une couleur à chaque sommet d'un graphe de te
 ## Fonctionnement
 
 L'algorithme utilise le **backtracking** :
+
 1. Essayer d'assigner une couleur de 1 à M au premier sommet.
 2. Vérifier si cette couleur est "sûre" (aucun sommet adjacent n'a déjà cette couleur).
 3. Si c'est sûr, passer récursivement au sommet suivant.

@@ -7,6 +7,7 @@ Le but est d'aider un rat à traverser un labyrinthe (matrice N×N) du point de 
 ## Fonctionnement
 
 L'algorithme utilise le **backtracking** :
+
 1. Si le rat atteint la destination, retourner true.
 2. Marquer la case actuelle comme faisant partie du chemin.
 3. Tenter de se déplacer vers le bas.

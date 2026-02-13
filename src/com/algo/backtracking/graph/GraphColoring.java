@@ -9,71 +9,71 @@ import java.util.Arrays;
  */
 public class GraphColoring {
 
-    private final int v; // Nombre de sommets
-    private final int[][] adj; // Matrice d'adjacence
-    private final int[] colors; // Tableau des couleurs assignées
-    private final int m; // Nombre maximum de couleurs autorisées
+    private final int vertexCount;
+    private final int[][] adjacencyMatrix;
+    private final int[] assignedColors;
+    private final int maxAvailableColors;
 
-    public GraphColoring(int[][] adj, int m) {
-        this.v = adj.length;
-        this.adj = adj;
-        this.m = m;
-        this.colors = new int[v];
+    public GraphColoring(int[][] adjacencyMatrix, int maxAvailableColors) {
+        this.vertexCount = adjacencyMatrix.length;
+        this.adjacencyMatrix = adjacencyMatrix;
+        this.maxAvailableColors = maxAvailableColors;
+        this.assignedColors = new int[vertexCount];
     }
 
     /**
      * Résout le problème de coloration de graphe.
      */
     public boolean solve() {
-        System.out.println(colorize("Début de la coloration du graphe avec au plus %d couleurs...".formatted(m), ANSI_BLUE));
+        System.out.println(colorize("Début de la coloration du graphe avec au plus %d couleurs...".formatted(maxAvailableColors), ANSI_BLUE));
         
         if (solveRecursive(0)) {
             System.out.println(colorize("\nSolution trouvée :", ANSI_GREEN));
-            printSolution();
+            printColorAssignment();
             return true;
         } else {
-            System.out.println(colorize("\nAucune solution n'existe avec %d couleurs.".formatted(m), ANSI_RED));
+            System.out.println(colorize("\nAucune solution n'existe avec %d couleurs.".formatted(maxAvailableColors), ANSI_RED));
             return false;
         }
     }
 
-    private boolean solveRecursive(int vertex) {
+    private boolean solveRecursive(int currentVertex) {
         // Cas de base : tous les sommets sont colorés
-        if (vertex == v) {
+        if (currentVertex == vertexCount) {
             return true;
         }
 
         // Essayer chaque couleur pour le sommet actuel
-        for (int c = 1; c <= m; c++) {
-            if (isSafe(vertex, c)) {
-                colors[vertex] = c;
+        for (var candidateColor = 1; candidateColor <= maxAvailableColors; candidateColor++) {
+            if (isValidColoring(currentVertex, candidateColor)) {
+                assignedColors[currentVertex] = candidateColor;
 
                 // Récursion pour le sommet suivant
-                if (solveRecursive(vertex + 1)) {
+                if (solveRecursive(currentVertex + 1)) {
                     return true;
                 }
 
                 // Backtrack
-                colors[vertex] = 0;
+                assignedColors[currentVertex] = 0;
             }
         }
 
         return false;
     }
 
-    private boolean isSafe(int vertex, int c) {
-        for (int i = 0; i < v; i++) {
-            if (adj[vertex][i] == 1 && c == colors[i]) {
+    private boolean isValidColoring(int vertexIndex, int color) {
+        for (var neighborIndex = 0; neighborIndex < vertexCount; neighborIndex++) {
+            if (adjacencyMatrix[vertexIndex][neighborIndex] == 1 && color == assignedColors[neighborIndex]) {
                 return false;
             }
         }
         return true;
     }
 
-    private void printSolution() {
+    private void printColorAssignment() {
         System.out.println("Assignation des couleurs :");
-        for (int i = 0; i < v; i++) {
-            System.out.println("Sommet " + i + " -> Couleur " + colors[i]);
+        for (var vertexIndex = 0; vertexIndex < vertexCount; vertexIndex++) {
+            System.out.println("Sommet " + vertexIndex + " -> Couleur " + assignedColors[vertexIndex]);
         }
     }
 
@@ -84,15 +84,15 @@ public class GraphColoring {
             |  /  |
            (0)---(1)
         */
-        int[][] adjacencyMatrix = {
+        var testAdjacencyMatrix = new int[][]{
             {0, 1, 1, 1},
             {1, 0, 1, 0},
             {1, 1, 0, 1},
             {1, 0, 1, 0},
         };
-        int maxColors = 3;
+        var maxColors = 3;
 
-        GraphColoring solver = new GraphColoring(adjacencyMatrix, maxColors);
+        var solver = new GraphColoring(testAdjacencyMatrix, maxColors);
         solver.solve();
     }
 }

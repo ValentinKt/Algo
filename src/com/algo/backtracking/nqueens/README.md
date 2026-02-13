@@ -7,6 +7,7 @@ Le problème des N-Reines consiste à placer N reines sur un échiquier de taill
 ## Fonctionnement
 
 L'algorithme utilise la technique du **backtracking** (retour sur trace) :
+
 1. On place une reine dans la première colonne, ligne par ligne.
 2. Pour chaque placement, on vérifie s'il est "sûr" (pas d'attaque possible).
 3. On passe à la colonne suivante et on répète l'opération.

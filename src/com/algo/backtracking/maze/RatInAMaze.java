@@ -8,14 +8,14 @@ import static com.algo.utils.ColorUtils.*;
  */
 public class RatInAMaze {
 
-    private final int n;
-    private final int[][] maze;
-    private final int[][] solution;
+    private final int gridSize;
+    private final int[][] mazeLayout;
+    private final int[][] solutionPath;
 
-    public RatInAMaze(int[][] maze) {
-        this.n = maze.length;
-        this.maze = maze;
-        this.solution = new int[n][n];
+    public RatInAMaze(int[][] mazeLayout) {
+        this.gridSize = mazeLayout.length;
+        this.mazeLayout = mazeLayout;
+        this.solutionPath = new int[gridSize][gridSize];
     }
 
     /**
@@ -26,7 +26,7 @@ public class RatInAMaze {
         
         if (solveRecursive(0, 0)) {
             System.out.println(colorize("\nChemin trouvé :", ANSI_GREEN));
-            printSolution();
+            printSolutionPath();
             return true;
         } else {
             System.out.println(colorize("\nAucun chemin n'existe dans ce labyrinthe.", ANSI_RED));
@@ -34,44 +34,44 @@ public class RatInAMaze {
         }
     }
 
-    private boolean solveRecursive(int x, int y) {
+    private boolean solveRecursive(int currentX, int currentY) {
         // Cas de base : destination atteinte
-        if (x == n - 1 && y == n - 1) {
-            solution[x][y] = 1;
+        if (currentX == gridSize - 1 && currentY == gridSize - 1) {
+            solutionPath[currentX][currentY] = 1;
             return true;
         }
 
-        // Vérifier si [x,y] est valide
-        if (isSafe(x, y)) {
+        // Vérifier si [currentX, currentY] est valide
+        if (isValidMove(currentX, currentY)) {
             // Marquer cette case comme faisant partie du chemin
-            solution[x][y] = 1;
+            solutionPath[currentX][currentY] = 1;
 
             // Se déplacer vers le bas
-            if (solveRecursive(x + 1, y)) {
+            if (solveRecursive(currentX + 1, currentY)) {
                 return true;
             }
 
             // Se déplacer vers la droite
-            if (solveRecursive(x, y + 1)) {
+            if (solveRecursive(currentX, currentY + 1)) {
                 return true;
             }
 
             // Backtrack : retirer cette case du chemin
-            solution[x][y] = 0;
+            solutionPath[currentX][currentY] = 0;
             return false;
         }
 
         return false;
     }
 
-    private boolean isSafe(int x, int y) {
-        return (x >= 0 && x < n && y >= 0 && y < n && maze[x][y] == 1);
+    private boolean isValidMove(int x, int y) {
+        return (x >= 0 && x < gridSize && y >= 0 && y < gridSize && mazeLayout[x][y] == 1);
     }
 
-    private void printSolution() {
-        for (int i = 0; i < n; i++) {
-            for (int j = 0; j < n; j++) {
-                if (solution[i][j] == 1) {
+    private void printSolutionPath() {
+        for (var row : solutionPath) {
+            for (var cell : row) {
+                if (cell == 1) {
                     System.out.print(colorize(" S ", ANSI_GREEN));
                 } else {
                     System.out.print(" . ");
@@ -83,14 +83,14 @@ public class RatInAMaze {
 
     public static void main(String[] args) {
         // 1 = libre, 0 = mur
-        int[][] maze = {
+        var maze = new int[][]{
             {1, 0, 0, 0},
             {1, 1, 0, 1},
             {0, 1, 0, 0},
             {1, 1, 1, 1}
         };
 
-        RatInAMaze solver = new RatInAMaze(maze);
+        var solver = new RatInAMaze(maze);
         solver.solve();
     }
 }
