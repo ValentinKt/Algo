@@ -8,14 +8,15 @@ Le problème du cavalier consiste à trouver un chemin sur un échiquier tel que
 
 ```mermaid
 graph TD
-    Start([Début]) --> CheckCount{Toutes cases visitées?}
-    CheckCount -- Oui --> Found[Retourner true]
-    CheckCount -- Non --> LoopMoves[Boucle 8 mouvements]
-    LoopMoves --> IsSafe{Case valide et non visitée?}
-    IsSafe -- Oui --> Mark[Marquer case avec moveCount]
-    Mark --> Recurse[Appel récursif moveCount + 1]
+    Start([Début]) --> CheckMoves{Toutes cases visitées?}
+    CheckMoves -- Oui --> Found[Retourner true]
+    CheckMoves -- Non --> LoopMoves[Boucle 8 mouvements possibles]
+    LoopMoves --> CalcNext[Calculer x, y suivants]
+    CalcNext --> IsSafe{x, y valides et non visités?}
+    IsSafe -- Oui --> Mark[Marquer x, y visités]
+    Mark --> Recurse[Appel récursif move + 1]
     Recurse -- Succès --> Found
-    Recurse -- Échec --> Unmark[Démarquer case backtrack]
+    Recurse -- Échec --> Unmark[Désassigner backtrack]
     Unmark --> NextMove[Essayer mouvement suivant]
     IsSafe -- Non --> NextMove
     NextMove --> LoopMoves
@@ -24,9 +25,29 @@ graph TD
     NotFound --> End
 ```
 
-L'algorithme utilise le **backtracking** :
+## Pseudo-code
 
-1. Commencer à la case de départ (souvent [0,0]).
+```text
+fonction cavalier(x, y, numCoup, plateau)
+    si numCoup == N * N alors retourner vrai
+    
+    pour chaque mouvement (dx, dy) possible
+        nx ← x + dx
+        ny ← y + dy
+        si nx, ny sont valides et plateau[nx][ny] == -1 alors
+            plateau[nx][ny] ← numCoup
+            si cavalier(nx, ny, numCoup + 1, plateau) alors
+                retourner vrai
+            fin si
+            plateau[nx][ny] ← -1 // Backtrack
+        fin si
+    fin pour
+    
+    retourner faux
+fin fonction
+```
+
+1. On place le cavalier sur la première case du plateau.
 2. Essayer l'un des 8 mouvements possibles du cavalier.
 3. Si le mouvement mène à une case non visitée sur l'échiquier, marquer la case et passer récursivement au mouvement suivant.
 4. Si aucun mouvement ne mène à une solution, annuler le marquage de la case actuelle (backtrack) et essayer un autre mouvement.

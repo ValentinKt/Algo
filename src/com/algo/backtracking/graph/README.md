@@ -24,9 +24,34 @@ graph TD
     NotFound --> End
 ```
 
-L'algorithme utilise le **backtracking** :
+## Pseudo-code
 
-1. Essayer d'assigner une couleur de 1 à M au premier sommet.
+```text
+fonction estSûr(sommet, couleur, graphe, couleursAssignées)
+    pour chaque voisin du sommet
+        si couleursAssignées[voisin] == couleur alors retourner faux
+    fin pour
+    retourner vrai
+fin fonction
+
+fonction colorierGraphe(sommet, m, graphe, couleursAssignées)
+    si sommet == nombreDeSommets alors retourner vrai
+    
+    pour c allant de 1 à m
+        si estSûr(sommet, c, graphe, couleursAssignées) alors
+            couleursAssignées[sommet] ← c
+            si colorierGraphe(sommet + 1, m, graphe, couleursAssignées) alors
+                retourner vrai
+            fin si
+            couleursAssignées[sommet] ← 0 // Backtrack
+        fin si
+    fin pour
+    
+    retourner faux
+fin fonction
+```
+
+1. On commence par le premier sommet du graphe.
 2. Vérifier si cette couleur est "sûre" (aucun sommet adjacent n'a déjà cette couleur).
 3. Si c'est sûr, passer récursivement au sommet suivant.
 4. Si aucune couleur ne fonctionne pour le sommet actuel, revenir en arrière (backtrack) et changer la couleur du sommet précédent.

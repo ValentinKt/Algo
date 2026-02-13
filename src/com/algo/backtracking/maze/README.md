@@ -8,28 +8,44 @@ Le but est d'aider un rat à traverser un labyrinthe (matrice N×N) du point de 
 
 ```mermaid
 graph TD
-    Start([Début]) --> IsEnd{Destination atteinte?}
-    IsEnd -- Oui --> Found[Retourner true]
-    IsEnd -- Non --> IsValid{Case valide et libre?}
-    IsValid -- Oui --> Mark[Marquer dans chemin]
-    Mark --> Down[Aller vers le bas]
-    Down -- Succès --> Found
-    Down -- Échec --> Right[Aller vers la droite]
-    Right -- Succès --> Found
-    Right -- Échec --> Backtrack[Démarquer case]
-    Backtrack --> NotFound[Retourner false]
-    IsValid -- Non --> NotFound
+    Start([Début]) --> CheckEnd{Sortie atteinte?}
+    CheckEnd -- Oui --> Found[Retourner true]
+    CheckEnd -- Non --> IsSafe{Case (x,y) franchissable?}
+    IsSafe -- Oui --> Mark[Marquer (x,y) dans chemin]
+    Mark --> TryDown[Aller en Bas (x+1, y)]
+    TryDown -- Succès --> Found
+    TryDown -- Échec --> TryRight[Aller à Droite (x, y+1)]
+    TryRight -- Succès --> Found
+    TryRight -- Échec --> Unmark[Désassigner backtrack]
+    Unmark --> NotFound[Retourner false]
+    IsSafe -- Non --> NotFound
     Found --> End([Fin])
     NotFound --> End
 ```
 
-L'algorithme utilise le **backtracking** :
+## Pseudo-code
 
-1. Si le rat atteint la destination, retourner true.
-2. Marquer la case actuelle comme faisant partie du chemin.
-3. Tenter de se déplacer vers le bas.
-4. Si le déplacement vers le bas ne fonctionne pas, tenter de se déplacer vers la droite.
-5. Si aucun mouvement ne mène à la sortie, décocher la case actuelle (backtrack) et retourner false.
+```text
+fonction resoudreLabyrinthe(x, y, labyrinthe, solution)
+    si x, y est la sortie alors
+        solution[x][y] ← 1
+        retourner vrai
+    fin si
+    
+    si x, y est valide (pas un mur, dans les limites) alors
+        solution[x][y] ← 1
+        
+        si resoudreLabyrinthe(x + 1, y, labyrinthe, solution) alors retourner vrai
+        si resoudreLabyrinthe(x, y + 1, labyrinthe, solution) alors retourner vrai
+        
+        solution[x][y] ← 0 // Backtrack
+    fin si
+    
+    retourner faux
+fin fonction
+```
+
+1. On commence à la case d'entrée `(0, 0)`.
 
 ## Complexité
 
