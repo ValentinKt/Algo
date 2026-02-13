@@ -3,12 +3,12 @@ package com.algo.searching.linear;
 
 
 import com.algo.base.Algorithm;
+import com.algo.model.AlgorithmStep;
 import static com.algo.utils.ColorUtils.*;
 import com.algo.utils.IO;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.function.Consumer;
-import com.algo.model.AlgorithmStep;
 import org.springframework.stereotype.Component;
 
 /// # LinearSearch
@@ -44,17 +44,21 @@ public class LinearSearch implements Algorithm {
 
     @Override
     public Object execute(Map<String, Object> params, Consumer<AlgorithmStep> stepListener) {
-        int[] input = (int[]) params.get("input");
-        int target = (int) params.getOrDefault("target", 0);
+        var input = (int[]) params.get("input");
+        var target = (int) params.getOrDefault("target", 0);
         return search(input, target, stepListener);
     }
 
     /// Effectue une recherche linéaire dans un tableau.
     ///
-    /// - **param** `array` le tableau d'entiers (pas nécessairement trié).
-    /// - **param** `targetValue` la valeur à rechercher.
-    /// - **param** `stepListener` listener pour la visualisation.
-    /// - **return** l'index de la valeur recherchée, ou `-1` si elle n'est pas présente.
+    /// ### Complexité
+    /// - **Temporelle** : `O(n)`
+    /// - **Spatiale** : `O(1)`
+    ///
+    /// @param array le tableau d'entiers (pas nécessairement trié).
+    /// @param targetValue la valeur à rechercher.
+    /// @param stepListener listener pour la visualisation.
+    /// @return l'index de la valeur recherchée, ou `-1` si elle n'est pas présente.
     public int search(int[] array, int targetValue, Consumer<AlgorithmStep> stepListener) {
         var stepCount = 0;
         IO.println(colorize("Début de la recherche linéaire pour %d dans : %s".formatted(targetValue, Arrays.toString(array)), ANSI_BLUE));
