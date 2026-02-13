@@ -6,6 +6,19 @@ La recherche linéaire est la méthode de recherche la plus simple. Elle consist
 
 ## Fonctionnement
 
+```mermaid
+graph TD
+    Start([Début]) --> Loop[Boucle i de 0 à N-1]
+    Loop --> Compare{array[i] == Cible?}
+    Compare -- Oui --> Found[Retourner i]
+    Compare -- Non --> NextI[Incrémenter i]
+    NextI --> EndLoop{Fin tableau?}
+    EndLoop -- Non --> Loop
+    EndLoop -- Oui --> NotFound[Retourner -1]
+    Found --> End([Fin])
+    NotFound --> End
+```
+
 1. On commence par le premier élément du tableau.
 2. On compare l'élément actuel avec la valeur recherchée.
 3. Si les valeurs correspondent, on renvoie l'index actuel.

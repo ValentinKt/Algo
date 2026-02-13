@@ -6,6 +6,23 @@ La recherche binaire est un algorithme de recherche efficace pour trouver un él
 
 ## Fonctionnement
 
+```mermaid
+graph TD
+    Start([Début]) --> Range[Intervalle = [0, N-1]]
+    Range --> Loop{Intervalle vide?}
+    Loop -- Non --> Mid[Calculer milieu mid]
+    Mid --> Compare{array[mid] == Cible?}
+    Compare -- Oui --> Found[Retourner mid]
+    Compare -- Non --> Greater{array[mid] < Cible?}
+    Greater -- Oui --> Upper[Intervalle = [mid+1, High]]
+    Greater -- Non --> Lower[Intervalle = [Low, mid-1]]
+    Upper --> Loop
+    Lower --> Loop
+    Loop -- Oui --> NotFound[Retourner -1]
+    Found --> End([Fin])
+    NotFound --> End
+```
+
 1. Commencer par l'intervalle couvrant toute la liste triée.
 2. Si la valeur de l'élément à chercher est inférieure à l'élément au milieu de l'intervalle, restreindre l'intervalle à la moitié inférieure.
 3. Sinon, si la valeur est supérieure, restreindre l'intervalle à la moitié supérieure.
