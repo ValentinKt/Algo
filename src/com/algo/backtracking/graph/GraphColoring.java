@@ -24,14 +24,14 @@ public class GraphColoring {
     ///
     /// - **return** `true` si une coloration est possible, `false` sinon.
     public boolean solve() {
-        System.out.println(colorize("Début de la coloration du graphe avec au plus %d couleurs...".formatted(maxAvailableColors), ANSI_BLUE));
+        IO.println(colorize("Début de la coloration du graphe avec au plus %d couleurs...".formatted(maxAvailableColors), ANSI_BLUE));
         
         if (solveRecursive(0)) {
-            System.out.println(colorize("\nSolution trouvée :", ANSI_GREEN));
+            IO.println(colorize("\nSolution trouvée :", ANSI_GREEN));
             printColorAssignment();
             return true;
         } else {
-            System.out.println(colorize("\nAucune solution n'existe avec %d couleurs.".formatted(maxAvailableColors), ANSI_RED));
+            IO.println(colorize("\nAucune solution n'existe avec %d couleurs.".formatted(maxAvailableColors), ANSI_RED));
             return false;
         }
     }
@@ -70,9 +70,9 @@ public class GraphColoring {
     }
 
     private void printColorAssignment() {
-        System.out.println("Assignation des couleurs :");
+        IO.println("Assignation des couleurs :");
         for (var vertexIndex = 0; vertexIndex < vertexCount; vertexIndex++) {
-            System.out.println("Sommet " + vertexIndex + " -> Couleur " + assignedColors[vertexIndex]);
+            IO.println("Sommet " + vertexIndex + " -> Couleur " + assignedColors[vertexIndex]);
         }
     }
 

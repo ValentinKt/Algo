@@ -10,23 +10,48 @@ Le problème des N-Reines consiste à placer N reines sur un échiquier de taill
 graph TD
     Start([Début]) --> CheckCol{Toutes reines placées?}
     CheckCol -- Oui --> Found[Retourner true]
-    CheckCol -- Non --> LoopRows[Boucle ligne r de 0 à N-1]
-    LoopRows --> IsSafe{Position sûre?}
-    IsSafe -- Oui --> Place[Placer reine à r, col]
+    CheckCol -- Non --> LoopRow[Boucle ligne i de 0 à N-1]
+    LoopRow --> IsSafe{Sécurisé pour (i, col)?}
+    IsSafe -- Oui --> Place[Placer reine en (i, col)]
     Place --> Recurse[Appel récursif col + 1]
     Recurse -- Succès --> Found
-    Recurse -- Échec --> Unplace[Retirer reine backtrack]
-    Unplace --> NextRow[Essayer ligne suivante]
+    Recurse -- Échec --> Remove[Retirer reine backtrack]
+    Remove --> NextRow[Essayer ligne suivante]
     IsSafe -- Non --> NextRow
-    NextRow --> LoopRows
-    LoopRows -- Fin boucle --> NotFound[Retourner false]
+    NextRow --> LoopRow
+    LoopRow -- Fin boucle --> NotFound[Retourner false]
     Found --> End([Fin])
     NotFound --> End
 ```
 
-L'algorithme utilise la technique du **backtracking** (retour sur trace) :
+## Pseudo-code
 
-1. On place une reine dans la première colonne, ligne par ligne.
+```text
+fonction estSûr(ligne, col, plateau)
+    vérifier ligne à gauche
+    vérifier diagonale haute à gauche
+    vérifier diagonale basse à gauche
+    retourner vrai si aucun conflit
+fin fonction
+
+fonction resoudreNReines(col, plateau)
+    si col == N alors retourner vrai
+    
+    pour chaque ligne i de 0 à N-1
+        si estSûr(i, col, plateau) alors
+            plateau[i][col] ← 1
+            si resoudreNReines(col + 1, plateau) alors
+                retourner vrai
+            fin si
+            plateau[i][col] ← 0 // Backtrack
+        fin si
+    fin pour
+    
+    retourner faux
+fin fonction
+```
+
+1. On commence par la première colonne.
 2. Pour chaque placement, on vérifie s'il est "sûr" (pas d'attaque possible).
 3. On passe à la colonne suivante et on répète l'opération.
 4. Si aucun placement n'est possible dans une colonne, on revient à la colonne précédente (backtrack) pour déplacer la reine précédente.

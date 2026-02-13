@@ -22,12 +22,12 @@ public class NQueensSolver {
 
     /// Résout le problème des N-Reines.
     public void solve() {
-        System.out.println(colorize("Début de la résolution du problème des %d reines...".formatted(boardSize), ANSI_BLUE));
+        IO.println(colorize("Début de la résolution du problème des %d reines...".formatted(boardSize), ANSI_BLUE));
         if (solveRecursive(0)) {
-            System.out.println(colorize("\nSolution trouvée :", ANSI_GREEN));
+            IO.println(colorize("\nSolution trouvée :", ANSI_GREEN));
             printBoard();
         } else {
-            System.out.println(colorize("\nAucune solution n'existe pour N = %d".formatted(boardSize), ANSI_RED));
+            IO.println(colorize("\nAucune solution n'existe pour N = %d".formatted(boardSize), ANSI_RED));
         }
     }
 
@@ -46,7 +46,7 @@ public class NQueensSolver {
             if (isSafePosition(currentRow, currentColumn)) {
                 // Placer la reine
                 chessBoard[currentRow][currentColumn] = 1;
-                System.out.println(colorize("Placement d'une reine à [%d][%d]".formatted(currentRow, currentColumn), ANSI_PURPLE));
+                IO.println(colorize("Placement d'une reine à [%d][%d]".formatted(currentRow, currentColumn), ANSI_PURPLE));
 
                 // Passer à la colonne suivante
                 if (solveRecursive(currentColumn + 1)) {
@@ -55,7 +55,7 @@ public class NQueensSolver {
 
                 // Si placer la reine ici ne mène pas à une solution, on retire la reine (backtrack)
                 chessBoard[currentRow][currentColumn] = 0;
-                System.out.println(colorize("Backtrack : retrait de la reine à [%d][%d]".formatted(currentRow, currentColumn), ANSI_YELLOW));
+                IO.println(colorize("Backtrack : retrait de la reine à [%d][%d]".formatted(currentRow, currentColumn), ANSI_YELLOW));
             }
         }
 
@@ -85,9 +85,9 @@ public class NQueensSolver {
     private void printBoard() {
         for (var row : chessBoard) {
             for (var cell : row) {
-                System.out.print(cell == 1 ? " Q " : " . ");
+                IO.print(cell == 1 ? " Q " : " . ");
             }
-            System.out.println();
+            IO.println();
         }
     }
 

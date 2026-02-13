@@ -23,22 +23,33 @@ function App() {
     setActiveTab("test");
   };
 
-  const simulateExecution = () => {
+  const executeAlgorithm = async () => {
     setIsSimulating(true);
-    setLogs(prev => [...prev, `> Initialisation de ${selectedAlgo.name}...`]);
+    setLogs(prev => [...prev, `> Appel au backend Spring Boot (Java 25)...`]);
     
-    setTimeout(() => {
-      setLogs(prev => [...prev, `> Analyse de la complexité : ${selectedAlgo.complexity.time}`]);
-    }, 500);
+    try {
+      const response = await fetch(`http://localhost:8080/api/algorithms/${selectedAlgo.id}/execute`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          input: [64, 34, 25, 12, 22, 11, 90] // Default input for now
+        }),
+      });
 
-    setTimeout(() => {
-      setLogs(prev => [...prev, `> Exécution de la logique de backtracking/tri...`]);
-    }, 1200);
+      if (!response.ok) {
+        throw new Error(`Erreur serveur: ${response.status}`);
+      }
 
-    setTimeout(() => {
-      setLogs(prev => [...prev, `✓ ${selectedAlgo.name} exécuté avec succès !`]);
+      const results = await response.json();
+      setLogs(results);
+    } catch (error) {
+      setLogs(prev => [...prev, `❌ Erreur : ${error instanceof Error ? error.message : 'Impossible de contacter le backend'}`]);
+      setLogs(prev => [...prev, `💡 Assurez-vous que le backend Spring Boot est lancé sur le port 8080.`]);
+    } finally {
       setIsSimulating(false);
-    }, 2000);
+    }
   };
 
   return (
@@ -173,7 +184,7 @@ function App() {
                         <p className="text-sm text-teal-600">Testez l'algorithme avec des paramètres par défaut</p>
                       </div>
                       <Button 
-                        onClick={simulateExecution} 
+                        onClick={executeAlgorithm} 
                         disabled={isSimulating}
                         className="bg-teal-600 hover:bg-teal-700 text-white"
                       >

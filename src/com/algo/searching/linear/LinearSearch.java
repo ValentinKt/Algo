@@ -19,21 +19,21 @@ public class LinearSearch {
     /// - **param** `targetValue` la valeur à rechercher.
     /// - **return** l'index de la valeur recherchée, ou `-1` si elle n'est pas présente.
     public int search(int[] array, int targetValue) {
-        System.out.println(colorize("Début de la recherche linéaire pour %d dans : %s".formatted(targetValue, Arrays.toString(array)), ANSI_BLUE));
+        IO.println(colorize("Début de la recherche linéaire pour %d dans : %s".formatted(targetValue, Arrays.toString(array)), ANSI_BLUE));
 
         // Parcourir chaque élément du tableau
         for (var currentIndex = 0; currentIndex < array.length; currentIndex++) {
-            System.out.println("Vérification de l'index %d (valeur: %d)".formatted(currentIndex, array[currentIndex]));
+            IO.println("Vérification de l'index %d (valeur: %d)".formatted(currentIndex, array[currentIndex]));
             
             // Si l'élément actuel correspond à la cible
             if (array[currentIndex] == targetValue) {
-                System.out.println(colorize("-> Valeur trouvée à l'index %d !".formatted(currentIndex), ANSI_GREEN));
+                IO.println(colorize("-> Valeur trouvée à l'index %d !".formatted(currentIndex), ANSI_GREEN));
                 return currentIndex;
             }
         }
 
         // Si on sort de la boucle sans avoir trouvé la cible
-        System.out.println(colorize("Valeur %d non trouvée dans le tableau.".formatted(targetValue), ANSI_RED));
+        IO.println(colorize("Valeur %d non trouvée dans le tableau.".formatted(targetValue), ANSI_RED));
         return -1;
     }
 

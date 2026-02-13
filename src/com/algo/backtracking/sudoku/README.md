@@ -8,25 +8,46 @@ Le Sudoku est un jeu de logique où le but est de remplir une grille de 9×9 ave
 
 ```mermaid
 graph TD
-    Start([Début]) --> FindEmpty{Trouver case vide?}
-    FindEmpty -- Non --> Solved[Retourner true - Grille complète]
-    FindEmpty -- Oui --> LoopNums[Boucle chiffre n de 1 à 9]
-    LoopNums --> IsValid{n est valide ici?}
-    IsValid -- Oui --> Place[Placer n]
-    Place --> Recurse[Appel récursif case suivante]
+    Start([Début]) --> FindEmpty{Case vide?}
+    FindEmpty -- Non --> Solved[Retourner true]
+    FindEmpty -- Oui --> LoopNums[Boucle num de 1 à 9]
+    LoopNums --> IsSafe{num est-il sûr?}
+    IsSafe -- Oui --> Assign[Assigner num à case]
+    Assign --> Recurse[Appel récursif suivant]
     Recurse -- Succès --> Solved
-    Recurse -- Échec --> Reset[Remettre à zéro backtrack]
-    Reset --> NextNum[Essayer chiffre suivant]
-    IsValid -- Non --> NextNum
+    Recurse -- Échec --> Unassign[Désassigner backtrack]
+    Unassign --> NextNum[Essayer nombre suivant]
+    IsSafe -- Non --> NextNum
     NextNum --> LoopNums
     LoopNums -- Fin boucle --> NotFound[Retourner false]
     Solved --> End([Fin])
     NotFound --> End
 ```
 
+## Pseudo-code
+
+```text
+fonction resoudreSudoku(grille)
+    si aucune case vide alors retourner vrai
+    (ligne, col) ← trouverCaseVide(grille)
+    
+    pour num allant de 1 à 9
+        si estSûr(grille, ligne, col, num) alors
+            grille[ligne][col] ← num
+            si resoudreSudoku(grille) alors
+                retourner vrai
+            fin si
+            grille[ligne][col] ← 0 // Backtrack
+        fin si
+    fin pour
+    
+    retourner faux
+fin fonction
+```
+
 L'algorithme utilise le **backtracking** :
 
-1. Trouver une case vide dans la grille.
+1. Trouver une case vide sur la grille.
 2. Essayer de placer un chiffre de 1 à 9.
 3. Vérifier si le placement respecte les règles du Sudoku (ligne, colonne et bloc 3x3).
 4. Si le chiffre est valide, passer récursivement à la case vide suivante.

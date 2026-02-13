@@ -26,17 +26,17 @@ public class KnightsTour {
     ///
     /// - **return** `true` si un parcours complet est trouvé, `false` sinon.
     public boolean solve() {
-        System.out.println(colorize("Début de la résolution du problème du cavalier (%dx%d)...".formatted(boardSize, boardSize), ANSI_BLUE));
+        IO.println(colorize("Début de la résolution du problème du cavalier (%dx%d)...".formatted(boardSize, boardSize), ANSI_BLUE));
         
         // Le cavalier commence à la case [0,0]
         chessBoard[0][0] = 0;
 
         if (solveRecursive(0, 0, 1)) {
-            System.out.println(colorize("\nSolution trouvée :", ANSI_GREEN));
+            IO.println(colorize("\nSolution trouvée :", ANSI_GREEN));
             printBoard();
             return true;
         } else {
-            System.out.println(colorize("\nAucune solution n'existe pour un échiquier de taille %d".formatted(boardSize), ANSI_RED));
+            IO.println(colorize("\nAucune solution n'existe pour un échiquier de taille %d".formatted(boardSize), ANSI_RED));
             return false;
         }
     }
@@ -69,7 +69,7 @@ public class KnightsTour {
 
     private void printBoard() {
         for (int[] row : chessBoard) {
-            System.out.println(Arrays.toString(row).replaceAll("[\\[\\],]", ""));
+            IO.println(Arrays.toString(row).replaceAll("[\\[\\],]", ""));
         }
     }
 

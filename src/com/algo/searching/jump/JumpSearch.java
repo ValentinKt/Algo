@@ -26,43 +26,43 @@ public int search(int[] sortedArray, int targetValue) {
         var jumpStep = (int) Math.floor(Math.sqrt(length));
         var previousIndex = 0;
 
-        System.out.println(colorize("Début de la recherche par saut pour %d dans : %s".formatted(targetValue, Arrays.toString(sortedArray)), ANSI_BLUE));
-        System.out.println("Taille du saut calculée : %d".formatted(jumpStep));
+        IO.println(colorize("Début de la recherche par saut pour %d dans : %s".formatted(targetValue, Arrays.toString(sortedArray)), ANSI_BLUE));
+        IO.println("Taille du saut calculée : %d".formatted(jumpStep));
 
         // Trouver le bloc où la valeur peut être présente
         // On saute tant que la valeur à la fin du bloc est inférieure à la cible
         while (sortedArray[Math.min(jumpStep, length) - 1] < targetValue) {
-            System.out.println(colorize("Saut vers l'index %d (valeur: %d)".formatted(Math.min(jumpStep, length) - 1, sortedArray[Math.min(jumpStep, length) - 1]), ANSI_PURPLE));
+            IO.println(colorize("Saut vers l'index %d (valeur: %d)".formatted(Math.min(jumpStep, length) - 1, sortedArray[Math.min(jumpStep, length) - 1]), ANSI_PURPLE));
             previousIndex = jumpStep;
             jumpStep += (int) Math.floor(Math.sqrt(length));
             if (previousIndex >= length) {
-                System.out.println(colorize("La fin du tableau a été atteinte sans trouver la zone de la valeur.", ANSI_RED));
+                IO.println(colorize("La fin du tableau a été atteinte sans trouver la zone de la valeur.", ANSI_RED));
                 return -1;
             }
         }
 
-        System.out.println(colorize("\nValeur potentielle dans le bloc entre l'index %d et %d".formatted(previousIndex, Math.min(jumpStep, length) - 1), ANSI_CYAN));
-        System.out.println("Début de la recherche linéaire dans ce bloc...");
+        IO.println(colorize("\nValeur potentielle dans le bloc entre l'index %d et %d".formatted(previousIndex, Math.min(jumpStep, length) - 1), ANSI_CYAN));
+        IO.println("Début de la recherche linéaire dans ce bloc...");
 
         // Recherche linéaire dans le bloc identifié
         while (sortedArray[previousIndex] < targetValue) {
-            System.out.println("  Vérification de l'index %d (valeur: %d)".formatted(previousIndex, sortedArray[previousIndex]));
+            IO.println("  Vérification de l'index %d (valeur: %d)".formatted(previousIndex, sortedArray[previousIndex]));
             previousIndex++;
             
             // Si on atteint le bloc suivant ou la fin du tableau
             if (previousIndex == Math.min(jumpStep, length)) {
-                System.out.println(colorize("Valeur non trouvée après recherche linéaire dans le bloc.", ANSI_RED));
+                IO.println(colorize("Valeur non trouvée après recherche linéaire dans le bloc.", ANSI_RED));
                 return -1;
             }
         }
 
         // Si la valeur est trouvée
         if (sortedArray[previousIndex] == targetValue) {
-            System.out.println(colorize("-> Valeur trouvée à l'index %d !".formatted(previousIndex), ANSI_GREEN));
+            IO.println(colorize("-> Valeur trouvée à l'index %d !".formatted(previousIndex), ANSI_GREEN));
             return previousIndex;
         }
 
-        System.out.println(colorize("Valeur %d non trouvée dans le tableau.".formatted(targetValue), ANSI_RED));
+        IO.println(colorize("Valeur %d non trouvée dans le tableau.".formatted(targetValue), ANSI_RED));
         return -1;
     }
 

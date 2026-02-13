@@ -15,13 +15,13 @@ public class SudokuSolver {
     /// - **param** `sudokuGrid` la grille `9x9` à résoudre.
     /// - **return** `true` si une solution est trouvée.
     public boolean solve(int[][] sudokuGrid) {
-        System.out.println(colorize("Début de la résolution du Sudoku...", ANSI_BLUE));
+        IO.println(colorize("Début de la résolution du Sudoku...", ANSI_BLUE));
         if (solveRecursive(sudokuGrid)) {
-            System.out.println(colorize("\nSudoku résolu avec succès :", ANSI_GREEN));
+            IO.println(colorize("\nSudoku résolu avec succès :", ANSI_GREEN));
             printSudokuGrid(sudokuGrid);
             return true;
         } else {
-            System.out.println(colorize("\nAucune solution n'existe pour ce Sudoku.", ANSI_RED));
+            IO.println(colorize("\nAucune solution n'existe pour ce Sudoku.", ANSI_RED));
             return false;
         }
     }
@@ -78,12 +78,12 @@ public class SudokuSolver {
     private void printSudokuGrid(int[][] grid) {
         for (var rowIndex = 0; rowIndex < GRID_SIZE; rowIndex++) {
             for (var colIndex = 0; colIndex < GRID_SIZE; colIndex++) {
-                System.out.print(grid[rowIndex][colIndex] + " ");
-                if ((colIndex + 1) % 3 == 0 && colIndex < GRID_SIZE - 1) System.out.print("| ");
+                IO.print(grid[rowIndex][colIndex] + " ");
+                if ((colIndex + 1) % 3 == 0 && colIndex < GRID_SIZE - 1) IO.print("| ");
             }
-            System.out.println();
+            IO.println();
             if ((rowIndex + 1) % 3 == 0 && rowIndex < GRID_SIZE - 1) {
-                System.out.println("---------------------");
+                IO.println("---------------------");
             }
         }
     }

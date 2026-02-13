@@ -8,7 +8,9 @@ Le tri à bulles est un algorithme de tri simple qui parcourt plusieurs fois la 
 
 ```mermaid
 graph TD
-    Start([Début]) --> Loop1[Boucle i de 0 à N-1]
+    Start([Début]) --> CheckSize{N < 2?}
+    CheckSize -- Oui --> End
+    CheckSize -- Non --> Loop1[Boucle i de 0 à N-2]
     Loop1 --> Loop2[Boucle j de 0 à N-i-2]
     Loop2 --> Compare{array[j] > array[j+1]?}
     Compare -- Oui --> Swap[Échanger array[j] et array[j+1]]
@@ -26,6 +28,7 @@ graph TD
 ```text
 procédure triBulle(Tableau T)
     n ← taille de T
+    si n < 2 alors retourner
     pour i allant de 0 à n-2
         pour j allant de 0 à n-i-2
             si T[j] > T[j+1] alors

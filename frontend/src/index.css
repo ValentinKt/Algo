@@ -1,0 +1,87 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  --color-teal-50: #f0fdfa;
+  --color-teal-100: #ccfbf1;
+  --color-teal-200: #99f6e4;
+  --color-teal-300: #5eead4;
+  --color-teal-400: #2dd4bf;
+  --color-teal-500: #14b8a6;
+  --color-teal-600: #0d9488;
+  --color-teal-700: #0f766e;
+  --color-teal-800: #115e59;
+  --color-teal-900: #134e4a;
+  --color-teal-950: #042f2e;
+
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+
+  --color-background: white;
+  --color-foreground: var(--color-teal-950);
+
+  --color-card: white;
+  --color-card-foreground: var(--color-teal-950);
+
+  --color-popover: white;
+  --color-popover-foreground: var(--color-teal-950);
+
+  --color-primary: var(--color-teal-600);
+  --color-primary-foreground: white;
+
+  --color-secondary: var(--color-teal-100);
+  --color-secondary-foreground: var(--color-teal-900);
+
+  --color-muted: var(--color-teal-50);
+  --color-muted-foreground: var(--color-teal-600);
+
+  --color-accent: var(--color-teal-50);
+  --color-accent-foreground: var(--color-teal-900);
+
+  --color-destructive: #ef4444;
+  --color-destructive-foreground: #f8fafc;
+
+  --color-border: var(--color-teal-200);
+  --color-input: var(--color-teal-200);
+  --color-ring: var(--color-teal-400);
+
+  --radius: 0.5rem;
+}
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 171 77% 13%;
+    --card: 0 0% 100%;
+    --card-foreground: 171 77% 13%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 171 77% 13%;
+    --primary: 171 77% 31%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 171 77% 90%;
+    --secondary-foreground: 171 77% 19%;
+    --muted: 171 77% 96%;
+    --muted-foreground: 171 77% 31%;
+    --accent: 171 77% 96%;
+    --accent-foreground: 171 77% 19%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 171 77% 78%;
+    --input: 171 77% 78%;
+    --ring: 171 77% 50%;
+    --radius: 0.5rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}

@@ -3,18 +3,12 @@ package com.algo;
 import com.algo.sorting.quick.QuickSort;
 import java.util.Arrays;
 
-/**
- * Point d'entrée principal de l'application.
- * Cette classe permet de tester les différents algorithmes implémentés
- * dans le projet Algo.
- */
+/// Point d'entrée principal de l'application.
+/// Cette classe permet de tester les différents algorithmes implémentés
+/// dans le projet Algo.
 public class Main {
-    /**
-     * Méthode principale qui exécute les tests.
-     * 
-     * @param args arguments de la ligne de commande (non utilisés).
-     */
-    public static void main(String[] args) {
+    /// Méthode principale qui exécute les tests.
+    void main() {
         // Préparation d'un jeu de données de test
         var numbersToTest = new int[]{10, 7, 8, 9, 1, 5};
         

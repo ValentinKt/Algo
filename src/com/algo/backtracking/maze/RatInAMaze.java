@@ -22,14 +22,14 @@ public class RatInAMaze {
     ///
     /// - **return** `true` si un chemin existe, `false` sinon.
     public boolean solve() {
-        System.out.println(colorize("Début de la recherche de chemin dans le labyrinthe...", ANSI_BLUE));
+        IO.println(colorize("Début de la recherche de chemin dans le labyrinthe...", ANSI_BLUE));
         
         if (solveRecursive(0, 0)) {
-            System.out.println(colorize("\nChemin trouvé :", ANSI_GREEN));
+            IO.println(colorize("\nChemin trouvé :", ANSI_GREEN));
             printSolutionPath();
             return true;
         } else {
-            System.out.println(colorize("\nAucun chemin n'existe dans ce labyrinthe.", ANSI_RED));
+            IO.println(colorize("\nAucun chemin n'existe dans ce labyrinthe.", ANSI_RED));
             return false;
         }
     }
@@ -72,12 +72,12 @@ public class RatInAMaze {
         for (var row : solutionPath) {
             for (var cell : row) {
                 if (cell == 1) {
-                    System.out.print(colorize(" S ", ANSI_GREEN));
+                    IO.print(colorize(" S ", ANSI_GREEN));
                 } else {
-                    System.out.print(" . ");
+                    IO.print(" . ");
                 }
             }
-            System.out.println();
+            IO.println();
         }
     }
 
