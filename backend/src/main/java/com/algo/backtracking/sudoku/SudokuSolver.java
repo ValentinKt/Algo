@@ -40,7 +40,7 @@ public class SudokuSolver implements Algorithm {
 
     @Override
     public Object execute(Map<String, Object> params, Consumer<AlgorithmStep> stepListener) {
-        int[][] sudokuGrid = (int[][]) params.get("sudoku");
+        var sudokuGrid = (int[][]) params.get("sudoku");
         if (sudokuGrid == null) return false;
         stepCount = 0;
         
@@ -57,9 +57,13 @@ public class SudokuSolver implements Algorithm {
 
     /// Résout la grille de Sudoku.
     ///
-    /// - **param** `sudokuGrid` la grille `9x9` à résoudre.
-    /// - **param** `stepListener` listener pour la visualisation.
-    /// - **return** `true` si une solution est trouvée.
+    /// ### Complexité
+    /// - **Temporelle** : `O(9^(n²))`
+    /// - **Spatiale** : `O(n²)`
+    ///
+    /// @param sudokuGrid la grille `9x9` à résoudre.
+    /// @param stepListener listener pour la visualisation.
+    /// @return `true` si une solution est trouvée.
     public boolean solve(int[][] sudokuGrid, Consumer<AlgorithmStep> stepListener) {
         if (solveRecursive(sudokuGrid, stepListener)) {
             stepListener.accept(new AlgorithmStep(
@@ -76,74 +80,73 @@ public class SudokuSolver implements Algorithm {
         }
     }
 
+    /// Fonction récursive de backtracking pour résoudre la grille de Sudoku.
+    ///
+    /// @param grid la grille de Sudoku.
+    /// @param stepListener listener pour la visualisation.
+    /// @return `true` si la solution est trouvée.
     private boolean solveRecursive(int[][] grid, Consumer<AlgorithmStep> stepListener) {
-        for (int currentRow = 0; currentRow < GRID_SIZE; currentRow++) {
-            for (int currentCol = 0; currentCol < GRID_SIZE; currentCol++) {
+        for (var currentRow = 0; currentRow < GRID_SIZE; currentRow++) {
+            for (var currentCol = 0; currentCol < GRID_SIZE; currentCol++) {
                 // Trouver une case vide
                 if (grid[currentRow][currentCol] == EMPTY_CELL) {
                     // Essayer les chiffres de 1 à 9
-                    for (int candidateNumber = 1; candidateNumber <= GRID_SIZE; candidateNumber++) {
-                        
-                        stepListener.accept(new AlgorithmStep(
-                            getId(), ++stepCount, "Essai de %d à [%d][%d]".formatted(candidateNumber, currentRow, currentCol), 
-                            Map.of("board", cloneBoard(grid), "n", 9, "trying", new int[]{currentRow, currentCol}), "GRID"
-                        ));
-
-                        if (isValidPlacement(grid, currentRow, currentCol, candidateNumber)) {
+                    for (var candidateNumber = 1; candidateNumber <= GRID_SIZE; candidateNumber++) {
+                        if (isSafe(grid, currentRow, currentCol, candidateNumber)) {
                             grid[currentRow][currentCol] = candidateNumber;
-
-                            stepListener.accept(new AlgorithmStep(
-                                getId(), ++stepCount, "Placement de %d à [%d][%d]".formatted(candidateNumber, currentRow, currentCol), 
-                                Map.of("board", cloneBoard(grid), "n", 9, "placed", new int[]{currentRow, currentCol}), "GRID"
-                            ));
 
                             // Récursion pour la case suivante
                             if (solveRecursive(grid, stepListener)) {
                                 return true;
                             }
 
-                            // Backtrack
+                            // Backtracking
                             grid[currentRow][currentCol] = EMPTY_CELL;
-                            
-                            stepListener.accept(new AlgorithmStep(
-                                getId(), ++stepCount, "Backtrack à [%d][%d]".formatted(currentRow, currentCol), 
-                                Map.of("board", cloneBoard(grid), "n", 9, "backtrack", new int[]{currentRow, currentCol}), "GRID"
-                            ));
                         }
                     }
-                    return false; // Déclenche le backtracking
+                    return false; // Pas de chiffre possible pour cette case
                 }
             }
         }
         return true; // Toutes les cases sont remplies
     }
 
-    private boolean isValidPlacement(int[][] grid, int row, int col, int number) {
-        // Vérifier la ligne
-        for (int x = 0; x < GRID_SIZE; x++) {
-            if (grid[row][x] == number) return false;
+    /// Vérifie si le placement d'un chiffre est valide.
+    ///
+    /// @param grid la grille.
+    /// @param row ligne.
+    /// @param col colonne.
+    /// @param number chiffre à tester.
+    /// @return `true` si le placement est sûr.
+    private boolean isSafe(int[][] grid, int row, int col, int number) {
+        // Vérifier la ligne et la colonne
+        for (var i = 0; i < GRID_SIZE; i++) {
+            if (grid[row][i] == number || grid[i][col] == number) {
+                return false;
+            }
         }
 
-        // Vérifier la colonne
-        for (int x = 0; x < GRID_SIZE; x++) {
-            if (grid[x][col] == number) return false;
-        }
-
-        // Vérifier le bloc 3x3
-        int startRow = row - row % 3;
-        int startCol = col - col % 3;
-        for (int i = 0; i < 3; i++) {
-            for (int j = 0; j < 3; j++) {
-                if (grid[i + startRow][j + startCol] == number) return false;
+        // Vérifier le sous-bloc 3x3
+        var boxRowStart = row - row % 3;
+        var boxColStart = col - col % 3;
+        for (var i = boxRowStart; i < boxRowStart + 3; i++) {
+            for (var j = boxColStart; j < boxColStart + 3; j++) {
+                if (grid[i][j] == number) {
+                    return false;
+                }
             }
         }
 
         return true;
     }
 
+    /// Crée une copie profonde de la grille.
+    ///
+    /// @param board le tableau à cloner.
+    /// @return la copie du tableau.
     private int[][] cloneBoard(int[][] board) {
-        int[][] clone = new int[board.length][board[0].length];
-        for (int i = 0; i < board.length; i++) {
+        var clone = new int[board.length][board[0].length];
+        for (var i = 0; i < board.length; i++) {
             clone[i] = board[i].clone();
         }
         return clone;
