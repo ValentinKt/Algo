@@ -5,12 +5,12 @@ package com.algo.searching.binary;
 
 
 import com.algo.base.Algorithm;
+import com.algo.model.AlgorithmStep;
 import static com.algo.utils.ColorUtils.*;
 import com.algo.utils.IO;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.function.Consumer;
-import com.algo.model.AlgorithmStep;
 import org.springframework.stereotype.Component;
 
 /// La classe BinarySearch implémente l'algorithme de recherche binaire.
@@ -41,10 +41,10 @@ public class BinarySearch implements Algorithm {
 
     @Override
     public Object execute(Map<String, Object> params, Consumer<AlgorithmStep> stepListener) {
-        int[] input = (int[]) params.get("input");
-        int target = (int) params.getOrDefault("target", 0);
+        var input = (int[]) params.get("input");
+        var target = (int) params.getOrDefault("target", 0);
         // On s'assure que le tableau est trié pour la recherche binaire
-        int[] sortedInput = input.clone();
+        var sortedInput = input.clone();
         Arrays.sort(sortedInput);
         return search(sortedInput, target, stepListener);
     }
@@ -57,11 +57,12 @@ public class BinarySearch implements Algorithm {
     ///
     /// ### Complexité
     /// - **Temporelle** : `O(log n)`
+    /// - **Spatiale** : `O(1)`
     ///
-    /// - **param** `sortedArray` le tableau d'entiers triés.
-    /// - **param** `targetValue` la valeur à rechercher.
-    /// - **param** `stepListener` listener pour la visualisation.
-    /// - **return** l'index de la valeur recherchée, ou `-1` si elle n'est pas présente.
+    /// @param sortedArray le tableau d'entiers triés.
+    /// @param targetValue la valeur à rechercher.
+    /// @param stepListener listener pour la visualisation.
+    /// @return l'index de la valeur recherchée, ou `-1` si elle n'est pas présente.
     public int search(int[] sortedArray, int targetValue, Consumer<AlgorithmStep> stepListener) {
         var leftIndex = 0;
         var rightIndex = sortedArray.length - 1;
@@ -77,7 +78,7 @@ public class BinarySearch implements Algorithm {
 
         // Tant que l'intervalle n'est pas vide
         while (leftIndex <= rightIndex) {
-            // Calculer l'index du milieu (évite le dépassement d'entier par rapport à (left+right)/2)
+            // Calculer l'index du milieu
             var middleIndex = leftIndex + (rightIndex - leftIndex) / 2;
             var middleValue = sortedArray[middleIndex];
 
@@ -87,7 +88,14 @@ public class BinarySearch implements Algorithm {
             // Signaler la vérification du milieu
             stepListener.accept(new AlgorithmStep(
                 getId(), ++stepCount, "Vérification du milieu (index %d)".formatted(middleIndex), 
-                Map.of("array", sortedArray.clone(), "left", leftIndex, "right", rightIndex, "middle", middleIndex, "target", targetValue), "ARRAY"
+                Map.of(
+                    "array", sortedArray.clone(), 
+                    "left", leftIndex, 
+                    "right", rightIndex, 
+                    "middle", middleIndex, 
+                    "target", targetValue,
+                    "comparing", new int[]{middleIndex}
+                ), "ARRAY"
             ));
 
             // Cas 1 : La valeur est au milieu
@@ -97,37 +105,37 @@ public class BinarySearch implements Algorithm {
                 // Signaler le succès
                 stepListener.accept(new AlgorithmStep(
                     getId(), ++stepCount, "Valeur trouvée !", 
-                    Map.of("array", sortedArray.clone(), "left", leftIndex, "right", rightIndex, "middle", middleIndex, "target", targetValue, "found", true), "ARRAY"
+                    Map.of(
+                        "array", sortedArray.clone(), 
+                        "left", leftIndex, 
+                        "right", rightIndex, 
+                        "middle", middleIndex, 
+                        "target", targetValue, 
+                        "found", true,
+                        "current", middleIndex
+                    ), "ARRAY"
                 ));
-                
                 return middleIndex;
             }
 
-            // Cas 2 : La valeur recherchée est plus grande, on ignore la moitié gauche
-            if (middleValue < targetValue) {
-                IO.println(colorize("  -> %d est plus petit que %d. On cherche dans la moitié droite.".formatted(middleValue, targetValue), ANSI_CYAN));
-                leftIndex = middleIndex + 1;
-            } 
-            // Cas 3 : La valeur recherchée est plus petite, on ignore la moitié droite
-            else {
-                IO.println(colorize("  -> %d est plus grand que %d. On cherche dans la moitié gauche.".formatted(middleValue, targetValue), ANSI_CYAN));
+            // Cas 2 : La cible est plus petite que le milieu
+            if (middleValue > targetValue) {
+                IO.println("  -> La cible est plus petite, on cherche à gauche.");
                 rightIndex = middleIndex - 1;
+            } 
+            // Cas 3 : La cible est plus grande que le milieu
+            else {
+                IO.println("  -> La cible est plus grande, on cherche à droite.");
+                leftIndex = middleIndex + 1;
             }
-            
-            // Signaler la réduction de l'intervalle
-            stepListener.accept(new AlgorithmStep(
-                getId(), ++stepCount, "Réduction de l'intervalle", 
-                Map.of("array", sortedArray.clone(), "left", leftIndex, "right", rightIndex, "target", targetValue), "ARRAY"
-            ));
         }
 
-        // Valeur non présente
-        IO.println(colorize("\nValeur %d non trouvée dans le tableau.".formatted(targetValue), ANSI_RED));
+        IO.println(colorize("\nValeur non trouvée dans le tableau.", ANSI_RED));
         
         // Signaler l'échec
         stepListener.accept(new AlgorithmStep(
             getId(), ++stepCount, "Valeur non trouvée", 
-            Map.of("array", sortedArray.clone(), "left", leftIndex, "right", rightIndex, "target", targetValue, "found", false), "ARRAY"
+            Map.of("array", sortedArray.clone(), "target", targetValue, "found", false), "ARRAY"
         ));
         
         return -1;
