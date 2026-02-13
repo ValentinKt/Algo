@@ -45,9 +45,9 @@ public class QuickSort implements Algorithm {
 
     @Override
     public Object execute(Map<String, Object> params, Consumer<AlgorithmStep> stepListener) {
-        int[] input = (int[]) params.get("input");
+        var input = (int[]) params.get("input");
         if (input == null) return null;
-        int[] result = input.clone();
+        var result = input.clone();
         stepCount = 0;
         
         stepListener.accept(new AlgorithmStep(
@@ -68,12 +68,16 @@ public class QuickSort implements Algorithm {
     /// Méthode de partitionnement pour le tri rapide.
     /// Cette méthode place le pivot (le dernier élément) à sa position triée,
     /// et place tous les éléments plus petits à sa gauche et les plus grands à sa droite.
-    /// 
-    /// - **param** `array` le tableau d'entiers à partitionner.
-    /// - **param** `lowIndex` l'index le plus bas du segment.
-    /// - **param** `highIndex` l'index le plus élevé du segment (utilisé comme pivot).
-    /// - **param** `stepListener` listener pour la visualisation.
-    /// - **return** l'index final du pivot.
+    ///
+    /// ### Complexité
+    /// - **Temporelle** : `O(n log n)` en moyenne, `O(n²)` au pire
+    /// - **Spatiale** : `O(log n)` (pile d'appels récursifs)
+    ///
+    /// @param array le tableau d'entiers à partitionner.
+    /// @param lowIndex l'index le plus bas du segment.
+    /// @param highIndex l'index le plus élevé du segment (utilisé comme pivot).
+    /// @param stepListener listener pour la visualisation.
+    /// @return l'index final du pivot.
     private int partition(int[] array, int lowIndex, int highIndex, Consumer<AlgorithmStep> stepListener) {
         var pivotValue = array[highIndex];
         IO.println(colorize("\nPartitionnement - Pivot choisi : %d (index %d)".formatted(pivotValue, highIndex), ANSI_PURPLE));
