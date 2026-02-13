@@ -1,10 +1,11 @@
 package com.algo.backtracking.maze;
 
-import com.algo.utils.IO;
+
 
 
 
 import static com.algo.utils.ColorUtils.*;
+import com.algo.utils.IO;
 
 /// # RatInAMaze
 ///

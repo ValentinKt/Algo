@@ -1,6 +1,5 @@
 package com.algo.utils;
 
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -18,36 +17,27 @@ public class IO {
         return new ArrayList<>(logBuffer.get());
     }
 
+    public static void println(String message) {
+        if (capturing) {
+            logBuffer.get().add(message);
+        }
+        System.out.println(message);
+    }
+
     public static void println() {
-        System.out.println();
-        if (capturing) {
-            logBuffer.get().add("");
-        }
+        println("");
     }
 
-    public static void println(Object x) {
-        String s = String.valueOf(x);
-        System.out.println(s);
+    public static void print(String message) {
         if (capturing) {
-            logBuffer.get().add(s);
+            List<String> buffer = logBuffer.get();
+            if (buffer.isEmpty()) {
+                buffer.add(message);
+            } else {
+                int lastIdx = buffer.size() - 1;
+                buffer.set(lastIdx, buffer.get(lastIdx) + message);
+            }
         }
-    }
-
-    public static void print(Object x) {
-        String s = String.valueOf(x);
-        System.out.print(s);
-        if (capturing) {
-            // For simplicity, we add to the list. 
-            // In a real scenario, we might want to handle partial lines.
-            logBuffer.get().add(s);
-        }
-    }
-
-    public static void printf(String format, Object... args) {
-        String s = String.format(format, args);
-        System.out.print(s);
-        if (capturing) {
-            logBuffer.get().add(s);
-        }
+        System.out.print(message);
     }
 }

@@ -1,10 +1,11 @@
 package com.algo.searching.binary;
 
-import com.algo.utils.IO;
+
 
 
 
 import static com.algo.utils.ColorUtils.*;
+import com.algo.utils.IO;
 import java.util.Arrays;
 
 /// La classe BinarySearch implémente l'algorithme de recherche binaire.

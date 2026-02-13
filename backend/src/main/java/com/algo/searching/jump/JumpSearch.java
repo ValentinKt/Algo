@@ -1,10 +1,11 @@
 package com.algo.searching.jump;
 
-import com.algo.utils.IO;
+
 
 
 
 import static com.algo.utils.ColorUtils.*;
+import com.algo.utils.IO;
 import java.util.Arrays;
 
 /// La classe JumpSearch implémente l'algorithme de recherche par saut (Jump Search).

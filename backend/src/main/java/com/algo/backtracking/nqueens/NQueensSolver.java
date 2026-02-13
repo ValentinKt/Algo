@@ -3,6 +3,7 @@ package com.algo.backtracking.nqueens;
 import static com.algo.utils.ColorUtils.*;
 import com.algo.utils.IO;
 
+
 /// # NQueensSolver
 ///
 /// La classe NQueensSolver implémente l'algorithme des N-Reines en utilisant le backtracking.
