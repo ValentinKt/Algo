@@ -17,6 +17,17 @@ graph TD
     EndLoop -- Oui --> End([Fin])
 ```
 
+## Pseudo-code
+
+```text
+procédure triRadix(Tableau T)
+    max ← trouverMax(T)
+    pour exp allant de 1, 10, 100... tant que max/exp > 0
+        triComptageParChiffre(T, exp)
+    fin pour
+fin procédure
+```
+
 1. Trouver le nombre maximum pour connaître le nombre de chiffres.
 2. Pour chaque position de chiffre (unités, dizaines, centaines, etc.) :
    - Effectuer un tri stable (généralement le tri par comptage) sur les éléments en fonction de ce chiffre.

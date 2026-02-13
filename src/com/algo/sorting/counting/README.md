@@ -16,6 +16,31 @@ graph TD
     Place --> End([Fin])
 ```
 
+## Pseudo-code
+
+```text
+procédure triComptage(Tableau T)
+    max ← trouverMax(T)
+    créer tableau Compte[max + 1] initialisé à 0
+    créer tableau Sortie[taille de T]
+    
+    pour chaque x dans T
+        Compte[x] ← Compte[x] + 1
+    fin pour
+    
+    pour i allant de 1 à max
+        Compte[i] ← Compte[i] + Compte[i-1]
+    fin pour
+    
+    pour i allant de taille de T - 1 à 0
+        Sortie[Compte[T[i]] - 1] ← T[i]
+        Compte[T[i]] ← Compte[T[i]] - 1
+    fin pour
+    
+    copier Sortie dans T
+fin procédure
+```
+
 1. Trouver la valeur maximale dans le tableau.
 2. Créer un tableau de comptage de taille `max + 1` et l'initialiser à zéro.
 3. Parcourir le tableau d'entrée et incrémenter le compteur pour chaque valeur.

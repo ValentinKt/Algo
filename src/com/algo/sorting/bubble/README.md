@@ -21,6 +21,21 @@ graph TD
     EndLoop1 -- Oui --> End([Fin])
 ```
 
+## Pseudo-code
+
+```text
+procédure triBulle(Tableau T)
+    n ← taille de T
+    pour i allant de 0 à n-1
+        pour j allant de 0 à n-i-2
+            si T[j] > T[j+1] alors
+                échanger T[j] et T[j+1]
+            fin si
+        fin pour
+    fin pour
+fin procédure
+```
+
 1. On compare le premier et le deuxième élément. S'ils sont mal ordonnés, on les échange.
 2. On passe ensuite au deuxième et au troisième élément, et ainsi de suite jusqu'à la fin de la liste.
 3. À la fin de la première itération, le plus grand élément se trouve à la dernière position.

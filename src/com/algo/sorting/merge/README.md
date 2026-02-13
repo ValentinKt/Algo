@@ -18,6 +18,37 @@ graph TD
     Merge --> End([Fin])
 ```
 
+## Pseudo-code
+
+```text
+procédure fusionner(Tableau T, g, m, d)
+    n1 ← m - g + 1
+    n2 ← d - m
+    créer Tableaux G[n1], D[n2]
+    copier T[g..m] dans G et T[m+1..d] dans D
+    
+    i ← 0, j ← 0, k ← g
+    tant que i < n1 et j < n2
+        si G[i] <= D[j] alors
+            T[k] ← G[i], i ← i + 1
+        sinon
+            T[k] ← D[j], j ← j + 1
+        fin si
+        k ← k + 1
+    fin tant que
+    copier reste de G et D dans T
+fin procédure
+
+procédure triFusion(Tableau T, g, d)
+    si g < d alors
+        m ← g + (d - g) / 2
+        triFusion(T, g, m)
+        triFusion(T, m + 1, d)
+        fusionner(T, g, m, d)
+    fin si
+fin procédure
+```
+
 1. **Diviser :** Trouver le milieu du tableau et le diviser en deux sous-tableaux.
 2. **Régner :** Trier récursivement les deux sous-tableaux en utilisant le tri fusion.
 3. **Fusionner :** Combiner les deux sous-tableaux triés pour former un seul tableau trié.

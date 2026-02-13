@@ -21,6 +21,23 @@ graph TD
     NextI --> End([Fin])
 ```
 
+## Pseudo-code
+
+```text
+procédure triInsertion(Tableau T)
+    n ← taille de T
+    pour i allant de 1 à n-1
+        clé ← T[i]
+        j ← i - 1
+        tant que j >= 0 et T[j] > clé
+            T[j+1] ← T[j]
+            j ← j - 1
+        fin tant que
+        T[j+1] ← clé
+    fin pour
+fin procédure
+```
+
 1. On commence à partir du deuxième élément (l'index 1).
 2. On compare cet élément avec celui qui le précède.
 3. Si l'élément est plus petit, on le déplace vers la gauche jusqu'à ce qu'il soit à sa place correcte parmi les éléments déjà triés.

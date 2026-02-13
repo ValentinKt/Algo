@@ -24,6 +24,23 @@ graph TD
     EndLoopI -- Oui --> End([Fin])
 ```
 
+## Pseudo-code
+
+```text
+procédure triSelection(Tableau T)
+    n ← taille de T
+    pour i allant de 0 à n-2
+        minIdx ← i
+        pour j allant de i+1 à n-1
+            si T[j] < T[minIdx] alors
+                minIdx ← j
+            fin si
+        fin pour
+        échanger T[minIdx] et T[i]
+    fin pour
+fin procédure
+```
+
 1. On divise le tableau en deux parties : la partie triée (vide au début) et la partie non triée (tout le tableau).
 2. On cherche le plus petit élément dans la partie non triée.
 3. On l'échange avec le premier élément de la partie non triée.
