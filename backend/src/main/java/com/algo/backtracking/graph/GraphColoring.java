@@ -5,9 +5,11 @@ package com.algo.backtracking.graph;
 
 
 import com.algo.base.Algorithm;
+import com.algo.model.AlgorithmStep;
 import static com.algo.utils.ColorUtils.*;
 import com.algo.utils.IO;
 import java.util.Map;
+import java.util.function.Consumer;
 import org.springframework.stereotype.Component;
 
 /// # GraphColoring
@@ -21,6 +23,7 @@ public class GraphColoring implements Algorithm {
     private int[][] adjacencyMatrix;
     private int[] assignedColors;
     private int maxAvailableColors;
+    private int stepCount = 0;
 
     public GraphColoring() {
         // Default constructor for Spring component
@@ -54,26 +57,37 @@ public class GraphColoring implements Algorithm {
     }
 
     @Override
-    public Object execute(Map<String, Object> params) {
-        int[][] matrix = (int[][]) params.get("matrix");
-        int m = (int) params.getOrDefault("m", 3);
+    public Object execute(Map<String, Object> params, Consumer<AlgorithmStep> stepListener) {
+        var matrix = (int[][]) params.get("matrix");
+        var m = (int) params.getOrDefault("m", 3);
         if (matrix == null) return false;
         
         this.vertexCount = matrix.length;
         this.adjacencyMatrix = matrix;
         this.maxAvailableColors = m;
         this.assignedColors = new int[vertexCount];
+        this.stepCount = 0;
+
+        stepListener.accept(new AlgorithmStep(
+            getId(), ++stepCount, "État initial", 
+            Map.of("colors", assignedColors.clone(), "matrix", adjacencyMatrix), "GRAPH"
+        ));
         
-        return solve();
+        return solve(stepListener);
     }
 
     /// Résout le problème de coloration de graphe.
     ///
-    /// - **return** `true` si une coloration est possible, `false` sinon.
-    public boolean solve() {
+    /// ### Complexité
+    /// - **Temporelle** : `O(m^v)` où m est le nombre de couleurs et v le nombre de sommets.
+    /// - **Spatiale** : `O(v)`
+    ///
+    /// @param stepListener listener pour la visualisation.
+    /// @return `true` si une coloration est possible, `false` sinon.
+    public boolean solve(Consumer<AlgorithmStep> stepListener) {
         IO.println(colorize("Début de la coloration du graphe avec au plus %d couleurs...".formatted(maxAvailableColors), ANSI_BLUE));
         
-        if (solveRecursive(0)) {
+        if (solveRecursive(0, stepListener)) {
             IO.println(colorize("\nSolution trouvée :", ANSI_GREEN));
             printColorAssignment();
             return true;
@@ -83,23 +97,28 @@ public class GraphColoring implements Algorithm {
         }
     }
 
-    private boolean solveRecursive(int currentVertex) {
+    /// Fonction récursive de backtracking pour résoudre le problème de coloration de graphe.
+    ///
+    /// @param currentVertex sommet actuel à colorer.
+    /// @param stepListener listener pour la visualisation.
+    /// @return `true` si la solution est trouvée.
+    private boolean solveRecursive(int currentVertex, Consumer<AlgorithmStep> stepListener) {
         // Cas de base : tous les sommets sont colorés
         if (currentVertex == vertexCount) {
             return true;
         }
 
-        // Essayer chaque couleur pour le sommet actuel
-        for (var candidateColor = 1; candidateColor <= maxAvailableColors; candidateColor++) {
-            if (isValidColoring(currentVertex, candidateColor)) {
-                assignedColors[currentVertex] = candidateColor;
+        // Essayer différentes couleurs pour le sommet currentVertex
+        for (var colorIndex = 1; colorIndex <= maxAvailableColors; colorIndex++) {
+            // Vérifier si la couleur est valide pour ce sommet
+            if (isSafe(currentVertex, colorIndex)) {
+                assignedColors[currentVertex] = colorIndex;
 
-                // Récursion pour le sommet suivant
-                if (solveRecursive(currentVertex + 1)) {
+                if (solveRecursive(currentVertex + 1, stepListener)) {
                     return true;
                 }
 
-                // Backtrack
+                // Backtracking
                 assignedColors[currentVertex] = 0;
             }
         }
@@ -107,19 +126,24 @@ public class GraphColoring implements Algorithm {
         return false;
     }
 
-    private boolean isValidColoring(int vertexIndex, int color) {
+    /// Vérifie si la couleur peut être attribuée au sommet donné.
+    ///
+    /// @param vertex sommet à vérifier.
+    /// @param color couleur à tester.
+    /// @return `true` si la couleur est sûre.
+    private boolean isSafe(int vertex, int color) {
         for (var neighborIndex = 0; neighborIndex < vertexCount; neighborIndex++) {
-            if (adjacencyMatrix[vertexIndex][neighborIndex] == 1 && color == assignedColors[neighborIndex]) {
+            if (adjacencyMatrix[vertex][neighborIndex] == 1 && color == assignedColors[neighborIndex]) {
                 return false;
             }
         }
         return true;
     }
 
+    /// Affiche l'attribution finale des couleurs.
     private void printColorAssignment() {
-        IO.println("Assignation des couleurs :");
         for (var vertexIndex = 0; vertexIndex < vertexCount; vertexIndex++) {
-            IO.println("Sommet " + vertexIndex + " -> Couleur " + assignedColors[vertexIndex]);
+            IO.println("  Sommet %d -> Couleur %d".formatted(vertexIndex, assignedColors[vertexIndex]));
         }
     }
 
@@ -138,6 +162,6 @@ public class GraphColoring implements Algorithm {
         var maxColors = 3;
 
         var solver = new GraphColoring(testAdjacencyMatrix, maxColors);
-        solver.solve();
+        solver.solve(step -> {});
     }
 }
