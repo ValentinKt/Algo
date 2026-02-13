@@ -6,6 +6,24 @@ Le problème consiste à assigner une couleur à chaque sommet d'un graphe de te
 
 ## Fonctionnement
 
+```mermaid
+graph TD
+    Start([Début]) --> CheckVertex{Tous sommets colorés?}
+    CheckVertex -- Oui --> Found[Retourner true]
+    CheckVertex -- Non --> LoopColors[Boucle couleur c de 1 à M]
+    LoopColors --> IsSafe{c est-elle sûre?}
+    IsSafe -- Oui --> Assign[Assigner c au sommet]
+    Assign --> Recurse[Appel récursif sommet + 1]
+    Recurse -- Succès --> Found
+    Recurse -- Échec --> Unassign[Désassigner backtrack]
+    Unassign --> NextColor[Essayer couleur suivante]
+    IsSafe -- Non --> NextColor
+    NextColor --> LoopColors
+    LoopColors -- Fin boucle --> NotFound[Retourner false]
+    Found --> End([Fin])
+    NotFound --> End
+```
+
 L'algorithme utilise le **backtracking** :
 
 1. Essayer d'assigner une couleur de 1 à M au premier sommet.

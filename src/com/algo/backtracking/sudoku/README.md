@@ -6,6 +6,24 @@ Le Sudoku est un jeu de logique où le but est de remplir une grille de 9×9 ave
 
 ## Fonctionnement
 
+```mermaid
+graph TD
+    Start([Début]) --> FindEmpty{Trouver case vide?}
+    FindEmpty -- Non --> Solved[Retourner true - Grille complète]
+    FindEmpty -- Oui --> LoopNums[Boucle chiffre n de 1 à 9]
+    LoopNums --> IsValid{n est valide ici?}
+    IsValid -- Oui --> Place[Placer n]
+    Place --> Recurse[Appel récursif case suivante]
+    Recurse -- Succès --> Solved
+    Recurse -- Échec --> Reset[Remettre à zéro backtrack]
+    Reset --> NextNum[Essayer chiffre suivant]
+    IsValid -- Non --> NextNum
+    NextNum --> LoopNums
+    LoopNums -- Fin boucle --> NotFound[Retourner false]
+    Solved --> End([Fin])
+    NotFound --> End
+```
+
 L'algorithme utilise le **backtracking** :
 
 1. Trouver une case vide dans la grille.

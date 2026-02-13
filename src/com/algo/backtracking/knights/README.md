@@ -6,6 +6,24 @@ Le problème du cavalier consiste à trouver un chemin sur un échiquier tel que
 
 ## Fonctionnement
 
+```mermaid
+graph TD
+    Start([Début]) --> CheckCount{Toutes cases visitées?}
+    CheckCount -- Oui --> Found[Retourner true]
+    CheckCount -- Non --> LoopMoves[Boucle 8 mouvements]
+    LoopMoves --> IsSafe{Case valide et non visitée?}
+    IsSafe -- Oui --> Mark[Marquer case avec moveCount]
+    Mark --> Recurse[Appel récursif moveCount + 1]
+    Recurse -- Succès --> Found
+    Recurse -- Échec --> Unmark[Démarquer case backtrack]
+    Unmark --> NextMove[Essayer mouvement suivant]
+    IsSafe -- Non --> NextMove
+    NextMove --> LoopMoves
+    LoopMoves -- Fin boucle --> NotFound[Retourner false]
+    Found --> End([Fin])
+    NotFound --> End
+```
+
 L'algorithme utilise le **backtracking** :
 
 1. Commencer à la case de départ (souvent [0,0]).

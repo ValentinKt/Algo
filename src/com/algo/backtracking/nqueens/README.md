@@ -6,6 +6,24 @@ Le problème des N-Reines consiste à placer N reines sur un échiquier de taill
 
 ## Fonctionnement
 
+```mermaid
+graph TD
+    Start([Début]) --> CheckCol{Toutes reines placées?}
+    CheckCol -- Oui --> Found[Retourner true]
+    CheckCol -- Non --> LoopRows[Boucle ligne r de 0 à N-1]
+    LoopRows --> IsSafe{Position sûre?}
+    IsSafe -- Oui --> Place[Placer reine à r, col]
+    Place --> Recurse[Appel récursif col + 1]
+    Recurse -- Succès --> Found
+    Recurse -- Échec --> Unplace[Retirer reine backtrack]
+    Unplace --> NextRow[Essayer ligne suivante]
+    IsSafe -- Non --> NextRow
+    NextRow --> LoopRows
+    LoopRows -- Fin boucle --> NotFound[Retourner false]
+    Found --> End([Fin])
+    NotFound --> End
+```
+
 L'algorithme utilise la technique du **backtracking** (retour sur trace) :
 
 1. On place une reine dans la première colonne, ligne par ligne.

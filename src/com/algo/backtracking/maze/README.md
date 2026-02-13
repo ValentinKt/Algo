@@ -6,6 +6,23 @@ Le but est d'aider un rat à traverser un labyrinthe (matrice N×N) du point de 
 
 ## Fonctionnement
 
+```mermaid
+graph TD
+    Start([Début]) --> IsEnd{Destination atteinte?}
+    IsEnd -- Oui --> Found[Retourner true]
+    IsEnd -- Non --> IsValid{Case valide et libre?}
+    IsValid -- Oui --> Mark[Marquer dans chemin]
+    Mark --> Down[Aller vers le bas]
+    Down -- Succès --> Found
+    Down -- Échec --> Right[Aller vers la droite]
+    Right -- Succès --> Found
+    Right -- Échec --> Backtrack[Démarquer case]
+    Backtrack --> NotFound[Retourner false]
+    IsValid -- Non --> NotFound
+    Found --> End([Fin])
+    NotFound --> End
+```
+
 L'algorithme utilise le **backtracking** :
 
 1. Si le rat atteint la destination, retourner true.
