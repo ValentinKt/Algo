@@ -1,22 +1,18 @@
 package com.algo.sorting.counting;
 
-import java.util.Arrays;
 import static com.algo.utils.ColorUtils.*;
+import java.util.Arrays;
 
-/**
- * La classe CountingSort implémente l'algorithme de tri par comptage.
- * Le tri par comptage est un algorithme de tri non comparatif qui fonctionne
- * en comptant le nombre d'occurrences de chaque valeur distincte.
- * Il est particulièrement efficace lorsque la plage des valeurs n'est pas
- * significativement plus grande que le nombre d'éléments.
- */
+/// La classe CountingSort implémente l'algorithme de tri par comptage.
+/// Le tri par comptage est un algorithme de tri non comparatif qui fonctionne
+/// en comptant le nombre d'occurrences de chaque valeur distincte.
+/// Il est particulièrement efficace lorsque la plage des valeurs n'est pas
+/// significativement plus grande que le nombre d'éléments.
 public class CountingSort {
 
-    /**
-     * Méthode pour trier un tableau en utilisant le tri par comptage.
-     * 
-     * @param array le tableau d'entiers à trier (doit contenir des entiers non négatifs).
-     */
+    /// Méthode pour trier un tableau en utilisant le tri par comptage.
+    /// 
+    /// @param array le tableau d'entiers à trier (doit contenir des entiers non négatifs).
     public void countingSort(int[] array) {
         if (array == null || array.length == 0) return;
 
@@ -70,10 +66,8 @@ public class CountingSort {
         System.out.println(colorize("\nTri par comptage terminé. Tableau final : %s".formatted(Arrays.toString(array)), ANSI_BLUE));
     }
 
-    /**
-     * Point d'entrée pour tester l'algorithme de tri par comptage.
-     */
-    public static void main(String[] args) {
+    /// Point d'entrée pour tester l'algorithme de tri par comptage.
+    void main() {
         var countingSorter = new CountingSort();
         var numbersToSort = new int[]{4, 2, 2, 8, 3, 3, 1};
         countingSorter.countingSort(numbersToSort);
