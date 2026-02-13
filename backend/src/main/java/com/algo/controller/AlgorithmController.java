@@ -9,7 +9,6 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/algorithms")
-@CrossOrigin(origins = "http://localhost:5173") // Default Vite port
 public class AlgorithmController {
 
     private final AlgorithmService algorithmService;
