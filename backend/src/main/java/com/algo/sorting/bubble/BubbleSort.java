@@ -5,12 +5,12 @@ package com.algo.sorting.bubble;
 
 
 import com.algo.base.Algorithm;
+import com.algo.model.AlgorithmStep;
 import static com.algo.utils.ColorUtils.*;
 import com.algo.utils.IO;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.function.Consumer;
-import com.algo.model.AlgorithmStep;
 import org.springframework.stereotype.Component;
 
 /// # BubbleSort
@@ -44,17 +44,21 @@ public class BubbleSort implements Algorithm {
 
     @Override
     public Object execute(Map<String, Object> params, Consumer<AlgorithmStep> stepListener) {
-        int[] input = (int[]) params.get("input");
+        var input = (int[]) params.get("input");
         if (input == null) return null;
-        int[] result = input.clone();
+        var result = input.clone();
         bubbleSort(result, stepListener);
         return result;
     }
 
     /// Méthode principale pour trier un tableau en utilisant le tri à bulles.
-    /// 
-    /// - **param** `array` le tableau d'entiers à trier.
-    /// - **param** `stepListener` listener pour la visualisation.
+    ///
+    /// ### Complexité
+    /// - **Temporelle** : `O(n²)`
+    /// - **Spatiale** : `O(1)`
+    ///
+    /// @param array le tableau d'entiers à trier.
+    /// @param stepListener listener pour la visualisation.
     public void bubbleSort(int[] array, Consumer<AlgorithmStep> stepListener) {
         var length = array.length;
         var stepCount = 0;
