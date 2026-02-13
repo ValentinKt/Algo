@@ -1,17 +1,17 @@
 package com.algo.service;
 
-import com.algo.utils.IO;
+
 
 import com.algo.entity.ExecutionLog;
 import com.algo.repository.ExecutionLogRepository;
-import com.algo.utils.IO;
+import com.algo.searching.binary.BinarySearch;
 import com.algo.sorting.bubble.BubbleSort;
 import com.algo.sorting.quick.QuickSort;
-import com.algo.searching.binary.BinarySearch;
-import org.springframework.stereotype.Service;
+import com.algo.utils.ConsoleCapture;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
+import org.springframework.stereotype.Service;
 
 @Service
 public class AlgorithmService {
@@ -23,7 +23,7 @@ public class AlgorithmService {
     }
 
     public List<String> execute(String algoId, int[] input) {
-        IO.startCapturing();
+        ConsoleCapture.startCapturing();
         
         try {
             switch (algoId) {
@@ -46,7 +46,7 @@ public class AlgorithmService {
             e.printStackTrace();
         }
 
-        List<String> logs = IO.stopCapturing();
+        List<String> logs = ConsoleCapture.stopCapturing();
         
         // Save to DB
         try {

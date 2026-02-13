@@ -1,11 +1,10 @@
 package com.algo.utils;
 
-import com.algo.utils.IO;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class IO {
+public class ConsoleCapture {
     private static final ThreadLocal<List<String>> logBuffer = ThreadLocal.withInitial(ArrayList::new);
     private static boolean capturing = false;
 
