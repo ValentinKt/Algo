@@ -3,19 +3,15 @@ package com.algo.sorting.bubble;
 import static com.algo.utils.ColorUtils.*;
 import java.util.Arrays;
 
-/**
- * La classe BubbleSort implémente l'algorithme de tri à bulles.
- * Le tri à bulles compare chaque paire d'éléments adjacents et les échange
- * s'ils sont dans le mauvais ordre. Ce processus est répété jusqu'à ce que
- * le tableau soit trié.
- */
+/// La classe BubbleSort implémente l'algorithme de tri à bulles.
+/// Le tri à bulles compare chaque paire d'éléments adjacents et les échange
+/// s'ils sont dans le mauvais ordre. Ce processus est répété jusqu'à ce que
+/// le tableau soit trié.
 public class BubbleSort {
 
-    /**
-     * Méthode principale pour trier un tableau en utilisant le tri à bulles.
-     * 
-     * @param array le tableau d'entiers à trier.
-     */
+    /// Méthode principale pour trier un tableau en utilisant le tri à bulles.
+    /// 
+    /// @param array le tableau d'entiers à trier.
     public void bubbleSort(int[] array) {
         var length = array.length;
         System.out.println(colorize("Début du tri à bulles sur le tableau : %s".formatted(Arrays.toString(array)), ANSI_BLUE));
@@ -53,10 +49,8 @@ public class BubbleSort {
         System.out.println(colorize("\nTri à bulles terminé. Résultat final : %s".formatted(Arrays.toString(array)), ANSI_BLUE));
     }
 
-    /**
-     * Point d'entrée pour tester l'algorithme de tri à bulles.
-     */
-    public static void main(String[] args) {
+    /// Point d'entrée pour tester l'algorithme de tri à bulles.
+    void main() {
         var bubbleSorter = new BubbleSort();
         var numbers = new int[]{64, 34, 25, 12, 22, 11, 90};
         bubbleSorter.bubbleSort(numbers);
