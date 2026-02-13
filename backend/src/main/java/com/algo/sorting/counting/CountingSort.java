@@ -12,6 +12,9 @@ import com.algo.base.Algorithm;
 import org.springframework.stereotype.Component;
 import java.util.Map;
 
+import com.algo.model.AlgorithmStep;
+import java.util.function.Consumer;
+
 /// # CountingSort
 ///
 /// La classe CountingSort implémente l'algorithme de tri par comptage.
@@ -42,19 +45,39 @@ public class CountingSort implements Algorithm {
         return "SORTING";
     }
 
+    private int stepCount = 0;
+
     @Override
-    public Object execute(Map<String, Object> params) {
-        int[] input = (int[]) params.get("input");
+    public Object execute(Map<String, Object> params, Consumer<AlgorithmStep> stepListener) {
+        var input = (int[]) params.get("input");
         if (input == null) return null;
-        int[] result = input.clone();
-        countingSort(result);
+        var result = input.clone();
+        stepCount = 0;
+        
+        stepListener.accept(new AlgorithmStep(
+            getId(), ++stepCount, "État initial", 
+            Map.of("array", result.clone()), "ARRAY"
+        ));
+        
+        countingSort(result, stepListener);
+        
+        stepListener.accept(new AlgorithmStep(
+            getId(), ++stepCount, "Tri terminé", 
+            Map.of("array", result.clone()), "ARRAY"
+        ));
+        
         return result;
     }
 
     /// Méthode pour trier un tableau en utilisant le tri par comptage.
     /// 
-    /// - **param** `array` le tableau d'entiers à trier (doit contenir des entiers non négatifs).
-    public void countingSort(int[] array) {
+    /// ### Complexité
+    /// - **Temporelle** : `O(n + k)` où k est la plage des valeurs
+    /// - **Spatiale** : `O(k)`
+    ///
+    /// @param array le tableau d'entiers à trier (doit contenir des entiers non négatifs).
+    /// @param stepListener listener pour la visualisation.
+    public void countingSort(int[] array, Consumer<AlgorithmStep> stepListener) {
         if (array == null || array.length == 0) return;
 
         IO.println(colorize("Début du tri par comptage sur le tableau : %s".formatted(Arrays.toString(array)), ANSI_BLUE));
@@ -69,9 +92,15 @@ public class CountingSort implements Algorithm {
 
         // 1. Stocker le compte de chaque élément du tableau d'entrée
         IO.println(colorize("\nPhase 1 : Remplissage du tableau de comptage :", ANSI_YELLOW));
-        for (var elementValue : array) {
+        for (var i = 0; i < array.length; i++) {
+            var elementValue = array[i];
             countArray[elementValue]++;
             IO.println("  Valeur %d trouvée. État du comptage : %s".formatted(elementValue, Arrays.toString(countArray)));
+            
+            stepListener.accept(new AlgorithmStep(
+                getId(), ++stepCount, "Comptage de la valeur %d".formatted(elementValue), 
+                Map.of("array", array.clone(), "current", i, "countArray", countArray.clone()), "ARRAY"
+            ));
         }
 
         // 2. Modifier le tableau de comptage pour qu'il contienne les positions cumulées
@@ -79,6 +108,11 @@ public class CountingSort implements Algorithm {
         for (var valueIndex = 1; valueIndex <= maxValue; valueIndex++) {
             countArray[valueIndex] += countArray[valueIndex - 1];
             IO.println("  Position cumulée pour les valeurs <= %d : %d".formatted(valueIndex, countArray[valueIndex]));
+            
+            stepListener.accept(new AlgorithmStep(
+                getId(), ++stepCount, "Calcul du cumul pour la valeur %d".formatted(valueIndex), 
+                Map.of("array", array.clone(), "countArray", countArray.clone()), "ARRAY"
+            ));
         }
         IO.println("Tableau de comptage final (positions) : %s".formatted(Arrays.toString(countArray)));
 
@@ -99,6 +133,11 @@ public class CountingSort implements Algorithm {
             // Décrémenter le compteur pour la prochaine occurrence de la même valeur
             countArray[currentElement]--;
             IO.println(colorize("    Tableau de sortie partiel : %s".formatted(Arrays.toString(sortedOutput)), ANSI_GREEN));
+            
+            stepListener.accept(new AlgorithmStep(
+                getId(), ++stepCount, "Placement de %d à l'index final %d".formatted(currentElement, targetPosition), 
+                Map.of("array", sortedOutput.clone(), "current", targetPosition, "countArray", countArray.clone()), "ARRAY"
+            ));
         }
 
         // Copier le tableau trié dans le tableau original
@@ -111,6 +150,6 @@ public class CountingSort implements Algorithm {
     void main() {
         var countingSorter = new CountingSort();
         var numbersToSort = new int[]{4, 2, 2, 8, 3, 3, 1};
-        countingSorter.countingSort(numbersToSort);
+        countingSorter.countingSort(numbersToSort, step -> {});
     }
 }
