@@ -1,20 +1,16 @@
 package com.algo.sorting.heap;
 
-import java.util.Arrays;
 import static com.algo.utils.ColorUtils.*;
+import java.util.Arrays;
 
-/**
- * La classe HeapSort implémente l'algorithme de tri par tas (Heap Sort).
- * Le tri par tas utilise une structure de données de type tas binaire (max-heap)
- * pour extraire successivement l'élément maximum et le placer à la fin du tableau.
- */
+/// La classe HeapSort implémente l'algorithme de tri par tas (Heap Sort).
+/// Le tri par tas utilise une structure de données de type tas binaire (max-heap)
+/// pour extraire successivement l'élément maximum et le placer à la fin du tableau.
 public class HeapSort {
 
-    /**
-     * La méthode principale pour trier un tableau en utilisant le tri par tas.
-     * 
-     * @param array le tableau à trier.
-     */
+    /// La méthode principale pour trier un tableau en utilisant le tri par tas.
+    /// 
+    /// @param array le tableau à trier.
     public void sort(int[] array) {
         var length = array.length;
         System.out.println(colorize("Début du tri par tas sur le tableau : %s".formatted(Arrays.toString(array)), ANSI_BLUE));
@@ -49,14 +45,12 @@ public class HeapSort {
         System.out.println(colorize("\nTri par tas terminé. Tableau trié : %s".formatted(Arrays.toString(array)), ANSI_BLUE));
     }
 
-    /**
-     * Pour entasser (heapify) un sous-arbre enraciné avec le nœud rootIndex qui est
-     * un index dans array[]. heapSize est la taille du tas.
-     * 
-     * @param array le tableau représentant le tas.
-     * @param heapSize la taille actuelle du tas.
-     * @param rootIndex l'index du nœud racine du sous-arbre.
-     */
+    /// Pour entasser (heapify) un sous-arbre enraciné avec le nœud rootIndex qui est
+    /// un index dans array[]. heapSize est la taille du tas.
+    /// 
+    /// @param array le tableau représentant le tas.
+    /// @param heapSize la taille actuelle du tas.
+    /// @param rootIndex l'index du nœud racine du sous-arbre.
     private void heapify(int[] array, int heapSize, int rootIndex) {
         System.out.println("    heapify sur le nœud à l'index %d (valeur: %d)".formatted(rootIndex, array[rootIndex]));
         
@@ -99,10 +93,8 @@ public class HeapSort {
         }
     }
 
-    /**
-     * Point d'entrée pour tester l'algorithme de tri par tas.
-     */
-    public static void main(String[] args) {
+    /// Point d'entrée pour tester l'algorithme de tri par tas.
+    void main() {
         var numbers = new int[]{12, 11, 13, 5, 6, 7};
         var heapSorter = new HeapSort();
         heapSorter.sort(numbers);
