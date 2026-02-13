@@ -26,7 +26,7 @@ graph TD
 ```text
 procédure triBulle(Tableau T)
     n ← taille de T
-    pour i allant de 0 à n-1
+    pour i allant de 0 à n-2
         pour j allant de 0 à n-i-2
             si T[j] > T[j+1] alors
                 échanger T[j] et T[j+1]
