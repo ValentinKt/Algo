@@ -3,10 +3,10 @@ package com.algo.backtracking.knights;
 import static com.algo.utils.ColorUtils.*;
 import java.util.Arrays;
 
-/**
- * La classe KnightsTour implémente le problème du Cavalier d'Euler utilisant le backtracking.
- * Le cavalier doit visiter chaque case de l'échiquier exactement une fois.
- */
+/// # KnightsTour
+///
+/// La classe KnightsTour implémente le problème du Cavalier d'Euler utilisant le backtracking.
+/// Le cavalier doit visiter chaque case de l'échiquier exactement une fois.
 public class KnightsTour {
 
     private final int boardSize;
@@ -22,9 +22,9 @@ public class KnightsTour {
         }
     }
 
-    /**
-     * Résout le problème du Cavalier.
-     */
+    /// Résout le problème du Cavalier.
+    ///
+    /// - **return** `true` si un parcours complet est trouvé, `false` sinon.
     public boolean solve() {
         System.out.println(colorize("Début de la résolution du problème du cavalier (%dx%d)...".formatted(boardSize, boardSize), ANSI_BLUE));
         
@@ -68,15 +68,12 @@ public class KnightsTour {
     }
 
     private void printBoard() {
-        for (var row : chessBoard) {
-            for (var moveNumber : row) {
-                System.out.printf("%2d ", moveNumber);
-            }
-            System.out.println();
+        for (int[] row : chessBoard) {
+            System.out.println(Arrays.toString(row).replaceAll("[\\[\\],]", ""));
         }
     }
 
-    public static void main(String[] args) {
+    void main() {
         // Un échiquier 8x8 prendrait beaucoup de temps sans heuristiques (ex: règle de Warnsdorff)
         // On teste ici sur un 5x5 ou 6x6 pour la rapidité.
         var tour = new KnightsTour(5);

@@ -2,10 +2,10 @@ package com.algo.backtracking.maze;
 
 import static com.algo.utils.ColorUtils.*;
 
-/**
- * La classe RatInAMaze implémente l'algorithme du rat dans un labyrinthe.
- * Le but est de trouver un chemin du coin supérieur gauche au coin inférieur droit.
- */
+/// # RatInAMaze
+///
+/// La classe RatInAMaze implémente l'algorithme du rat dans un labyrinthe.
+/// Le but est de trouver un chemin du coin supérieur gauche au coin inférieur droit.
 public class RatInAMaze {
 
     private final int gridSize;
@@ -18,9 +18,9 @@ public class RatInAMaze {
         this.solutionPath = new int[gridSize][gridSize];
     }
 
-    /**
-     * Résout le problème du labyrinthe.
-     */
+    /// Résout le problème du labyrinthe.
+    ///
+    /// - **return** `true` si un chemin existe, `false` sinon.
     public boolean solve() {
         System.out.println(colorize("Début de la recherche de chemin dans le labyrinthe...", ANSI_BLUE));
         
@@ -81,7 +81,7 @@ public class RatInAMaze {
         }
     }
 
-    public static void main(String[] args) {
+    void main() {
         // 1 = libre, 0 = mur
         var maze = new int[][]{
             {1, 0, 0, 0},

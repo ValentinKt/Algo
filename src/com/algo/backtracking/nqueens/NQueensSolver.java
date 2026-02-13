@@ -2,23 +2,25 @@ package com.algo.backtracking.nqueens;
 
 import static com.algo.utils.ColorUtils.*;
 
-/**
- * La classe NQueensSolver implémente l'algorithme des N-Reines en utilisant le backtracking.
- * Le but est de placer N reines sur un échiquier de taille N*N sans qu'aucune ne puisse en attaquer une autre.
- */
+/// # NQueensSolver
+///
+/// La classe NQueensSolver implémente l'algorithme des N-Reines en utilisant le backtracking.
+/// Le but est de placer `N` reines sur un échiquier de taille `N*N` sans qu'aucune ne puisse en attaquer une autre.
 public class NQueensSolver {
 
     private final int boardSize;
     private final int[][] chessBoard;
 
     public NQueensSolver(int boardSize) {
+        if (boardSize <= 0) {
+            throw new IllegalArgumentException("La taille de l'échiquier doit être positive.");
+        }
+        super(); // Flexible Constructor Bodies: statements before super()
         this.boardSize = boardSize;
         this.chessBoard = new int[boardSize][boardSize];
     }
 
-    /**
-     * Résout le problème des N-Reines.
-     */
+    /// Résout le problème des N-Reines.
     public void solve() {
         System.out.println(colorize("Début de la résolution du problème des %d reines...".formatted(boardSize), ANSI_BLUE));
         if (solveRecursive(0)) {
@@ -29,12 +31,10 @@ public class NQueensSolver {
         }
     }
 
-    /**
-     * Fonction récursive de backtracking pour placer les reines.
-     * 
-     * @param currentColumn l'index de la colonne actuelle.
-     * @return true si une solution est trouvée.
-     */
+    /// Fonction récursive de backtracking pour placer les reines.
+    ///
+    /// - **param** `currentColumn` l'index de la colonne actuelle.
+    /// - **return** `true` si une solution est trouvée.
     private boolean solveRecursive(int currentColumn) {
         // Cas de base : toutes les reines sont placées
         if (currentColumn >= boardSize) {
@@ -62,9 +62,7 @@ public class NQueensSolver {
         return false;
     }
 
-    /**
-     * Vérifie si une reine peut être placée en chessBoard[row][col].
-     */
+    /// Vérifie si une reine peut être placée en chessBoard[row][col].
     private boolean isSafePosition(int row, int col) {
         // Vérifier la ligne à gauche
         for (var i = 0; i < col; i++) {
@@ -93,7 +91,8 @@ public class NQueensSolver {
         }
     }
 
-    public static void main(String[] args) {
+    // Instance main method (Java 25)
+    void main() {
         var solver = new NQueensSolver(4);
         solver.solve();
     }

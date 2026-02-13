@@ -2,20 +2,18 @@ package com.algo.backtracking.sudoku;
 
 import static com.algo.utils.ColorUtils.*;
 
-/**
- * La classe SudokuSolver implémente un solveur de Sudoku utilisant le backtracking.
- */
+/// # SudokuSolver
+///
+/// La classe SudokuSolver implémente un solveur de Sudoku utilisant le backtracking.
 public class SudokuSolver {
 
     private static final int GRID_SIZE = 9;
     private static final int EMPTY_CELL = 0;
 
-    /**
-     * Résout la grille de Sudoku.
-     * 
-     * @param sudokuGrid la grille 9x9 à résoudre.
-     * @return true si une solution est trouvée.
-     */
+    /// Résout la grille de Sudoku.
+    ///
+    /// - **param** `sudokuGrid` la grille `9x9` à résoudre.
+    /// - **return** `true` si une solution est trouvée.
     public boolean solve(int[][] sudokuGrid) {
         System.out.println(colorize("Début de la résolution du Sudoku...", ANSI_BLUE));
         if (solveRecursive(sudokuGrid)) {
@@ -90,7 +88,7 @@ public class SudokuSolver {
         }
     }
 
-    public static void main(String[] args) {
+    void main() {
         var initialBoard = new int[][]{
             {5, 3, 0, 0, 7, 0, 0, 0, 0},
             {6, 0, 0, 1, 9, 5, 0, 0, 0},
