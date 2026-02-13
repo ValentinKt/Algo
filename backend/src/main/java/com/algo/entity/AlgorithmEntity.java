@@ -3,6 +3,9 @@ package com.algo.entity;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
+/// # AlgorithmEntity
+///
+/// Représente un algorithme stocké en base de données.
 @Entity
 @Table(name = "algorithms")
 public class AlgorithmEntity {
@@ -20,6 +23,12 @@ public class AlgorithmEntity {
 
     public AlgorithmEntity() {}
 
+    /// Constructeur avec paramètres.
+    ///
+    /// @param id identifiant unique.
+    /// @param name nom de l'algorithme.
+    /// @param description description.
+    /// @param category catégorie.
     public AlgorithmEntity(String id, String name, String description, String category) {
         this.id = id;
         this.name = name;

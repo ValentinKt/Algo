@@ -5,6 +5,9 @@ package com.algo.entity;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
+/// # ExecutionLog
+///
+/// Représente un log d'exécution d'un algorithme.
 @Entity
 @Table(name = "execution_logs")
 public class ExecutionLog {
