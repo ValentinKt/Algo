@@ -3,21 +3,21 @@ package com.algo.searching.linear;
 import static com.algo.utils.ColorUtils.*;
 import java.util.Arrays;
 
-/**
- * La classe LinearSearch implémente l'algorithme de recherche linéaire.
- * C'est la méthode de recherche la plus simple : on parcourt le tableau
- * élément par élément jusqu'à trouver la cible.
- */
+/// # LinearSearch
+///
+/// La classe LinearSearch implémente l'algorithme de recherche linéaire.
+/// C'est la méthode de recherche la plus simple : on parcourt le tableau
+/// élément par élément jusqu'à trouver la cible.
+///
+/// ### Complexité
+/// - **Temporelle** : `O(n)`
 public class LinearSearch {
 
-    /**
-     * Effectue une recherche linéaire dans un tableau.
-     * Complexité temporelle : O(n).
-     * 
-     * @param array le tableau d'entiers (pas nécessairement trié).
-     * @param targetValue la valeur à rechercher.
-     * @return l'index de la valeur recherchée, ou -1 si elle n'est pas présente.
-     */
+    /// Effectue une recherche linéaire dans un tableau.
+    ///
+    /// - **param** `array` le tableau d'entiers (pas nécessairement trié).
+    /// - **param** `targetValue` la valeur à rechercher.
+    /// - **return** l'index de la valeur recherchée, ou `-1` si elle n'est pas présente.
     public int search(int[] array, int targetValue) {
         System.out.println(colorize("Début de la recherche linéaire pour %d dans : %s".formatted(targetValue, Arrays.toString(array)), ANSI_BLUE));
 
@@ -37,7 +37,7 @@ public class LinearSearch {
         return -1;
     }
 
-    public static void main(String[] args) {
+    void main() {
         var linearSearcher = new LinearSearch();
         var numbers = new int[]{2, 3, 4, 10, 40};
         var target = 10;
