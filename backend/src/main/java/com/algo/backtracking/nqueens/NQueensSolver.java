@@ -1,8 +1,7 @@
 package com.algo.backtracking.nqueens;
 
-
-
 import static com.algo.utils.ColorUtils.*;
+import com.algo.utils.IO;
 
 /// # NQueensSolver
 ///
@@ -17,7 +16,6 @@ public class NQueensSolver {
         if (boardSize <= 0) {
             throw new IllegalArgumentException("La taille de l'échiquier doit être positive.");
         }
-        super(); // Flexible Constructor Bodies: statements before super()
         this.boardSize = boardSize;
         this.chessBoard = new int[boardSize][boardSize];
     }

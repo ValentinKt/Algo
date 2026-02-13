@@ -7,7 +7,7 @@ import com.algo.repository.ExecutionLogRepository;
 import com.algo.searching.binary.BinarySearch;
 import com.algo.sorting.bubble.BubbleSort;
 import com.algo.sorting.quick.QuickSort;
-import com.algo.utils.ConsoleCapture;
+import com.algo.utils.IO;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -23,7 +23,7 @@ public class AlgorithmService {
     }
 
     public List<String> execute(String algoId, int[] input) {
-        ConsoleCapture.startCapturing();
+        IO.startCapturing();
         
         try {
             switch (algoId) {
@@ -46,7 +46,7 @@ public class AlgorithmService {
             e.printStackTrace();
         }
 
-        List<String> logs = ConsoleCapture.stopCapturing();
+        List<String> logs = IO.stopCapturing();
         
         // Save to DB
         try {

@@ -4,7 +4,7 @@ package com.algo.utils;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ConsoleCapture {
+public class IO {
     private static final ThreadLocal<List<String>> logBuffer = ThreadLocal.withInitial(ArrayList::new);
     private static boolean capturing = false;
 
@@ -16,6 +16,13 @@ public class ConsoleCapture {
     public static List<String> stopCapturing() {
         capturing = false;
         return new ArrayList<>(logBuffer.get());
+    }
+
+    public static void println() {
+        System.out.println();
+        if (capturing) {
+            logBuffer.get().add("");
+        }
     }
 
     public static void println(Object x) {
