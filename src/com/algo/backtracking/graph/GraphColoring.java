@@ -1,12 +1,9 @@
 package com.algo.backtracking.graph;
 
 import static com.algo.utils.ColorUtils.*;
-import java.util.Arrays;
 
-/**
- * La classe GraphColoring implémente l'algorithme de coloration de graphe utilisant le backtracking.
- * Le but est d'attribuer une couleur à chaque sommet de telle sorte que deux sommets adjacents n'aient pas la même couleur.
- */
+/// La classe GraphColoring implémente l'algorithme de coloration de graphe utilisant le backtracking.
+/// Le but est d'attribuer une couleur à chaque sommet de telle sorte que deux sommets adjacents n'aient pas la même couleur.
 public class GraphColoring {
 
     private final int vertexCount;
@@ -21,9 +18,7 @@ public class GraphColoring {
         this.assignedColors = new int[vertexCount];
     }
 
-    /**
-     * Résout le problème de coloration de graphe.
-     */
+    /// Résout le problème de coloration de graphe.
     public boolean solve() {
         System.out.println(colorize("Début de la coloration du graphe avec au plus %d couleurs...".formatted(maxAvailableColors), ANSI_BLUE));
         
@@ -77,13 +72,12 @@ public class GraphColoring {
         }
     }
 
-    public static void main(String[] args) {
-        /* Graphe de test :
-           (3)---(2)
-            |   / |
-            |  /  |
-           (0)---(1)
-        */
+    void main() {
+        // Graphe de test :
+        //    (3)---(2)
+        //     |   / |
+        //     |  /  |
+        //    (0)---(1)
         var testAdjacencyMatrix = new int[][]{
             {0, 1, 1, 1},
             {1, 0, 1, 0},
