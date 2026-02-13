@@ -15,7 +15,7 @@ public class Main {
         System.out.println(colorize("=== Démonstration des Algorithmes (Java 25 Best Practices) ===", ANSI_PURPLE));
         System.out.println("Tableau initial : " + Arrays.toString(data));
         
-        sorter.sort(data);
+        sorter.sort(data, 0, data.length - 1);
         
         System.out.println(colorize("Tableau final trié : " + Arrays.toString(data), ANSI_GREEN));
     }

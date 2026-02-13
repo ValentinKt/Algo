@@ -4,62 +4,86 @@ import static com.algo.utils.ColorUtils.*;
 import java.util.Arrays;
 
 /**
- * La classe QuickSort implémente l'algorithme de tri rapide.
+ * La classe QuickSort implémente l'algorithme de tri rapide (Quick Sort).
+ * C'est un algorithme de type "diviser pour régner" qui choisit un "pivot"
+ * et partitionne le tableau autour de ce pivot, de sorte que les éléments
+ * plus petits soient à gauche et les plus grands à droite.
  */
 public class QuickSort {
 
     /**
      * Méthode de partitionnement pour le tri rapide.
+     * Cette méthode place le pivot (le dernier élément) à sa position triée,
+     * et place tous les éléments plus petits à sa gauche et les plus grands à sa droite.
+     * 
      * @param array le tableau d'entiers à partitionner.
-     * @param lowIndex l'index le plus bas du segment à partitionner.
-     * @param highIndex l'index le plus élevé du segment à partitionner.
-     * @return l'index du pivot après partitionnement.
+     * @param lowIndex l'index le plus bas du segment.
+     * @param highIndex l'index le plus élevé du segment (utilisé comme pivot).
+     * @return l'index final du pivot.
      */
     private int partition(int[] array, int lowIndex, int highIndex) {
         var pivotValue = array[highIndex];
-        System.out.println(colorize("\nPartitionnement avec le pivot : %d (index %d)".formatted(pivotValue, highIndex), ANSI_PURPLE));
-        System.out.println("  Segment actuel : %s".formatted(Arrays.toString(Arrays.copyOfRange(array, lowIndex, highIndex + 1))));
+        System.out.println(colorize("\nPartitionnement - Pivot choisi : %d (index %d)".formatted(pivotValue, highIndex), ANSI_PURPLE));
+        System.out.println("  Segment à traiter : %s".formatted(Arrays.toString(Arrays.copyOfRange(array, lowIndex, highIndex + 1))));
 
+        // Index du plus petit élément et indique la position correcte du pivot trouvée jusqu'à présent
         var smallerElementIndex = (lowIndex - 1);
 
         for (var currentIndex = lowIndex; currentIndex < highIndex; currentIndex++) {
             System.out.println(colorize("  Comparaison de %d avec le pivot %d".formatted(array[currentIndex], pivotValue), ANSI_CYAN));
+            
+            // Si l'élément actuel est plus petit ou égal au pivot
             if (array[currentIndex] <= pivotValue) {
                 smallerElementIndex++;
-                System.out.println(colorize("    -> %d est plus petit ou égal au pivot. Échange avec %d (index %d)".formatted(array[currentIndex], array[smallerElementIndex], smallerElementIndex), ANSI_YELLOW));
+                System.out.println(colorize("    -> %d <= %d. Échange avec %d (index %d)".formatted(
+                    array[currentIndex], pivotValue, array[smallerElementIndex], smallerElementIndex), ANSI_YELLOW));
+                
                 var temporaryValue = array[smallerElementIndex];
                 array[smallerElementIndex] = array[currentIndex];
                 array[currentIndex] = temporaryValue;
-                System.out.println("    Tableau après échange : %s".formatted(Arrays.toString(Arrays.copyOfRange(array, lowIndex, highIndex + 1))));
+                
+                System.out.println("    Tableau partiel : %s".formatted(Arrays.toString(Arrays.copyOfRange(array, lowIndex, highIndex + 1))));
             }
         }
 
-        System.out.println(colorize("  Placement final du pivot : Échange de %d (index %d) avec %d (index %d)".formatted(array[smallerElementIndex + 1], smallerElementIndex + 1, array[highIndex], highIndex), ANSI_RED));
+        // Placer le pivot à sa position finale correcte
+        System.out.println(colorize("  Placement final du pivot : Échange de %d (index %d) avec le pivot %d (index %d)".formatted(
+            array[smallerElementIndex + 1], smallerElementIndex + 1, array[highIndex], highIndex), ANSI_RED));
+        
         var temporaryValue = array[smallerElementIndex + 1];
         array[smallerElementIndex + 1] = array[highIndex];
         array[highIndex] = temporaryValue;
 
-        System.out.println(colorize("  Segment après partitionnement : %s".formatted(Arrays.toString(Arrays.copyOfRange(array, lowIndex, highIndex + 1))), ANSI_GREEN));
+        System.out.println(colorize("  Segment après partitionnement : %s".formatted(
+            Arrays.toString(Arrays.copyOfRange(array, lowIndex, highIndex + 1))), ANSI_GREEN));
+        
         return smallerElementIndex + 1;
     }
 
     /**
-     * Méthode récursive pour trier le tableau.
+     * Méthode récursive principale pour le tri rapide.
+     * 
      * @param array le tableau d'entiers à trier.
-     * @param lowIndex l'index le plus bas.
-     * @param highIndex l'index le plus élevé.
+     * @param lowIndex l'index de début.
+     * @param highIndex l'index de fin.
      */
     public void sort(int[] array, int lowIndex, int highIndex) {
         if (lowIndex < highIndex) {
+            // pivotIndex est l'index de partitionnement, array[pivotIndex] est maintenant à la bonne place
             var pivotIndex = partition(array, lowIndex, highIndex);
 
-            System.out.println(colorize("Appel récursif pour la partie gauche (index %d à %d)".formatted(lowIndex, pivotIndex - 1), ANSI_BLUE));
+            // Trier séparément les éléments avant et après la partition
+            System.out.println(colorize("Appel récursif GAUCHE (index %d à %d)".formatted(lowIndex, pivotIndex - 1), ANSI_BLUE));
             sort(array, lowIndex, pivotIndex - 1);
-            System.out.println(colorize("Appel récursif pour la partie droite (index %d à %d)".formatted(pivotIndex + 1, highIndex), ANSI_BLUE));
+            
+            System.out.println(colorize("Appel récursif DROITE (index %d à %d)".formatted(pivotIndex + 1, highIndex), ANSI_BLUE));
             sort(array, pivotIndex + 1, highIndex);
         }
     }
 
+    /**
+     * Point d'entrée pour tester l'algorithme de tri rapide.
+     */
     public static void main(String[] args) {
         var quickSorter = new QuickSort();
         var numbers = new int[]{10, 7, 8, 9, 1, 5};
@@ -67,6 +91,6 @@ public class QuickSort {
 
         quickSorter.sort(numbers, 0, numbers.length - 1);
 
-        System.out.println("\nTableau trié : " + Arrays.toString(numbers));
+        System.out.println("\nTri rapide terminé. Résultat final : " + Arrays.toString(numbers));
     }
 }

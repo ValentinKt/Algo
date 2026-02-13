@@ -1,81 +1,107 @@
 package com.algo.sorting.heap;
 
-import static com.algo.utils.ColorUtils.*;
 import java.util.Arrays;
+import static com.algo.utils.ColorUtils.*;
 
 /**
- * La classe HeapSort implémente l'algorithme de tri par tas.
+ * La classe HeapSort implémente l'algorithme de tri par tas (Heap Sort).
+ * Le tri par tas utilise une structure de données de type tas binaire (max-heap)
+ * pour extraire successivement l'élément maximum et le placer à la fin du tableau.
  */
 public class HeapSort {
 
     /**
      * La méthode principale pour trier un tableau en utilisant le tri par tas.
+     * 
      * @param array le tableau à trier.
      */
     public void sort(int[] array) {
         var length = array.length;
         System.out.println(colorize("Début du tri par tas sur le tableau : %s".formatted(Arrays.toString(array)), ANSI_BLUE));
 
-        System.out.println(colorize("\nConstruction du tas initial :", ANSI_YELLOW));
+        // 1. Construire le tas maximum (réorganiser le tableau)
+        System.out.println(colorize("\nPhase 1 : Construction du tas initial (Max-Heap) :", ANSI_YELLOW));
         for (var parentIndex = length / 2 - 1; parentIndex >= 0; parentIndex--) {
+            // Entasser (heapify) chaque nœud parent de bas en haut
             heapify(array, length, parentIndex);
         }
         System.out.println(colorize("Tas initial construit : %s".formatted(Arrays.toString(array)), ANSI_GREEN));
 
-        System.out.println(colorize("\nExtraction des éléments du tas :", ANSI_YELLOW));
+        // 2. Extraire un par un les éléments du tas
+        System.out.println(colorize("\nPhase 2 : Extraction des éléments et tri :", ANSI_YELLOW));
         for (var lastElementIndex = length - 1; lastElementIndex > 0; lastElementIndex--) {
-            System.out.println(colorize("\nItération %d:".formatted(length - lastElementIndex), ANSI_PURPLE));
+            System.out.println(colorize("\nExtraction de la racine (max) :".formatted(length - lastElementIndex), ANSI_PURPLE));
             
-            System.out.println(colorize("  Échange de la racine %d avec le dernier élément %d".formatted(array[0], array[lastElementIndex]), ANSI_RED));
+            // Déplacer la racine actuelle (le maximum) à la fin du tableau
+            System.out.println(colorize("  Échange de la racine %d avec le dernier élément non trié %d".formatted(array[0], array[lastElementIndex]), ANSI_RED));
             var temporaryValue = array[0];
             array[0] = array[lastElementIndex];
             array[lastElementIndex] = temporaryValue;
             
             System.out.println("  Tableau après échange : %s".formatted(Arrays.toString(array)));
-            System.out.println(colorize("  L'élément %d est maintenant à sa place triée.".formatted(array[lastElementIndex]), ANSI_GREEN));
+            System.out.println(colorize("  L'élément %d est maintenant trié à sa position finale.".formatted(array[lastElementIndex]), ANSI_GREEN));
 
-            System.out.println(colorize("  Réorganisation du tas réduit (taille %d)".formatted(lastElementIndex), ANSI_CYAN));
+            // Appeler heapify sur le tas réduit pour maintenir la propriété du tas maximum
+            System.out.println(colorize("  Réorganisation du tas (taille réduite à %d)".formatted(lastElementIndex), ANSI_CYAN));
             heapify(array, lastElementIndex, 0);
-            System.out.println("  Tas réorganisé : %s".formatted(Arrays.toString(Arrays.copyOf(array, lastElementIndex))));
+            System.out.println("  État du tas après réorganisation : %s".formatted(Arrays.toString(Arrays.copyOf(array, lastElementIndex))));
         }
         System.out.println(colorize("\nTri par tas terminé. Tableau trié : %s".formatted(Arrays.toString(array)), ANSI_BLUE));
     }
 
+    /**
+     * Pour entasser (heapify) un sous-arbre enraciné avec le nœud rootIndex qui est
+     * un index dans array[]. heapSize est la taille du tas.
+     * 
+     * @param array le tableau représentant le tas.
+     * @param heapSize la taille actuelle du tas.
+     * @param rootIndex l'index du nœud racine du sous-arbre.
+     */
     private void heapify(int[] array, int heapSize, int rootIndex) {
-        System.out.println("    heapify sur le sous-arbre racine à l'index %d -> %d".formatted(rootIndex, array[rootIndex]));
-        var largestIndex = rootIndex;
-        var leftChildIndex = 2 * rootIndex + 1;
-        var rightChildIndex = 2 * rootIndex + 2;
+        System.out.println("    heapify sur le nœud à l'index %d (valeur: %d)".formatted(rootIndex, array[rootIndex]));
+        
+        var largestIndex = rootIndex;       // Initialiser le plus grand comme racine
+        var leftChildIndex = 2 * rootIndex + 1;  // Index de l'enfant gauche
+        var rightChildIndex = 2 * rootIndex + 2; // Index de l'enfant droit
 
+        // Si l'enfant gauche est plus grand que la racine
         if (leftChildIndex < heapSize) {
-            System.out.println("      Comparaison de la racine %d avec l'enfant gauche %d".formatted(array[largestIndex], array[leftChildIndex]));
+            System.out.println("      Comparaison avec l'enfant gauche %d".formatted(array[leftChildIndex]));
             if (array[leftChildIndex] > array[largestIndex]) {
                 System.out.println("        -> L'enfant gauche est plus grand.");
                 largestIndex = leftChildIndex;
             }
         }
 
+        // Si l'enfant droit est plus grand que le plus grand actuel
         if (rightChildIndex < heapSize) {
-            System.out.println("      Comparaison de la racine/plus grand %d avec l'enfant droit %d".formatted(array[largestIndex], array[rightChildIndex]));
+            System.out.println("      Comparaison avec l'enfant droit %d".formatted(array[rightChildIndex]));
             if (array[rightChildIndex] > array[largestIndex]) {
                 System.out.println("        -> L'enfant droit est plus grand.");
                 largestIndex = rightChildIndex;
             }
         }
 
+        // Si le plus grand n'est pas la racine, on échange et on continue d'entasser
         if (largestIndex != rootIndex) {
-            System.out.println(colorize("      Le plus grand élément n'est pas la racine. Échange de %d et %d".formatted(array[rootIndex], array[largestIndex]), ANSI_RED));
+            System.out.println(colorize("      Échange de la racine %d avec le plus grand enfant %d".formatted(array[rootIndex], array[largestIndex]), ANSI_RED));
+            
             var temporaryValue = array[rootIndex];
             array[rootIndex] = array[largestIndex];
             array[largestIndex] = temporaryValue;
+            
             System.out.println("      Sous-arbre après échange : %s".formatted(Arrays.toString(array)));
 
+            // Entasser récursivement le sous-arbre affecté
             heapify(array, heapSize, largestIndex);
         } else {
-            System.out.println("      La racine est le plus grand élément. Aucune modification nécessaire.");
+            System.out.println("      Le nœud à l'index %d est déjà à sa place correcte dans le tas.".formatted(rootIndex));
         }
     }
 
+    /**
+     * Point d'entrée pour tester l'algorithme de tri par tas.
+     */
     public static void main(String[] args) {
         var numbers = new int[]{12, 11, 13, 5, 6, 7};
         var heapSorter = new HeapSort();
