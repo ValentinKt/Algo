@@ -95,7 +95,8 @@ public class AlgorithmService {
         try {
             ExecutionLog log = new ExecutionLog();
             log.setAlgorithmId(algoId);
-            log.setAlgorithmName(algoId);
+            Algorithm algorithm = algorithmMap.get(algoId);
+            log.setAlgorithmName(algorithm != null ? algorithm.getName() : algoId);
             log.setInputData(Arrays.toString(input));
             log.setOutputLogs(logs.stream().collect(Collectors.joining("\n")));
             repository.save(log);
