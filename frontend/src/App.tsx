@@ -1,13 +1,13 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { ALGORITHMS, type Algorithm } from './data/algorithms';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { 
-  Code2, Info, Timer, Box, ChevronRight, Play, RefreshCw, 
-  Terminal, Sparkles, LayoutDashboard, Search, Menu, 
+  Code2, Timer, Box, ChevronRight, Play, RefreshCw, 
+  Terminal, Sparkles, Search, Menu, 
   Settings2, Database, Share2, Cpu, History
 } from 'lucide-react';
 import TerminalOutput from './components/TerminalOutput';
@@ -23,6 +23,7 @@ import {
 import {
   Tooltip,
   TooltipContent,
+  TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Separator } from "@/components/ui/separator";
@@ -46,10 +47,6 @@ function App() {
     toast.info(`Chargement de l'algorithme : ${algo.name}`);
   };
 
-  const handleTestClick = () => {
-    setActiveTab("test");
-  };
-
   const executeAlgorithm = async () => {
     setIsSimulating(true);
     setLogs([]); // Reset logs for new execution
@@ -70,7 +67,7 @@ function App() {
       },
       {
         loading: 'Exécution de l\'algorithme en cours...',
-        success: (data) => {
+        success: () => {
           const duration = Date.now() - startTime;
           return `Exécution terminée en ${duration}ms !`;
         },
@@ -82,7 +79,8 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#fafafa] dark:bg-zinc-950 font-sans selection:bg-teal-100 selection:text-teal-900">
+    <TooltipProvider>
+      <div className="min-h-screen bg-[#fafafa] dark:bg-zinc-950 font-sans selection:bg-teal-100 selection:text-teal-900">
       {/* Top Navigation */}
       <nav className="sticky top-0 z-50 w-full border-b bg-white/80 backdrop-blur-xl dark:bg-zinc-950/80">
         <div className="max-w-screen-2xl mx-auto flex h-16 items-center justify-between px-6">
@@ -301,22 +299,24 @@ function App() {
                   </div>
                 </TabsContent>
 
-                <TabsContent value="test" className="animate-in fade-in slide-in-from-bottom-2 duration-500">
-                  <div className="rounded-3xl border border-zinc-200 bg-[#022c22] overflow-hidden shadow-2xl">
-                    <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-800/50 bg-emerald-950/50 backdrop-blur-md">
+                <TabsContent value="test" className="animate-in fade-in slide-in-from-bottom-2 duration-500 h-[600px]">
+                  <div className="rounded-3xl border border-zinc-200 bg-[#0f172a] overflow-hidden shadow-2xl h-full flex flex-col">
+                    <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-slate-900/50 backdrop-blur-md shrink-0">
                       <div className="flex items-center gap-3">
-                        <div className="h-8 w-8 rounded-lg bg-teal-600/20 flex items-center justify-center">
-                          <Terminal className="h-4 w-4 text-teal-400" />
+                        <div className="h-8 w-8 rounded-lg bg-blue-500/20 flex items-center justify-center">
+                          <Terminal className="h-4 w-4 text-blue-400" />
                         </div>
-                        <span className="text-xs font-bold text-teal-400 uppercase tracking-widest">stdout</span>
+                        <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">stdout</span>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <div className="h-2 w-2 rounded-full bg-teal-500 animate-pulse" />
-                        <span className="text-[10px] font-bold text-teal-500/50 uppercase tracking-widest">Connected</span>
+                      <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800/50 border border-slate-700/50">
+                          <div className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                          <span className="text-[10px] font-bold text-emerald-500/80 uppercase tracking-widest">Connected</span>
+                        </div>
                       </div>
                     </div>
-                    <div className="p-8 font-mono text-[13px] h-[500px] overflow-y-auto scrollbar-thin scrollbar-thumb-teal-900">
-                      <TerminalOutput logs={logs} />
+                    <div className="flex-1 p-8 overflow-hidden">
+                      <TerminalOutput logs={logs} onClear={() => setLogs([])} />
                     </div>
                   </div>
                 </TabsContent>
@@ -376,7 +376,8 @@ function App() {
           </div>
         </main>
       </div>
-    </div>
+      </div>
+    </TooltipProvider>
   );
 }
 
