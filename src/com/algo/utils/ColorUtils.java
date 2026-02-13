@@ -4,6 +4,9 @@ package com.algo.utils;
  * Utilitaire pour la coloration de la console.
  */
 public class ColorUtils {
+    private ColorUtils() {
+        throw new UnsupportedOperationException("Utility class");
+    }
     public static final String ANSI_RESET = "\u001B[0m";
     public static final String ANSI_RED = "\u001B[31m";
     public static final String ANSI_GREEN = "\u001B[32m";
