@@ -57,6 +57,49 @@ public class GraphColoring implements Algorithm {
     }
 
     @Override
+    public String getPseudoCode() {
+        return """
+            function solve(graph, m):
+                return solveRecursive(0)
+            
+            function solveRecursive(vertexIndex):
+                if vertexIndex == vertexCount:
+                    return true
+            
+                for color from 1 to m:
+                    if isSafe(vertexIndex, color):
+                        assignedColors[vertexIndex] = color
+                        if solveRecursive(vertexIndex + 1):
+                            return true
+                        assignedColors[vertexIndex] = 0 // Backtrack
+            
+                return false
+            """;
+    }
+
+    @Override
+    public String getComplexityTime() {
+        return "O(m^v)";
+    }
+
+    @Override
+    public String getComplexitySpace() {
+        return "O(v)";
+    }
+
+    @Override
+    public String getMermaid() {
+        return """
+            graph TD
+                0((0)) --- 1((1))
+                0((0)) --- 2((2))
+                0((0)) --- 3((3))
+                1((1)) --- 2((2))
+                2((2)) --- 3((3))
+            """;
+    }
+
+    @Override
     public Object execute(Map<String, Object> params, Consumer<AlgorithmStep> stepListener) {
         var matrix = (int[][]) params.get("matrix");
         var m = (int) params.getOrDefault("m", 3);
@@ -113,6 +156,11 @@ public class GraphColoring implements Algorithm {
             // Vérifier si la couleur est valide pour ce sommet
             if (isSafe(currentVertex, colorIndex)) {
                 assignedColors[currentVertex] = colorIndex;
+                
+                stepListener.accept(new AlgorithmStep(
+                    getId(), ++stepCount, "Essai couleur %d pour sommet %d".formatted(colorIndex, currentVertex), 
+                    Map.of("colors", assignedColors.clone(), "matrix", adjacencyMatrix), "GRAPH"
+                ));
 
                 if (solveRecursive(currentVertex + 1, stepListener)) {
                     return true;
@@ -120,6 +168,11 @@ public class GraphColoring implements Algorithm {
 
                 // Backtracking
                 assignedColors[currentVertex] = 0;
+                
+                stepListener.accept(new AlgorithmStep(
+                    getId(), ++stepCount, "Backtracking sommet %d".formatted(currentVertex), 
+                    Map.of("colors", assignedColors.clone(), "matrix", adjacencyMatrix), "GRAPH"
+                ));
             }
         }
 

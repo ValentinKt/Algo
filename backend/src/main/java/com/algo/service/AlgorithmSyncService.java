@@ -42,6 +42,10 @@ public class AlgorithmSyncService {
                 entity.setName(algo.getName());
                 entity.setDescription(algo.getDescription());
                 entity.setCategory(algo.getCategory());
+                entity.setPseudoCode(algo.getPseudoCode());
+                entity.setMermaid(algo.getMermaid());
+                entity.setComplexityTime(algo.getComplexityTime());
+                entity.setComplexitySpace(algo.getComplexitySpace());
                 entity.setFullJson(json);
                 repository.save(entity);
             } catch (Exception e) {

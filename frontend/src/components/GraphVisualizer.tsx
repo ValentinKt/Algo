@@ -7,6 +7,7 @@ import { Button } from './ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 
 interface GraphVisualizerProps {
+  graphData?: string; // Mermaid string
   adjacencyMatrix?: number[][]; // Adjacency Matrix
   colors?: number[]; // Colors for nodes
   visitedNodes?: string[];
@@ -43,6 +44,61 @@ interface TreeNode {
 }
 
 // --- Parsing Logic ---
+
+const parseMermaidData = (mermaid: string) => {
+  const nodes = new Map<string, string>();
+  const edges: Array<{ from: string; to: string }> = [];
+  const order: string[] = [];
+  const addedNodes = new Set<string>();
+  const uniqueEdges = new Set<string>();
+
+  const lines = mermaid.split('\n');
+  lines.forEach(line => {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('graph') || trimmed.startsWith('%%')) return;
+
+    // Match patterns like: A((Label)) --- B((Label))
+     // Or A --- B
+     // We need to extract IDs and labels.
+     
+     // Split by --- or -->
+    const parts = trimmed.split(/---|-->/);
+    
+    if (parts.length >= 2) {
+       const fromPart = parts[0].trim();
+       const toPart = parts[1].trim();
+       
+       const extractNode = (part: string) => {
+           const match = /(\w+)(?:\(\(([^)]+)\)\))?/.exec(part);
+           if (match) {
+               const id = match[1];
+               const label = match[2] || id;
+               if (!addedNodes.has(id)) {
+                   nodes.set(id, label);
+                   order.push(id);
+                   addedNodes.add(id);
+               }
+               return id;
+           }
+           return null;
+       };
+
+       const fromId = extractNode(fromPart);
+       const toId = extractNode(toPart);
+
+       if (fromId && toId) {
+           const edgeKey = `${fromId}-${toId}`;
+           const reverseKey = `${toId}-${fromId}`;
+           if (!uniqueEdges.has(edgeKey) && !uniqueEdges.has(reverseKey)) {
+               edges.push({ from: fromId, to: toId });
+               uniqueEdges.add(edgeKey);
+           }
+       }
+    }
+  });
+
+  return { nodes, edges, order };
+};
 
 const parseAdjacencyMatrix = (matrix: number[][]) => {
   const nodes = new Map<string, string>();
@@ -238,6 +294,7 @@ const COLOR_PALETTE = [
 ];
 
 const GraphVisualizer: React.FC<GraphVisualizerProps> = ({ 
+    graphData,
     adjacencyMatrix,
     colors,
     visitedNodes = [], 
@@ -253,8 +310,11 @@ const GraphVisualizer: React.FC<GraphVisualizerProps> = ({
     if (adjacencyMatrix) {
         return parseAdjacencyMatrix(adjacencyMatrix);
     }
+    if (graphData) {
+        return parseMermaidData(graphData);
+    }
     return { nodes: new Map(), edges: [], order: [] };
-  }, [adjacencyMatrix]);
+  }, [adjacencyMatrix, graphData]);
 
   const nodeIds = useMemo(() => Array.from(parsed.nodes.keys()), [parsed.nodes]);
   

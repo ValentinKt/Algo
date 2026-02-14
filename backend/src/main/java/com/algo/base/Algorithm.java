@@ -29,6 +29,34 @@ public interface Algorithm {
     /// @return la catégorie.
     String getCategory();
 
+    /// Pseudo-code de l'algorithme.
+    ///
+    /// @return le pseudo-code ou null.
+    default String getPseudoCode() {
+        return null;
+    }
+
+    /// Diagramme Mermaid de l'algorithme.
+    ///
+    /// @return le diagramme ou null.
+    default String getMermaid() {
+        return null;
+    }
+
+    /// Complexité temporelle de l'algorithme.
+    ///
+    /// @return la complexité temporelle ou null.
+    default String getComplexityTime() {
+        return null;
+    }
+
+    /// Complexité spatiale de l'algorithme.
+    ///
+    /// @return la complexité spatiale ou null.
+    default String getComplexitySpace() {
+        return null;
+    }
+
     /// Exécute l'algorithme avec les paramètres fournis.
     ///
     /// @param params Map des paramètres d'entrée.
