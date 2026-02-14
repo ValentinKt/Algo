@@ -36,13 +36,13 @@ public class AlgorithmSyncService {
                     + "\",\"implementationClass\":\"" + escapeJson(algo.getClass().getName())
                     + "\"}";
 
-                var entity = new AlgorithmEntity(
-                    algo.getId(),
-                    algo.getName(),
-                    algo.getDescription(),
-                    algo.getCategory(),
-                    json
-                );
+                var entity = repository.findById(algo.getId())
+                    .orElseGet(AlgorithmEntity::new);
+                entity.setId(algo.getId());
+                entity.setName(algo.getName());
+                entity.setDescription(algo.getDescription());
+                entity.setCategory(algo.getCategory());
+                entity.setFullJson(json);
                 repository.save(entity);
             } catch (Exception e) {
                 IO.println("Erreur lors de la synchronisation de l'algorithme " + algo.getId() + " : " + e.getMessage());
