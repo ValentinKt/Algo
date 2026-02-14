@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { 
-  Timer, Box, ChevronRight, Play, RefreshCw, 
+  Code2, Timer, Box, ChevronRight, Play, RefreshCw, 
   Terminal, Search, Menu, 
   Settings2, Share2, Cpu, History
 } from 'lucide-react';
