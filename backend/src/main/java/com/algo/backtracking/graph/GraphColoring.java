@@ -8,6 +8,7 @@ import com.algo.base.Algorithm;
 import com.algo.model.AlgorithmStep;
 import static com.algo.utils.ColorUtils.*;
 import com.algo.utils.IO;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Consumer;
 import org.springframework.stereotype.Component;
@@ -113,7 +114,7 @@ public class GraphColoring implements Algorithm {
 
         stepListener.accept(new AlgorithmStep(
             getId(), ++stepCount, "État initial", 
-            Map.of("colors", assignedColors.clone(), "matrix", adjacencyMatrix), "GRAPH"
+            createStepData(null), "GRAPH"
         ));
         
         return solve(stepListener);
@@ -159,11 +160,7 @@ public class GraphColoring implements Algorithm {
                 
                 stepListener.accept(new AlgorithmStep(
                     getId(), ++stepCount, "Essai couleur %d pour sommet %d".formatted(colorIndex, currentVertex), 
-                    Map.of(
-                        "colors", assignedColors.clone(), 
-                        "matrix", adjacencyMatrix,
-                        "currentNode", String.valueOf(currentVertex)
-                    ), "GRAPH"
+                    createStepData(String.valueOf(currentVertex)), "GRAPH"
                 ));
 
                 if (solveRecursive(currentVertex + 1, stepListener)) {
@@ -175,11 +172,7 @@ public class GraphColoring implements Algorithm {
                 
                 stepListener.accept(new AlgorithmStep(
                     getId(), ++stepCount, "Backtracking sommet %d".formatted(currentVertex), 
-                    Map.of(
-                        "colors", assignedColors.clone(), 
-                        "matrix", adjacencyMatrix,
-                        "currentNode", String.valueOf(currentVertex)
-                    ), "GRAPH"
+                    createStepData(String.valueOf(currentVertex)), "GRAPH"
                 ));
             }
         }
@@ -199,6 +192,34 @@ public class GraphColoring implements Algorithm {
             }
         }
         return true;
+    }
+
+    private Map<String, Object> createStepData(String currentNode) {
+        Map<String, Object> nodeValues = new HashMap<>();
+        for (int i = 0; i < vertexCount; i++) {
+            nodeValues.put(String.valueOf(i), String.valueOf(assignedColors[i]));
+        }
+
+        Map<String, Object> edgeValues = new HashMap<>();
+        for (int i = 0; i < vertexCount; i++) {
+            for (int j = 0; j < vertexCount; j++) {
+                if (adjacencyMatrix[i][j] == 1) {
+                    edgeValues.put(i + "-" + j, "1");
+                }
+            }
+        }
+        
+        Map<String, Object> data = new HashMap<>();
+        data.put("colors", assignedColors.clone());
+        data.put("matrix", adjacencyMatrix);
+        data.put("nodeValues", nodeValues);
+        data.put("edgeValues", edgeValues);
+        
+        if (currentNode != null) {
+            data.put("currentNode", currentNode);
+        }
+        
+        return data;
     }
 
     /// Affiche l'attribution finale des couleurs.

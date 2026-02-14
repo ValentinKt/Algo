@@ -100,6 +100,8 @@ const AlgorithmVisualizer: React.FC = () => {
     matrix?: number[][];
     colors?: number[];
     currentNode?: string;
+    nodeValues?: Record<string, string | number>;
+    edgeValues?: Record<string, string | number>;
   };
 
   // Derive visitedNodes from colors if available (for graph coloring)
@@ -251,6 +253,8 @@ const AlgorithmVisualizer: React.FC = () => {
                            colors={graphState.colors}
                            visitedNodes={visitedNodes}
                            currentNode={graphState.currentNode || null}
+                           nodeValues={graphState.nodeValues}
+                           edgeValues={graphState.edgeValues}
                            className="w-full h-full min-h-[500px]"
                         />
                       ) : (

@@ -12,6 +12,8 @@ interface GraphVisualizerProps {
   colors?: number[]; // Colors for nodes
   visitedNodes?: string[];
   currentNode?: string | null;
+  nodeValues?: Record<string, string | number>;
+  edgeValues?: Record<string, string | number>;
   className?: string;
 }
 
@@ -299,6 +301,8 @@ const GraphVisualizer: React.FC<GraphVisualizerProps> = ({
     colors,
     visitedNodes = [], 
     currentNode = null,
+    nodeValues = {},
+    edgeValues = {},
     className 
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -452,18 +456,36 @@ const GraphVisualizer: React.FC<GraphVisualizerProps> = ({
                 if (!from || !to) return null;
 
                 const isVisited = visitedSet.has(edge.from) && visitedSet.has(edge.to); 
+                const edgeValue = edgeValues[`${edge.from}-${edge.to}`] || edgeValues[`${edge.to}-${edge.from}`];
+
+                const midX = (from.x + to.x) / 2;
+                const midY = (from.y + from.height/2 + to.y - to.height/2) / 2;
                 
                 return (
-                  <path
-                    key={edge.id}
-                    d={`M ${from.x} ${from.y + from.height/2} C ${from.x} ${from.y + from.height/2 + 50}, ${to.x} ${to.y - to.height/2 - 50}, ${to.x} ${to.y - to.height/2}`}
-                    fill="none"
-                    stroke={isVisited ? '#10b981' : '#cbd5e1'}
-                    strokeWidth={isVisited ? 2.5 : 1.5}
-                    markerEnd={isVisited ? 'url(#arrow-visited)' : 'url(#arrow-default)'}
-                    opacity={0.8}
-                    className="transition-all duration-500"
-                  />
+                  <g key={edge.id}>
+                    <path
+                      d={`M ${from.x} ${from.y + from.height/2} C ${from.x} ${from.y + from.height/2 + 50}, ${to.x} ${to.y - to.height/2 - 50}, ${to.x} ${to.y - to.height/2}`}
+                      fill="none"
+                      stroke={isVisited ? '#10b981' : '#cbd5e1'}
+                      strokeWidth={isVisited ? 2.5 : 1.5}
+                      markerEnd={isVisited ? 'url(#arrow-visited)' : 'url(#arrow-default)'}
+                      opacity={0.8}
+                      className="transition-all duration-500"
+                    />
+                    {edgeValue && (
+                      <text
+                        x={midX}
+                        y={midY}
+                        textAnchor="middle"
+                        fill="#64748b"
+                        fontSize="11"
+                        className="bg-white"
+                        style={{ textShadow: '0 0 4px white' }}
+                      >
+                        {edgeValue}
+                      </text>
+                    )}
+                  </g>
                 );
               })}
 
@@ -471,6 +493,7 @@ const GraphVisualizer: React.FC<GraphVisualizerProps> = ({
               {layout.nodes.map((node) => {
                 const isVisited = visitedSet.has(node.id);
                 const isCurrent = currentNode === node.id;
+                const nodeValue = nodeValues[node.id];
                 
                 // Determine color
                 let fillColor = isCurrent ? '#fef3c7' : isVisited ? '#ecfdf5' : '#ffffff';
@@ -506,7 +529,7 @@ const GraphVisualizer: React.FC<GraphVisualizerProps> = ({
                     />
                     <text
                       x={node.width / 2}
-                      y={node.height / 2 + 5}
+                      y={node.height / 2 + (nodeValue ? -2 : 5)}
                       textAnchor="middle"
                       fontSize="13"
                       fontWeight={isCurrent || isVisited ? 700 : 500}
@@ -515,6 +538,19 @@ const GraphVisualizer: React.FC<GraphVisualizerProps> = ({
                     >
                       {node.label}
                     </text>
+                    {nodeValue && (
+                        <text
+                            x={node.width / 2}
+                            y={node.height / 2 + 14}
+                            textAnchor="middle"
+                            fontSize="11"
+                            fontWeight="600"
+                            fill={textColor}
+                            className="pointer-events-none select-none opacity-80"
+                        >
+                            {nodeValue}
+                        </text>
+                    )}
                   </g>
                 );
               })}
