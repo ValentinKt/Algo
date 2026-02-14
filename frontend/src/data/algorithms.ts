@@ -15,9 +15,9 @@ export const ALGORITHMS: Algorithm[] = [
   // Sorting
   {
     id: 'bubble-sort',
-    name: 'Bubble Sort',
+    name: 'Tri à bulles (Bubble Sort)',
     category: 'Sorting',
-    description: 'A simple sorting algorithm that repeatedly steps through the list, compares adjacent elements and swaps them if they are in the wrong order.',
+    description: "L'un des algorithmes de tri les plus simples. Il fonctionne en parcourant la liste de manière répétée et en comparant chaque paire d'éléments adjacents, en les échangeant s'ils sont dans le mauvais ordre. Ce processus se poursuit jusqu'à ce que les éléments les plus grands 'remontent' comme des bulles vers la fin de la liste. Bien que facile à comprendre, sa complexité quadratique le rend inefficace pour les grands ensembles de données.",
     complexity: {
       time: 'O(n²)',
       space: 'O(1)',
@@ -47,9 +47,9 @@ end procedure`,
   },
   {
     id: 'counting-sort',
-    name: 'Counting Sort',
+    name: 'Tri par comptage (Counting Sort)',
     category: 'Sorting',
-    description: 'A non-comparison based sorting algorithm that counts the occurrences of each unique element in the array.',
+    description: "Un algorithme de tri non comparatif extrêmement rapide lorsque l'étendue des valeurs est connue et limitée. Au lieu de comparer les éléments entre eux, il compte le nombre d'occurrences de chaque valeur unique. Ces comptes sont ensuite utilisés pour calculer la position finale de chaque élément dans le tableau de sortie. Sa force réside dans sa complexité linéaire, mais il nécessite un espace mémoire proportionnel à la valeur maximale présente dans le tableau.",
     complexity: {
       time: 'O(n + k)',
       space: 'O(n + k)',
@@ -87,9 +87,9 @@ end procedure`,
   },
   {
     id: 'heap-sort',
-    name: 'Heap Sort',
+    name: 'Tri par tas (Heap Sort)',
     category: 'Sorting',
-    description: 'A comparison-based sorting technique based on Binary Heap data structure. It is similar to selection sort where we first find the maximum element and place the maximum element at the end.',
+    description: "Un algorithme de tri par comparaison basé sur la structure de données de tas binaire (Binary Heap). Il transforme d'abord le tableau en un tas maximum (Max-Heap), où l'élément racine est toujours le plus grand. Il échange ensuite la racine avec le dernier élément du tas, réduit la taille du tas et 'répare' la structure pour maintenir la propriété de tas. Ce processus est répété jusqu'à ce que tout le tableau soit trié. Il garantit une performance constante en O(n log n) tout en triant sur place (in-place).",
     complexity: {
       time: 'O(n log n)',
       space: 'O(1)',
@@ -127,9 +127,9 @@ end procedure`,
   },
   {
     id: 'insertion-sort',
-    name: 'Insertion Sort',
+    name: 'Tri par insertion (Insertion Sort)',
     category: 'Sorting',
-    description: 'A simple sorting algorithm that builds the final sorted array one item at a time. It is much less efficient on large lists than more advanced algorithms.',
+    description: "Une méthode de tri intuitive qui construit le tableau final un élément à la fois, similairement à la façon dont on trie des cartes à jouer dans ses mains. Pour chaque nouvel élément, il parcourt la partie déjà triée du tableau et l'insère à sa position correcte. Il est particulièrement performant pour les petits tableaux ou les listes déjà presque triées, mais devient inefficace sur de grands volumes de données.",
     complexity: {
       time: 'O(n²)',
       space: 'O(1)',
@@ -162,9 +162,9 @@ end procedure`,
   },
   {
     id: 'merge-sort',
-    name: 'Merge Sort',
+    name: 'Tri fusion (Merge Sort)',
     category: 'Sorting',
-    description: 'A divide and conquer algorithm that was invented by John von Neumann in 1945. It divides the input array into two halves, calls itself for the two halves, and then merges the two sorted halves.',
+    description: "Un exemple classique d'algorithme 'Diviser pour régner' (Divide and Conquer). Il divise récursivement le tableau en deux moitiés jusqu'à obtenir des sous-tableaux d'un seul élément, puis les fusionne de manière ordonnée pour reconstruire le tableau complet. Cette approche garantit une complexité de O(n log n) dans tous les cas, ce qui en fait l'un des algorithmes les plus stables et prévisibles, bien qu'il nécessite un espace mémoire supplémentaire significatif pour la fusion.",
     complexity: {
       time: 'O(n log n)',
       space: 'O(n)',
@@ -203,9 +203,9 @@ end procedure`,
   },
   {
     id: 'quick-sort',
-    name: 'Quick Sort',
+    name: 'Tri rapide (Quick Sort)',
     category: 'Sorting',
-    description: 'An efficient sorting algorithm, serving as a systematic method for placing the elements of an array in order. It is a divide and conquer algorithm.',
+    description: "Considéré comme l'un des algorithmes de tri les plus efficaces en pratique. Comme le tri fusion, il utilise la stratégie 'Diviser pour régner', mais il repose sur le choix d'un 'pivot'. Le tableau est partitionné de sorte que tous les éléments inférieurs au pivot se trouvent à sa gauche et tous les éléments supérieurs à sa droite. Sa performance réelle dépend fortement du choix du pivot, pouvant atteindre O(n²) dans le pire des cas, mais restant exceptionnellement rapide en moyenne (O(n log n)).",
     complexity: {
       time: 'O(n log n)',
       space: 'O(log n)',
@@ -239,9 +239,9 @@ end procedure`,
   },
   {
     id: 'radix-sort',
-    name: 'Radix Sort',
+    name: 'Tri Radix (Radix Sort)',
     category: 'Sorting',
-    description: 'A non-comparative sorting algorithm that sorts data with integer keys by grouping keys by the individual digits which share the same significant position and value.',
+    description: "Un algorithme de tri non comparatif ingénieux qui traite les données par positions numériques (unités, dizaines, centaines, etc.). Il utilise généralement un tri stable sous-jacent (comme le tri par comptage) pour trier les nombres selon chaque chiffre, en commençant par le chiffre le moins significatif. Sa complexité dépend du nombre de chiffres (d) et de la base (b), ce qui le rend extrêmement efficace pour trier de grands ensembles d'entiers ou de chaînes de caractères.",
     complexity: {
       time: 'O(d * (n + b))',
       space: 'O(n + b)',
@@ -262,9 +262,9 @@ end procedure`,
   },
   {
     id: 'selection-sort',
-    name: 'Selection Sort',
+    name: 'Tri par sélection (Selection Sort)',
     category: 'Sorting',
-    description: 'A simple comparison-based sorting algorithm. It divides the input list into two parts: a sorted sublist of items which is built up from left to right at the front of the list, and a sublist of the remaining unsorted items.',
+    description: "Un algorithme simple qui divise le tableau en deux parties : une zone triée et une zone non triée. À chaque étape, il recherche l'élément le plus petit dans la zone non triée et l'échange avec le premier élément de cette zone, agrandissant ainsi la zone triée. Bien qu'il effectue le nombre minimal d'échanges possible (O(n)), sa complexité de comparaison reste toujours quadratique, même si le tableau est déjà trié.",
     complexity: {
       time: 'O(n²)',
       space: 'O(1)',
@@ -295,9 +295,9 @@ end procedure`,
   },
   {
     id: 'shell-sort',
-    name: 'Shell Sort',
+    name: 'Tri de Shell (Shell Sort)',
     category: 'Sorting',
-    description: 'A generalization of insertion sort that allows the exchange of items that are far apart. The idea is to arrange the list of elements so that, starting anywhere, taking every h-th element produces a sorted list.',
+    description: "Une amélioration du tri par insertion qui permet d'échanger des éléments très éloignés les uns des autres. Il trie d'abord des sous-listes formées par des éléments espacés d'un certain 'gap', puis réduit progressivement cet intervalle jusqu'à finir par un tri par insertion classique (gap = 1). Cette stratégie permet aux éléments mal placés de se déplacer rapidement vers leur position finale, surpassant ainsi largement l'efficacité du tri par insertion standard pour les listes de taille moyenne.",
     complexity: {
       time: 'O(n log² n)',
       space: 'O(1)',
@@ -334,9 +334,9 @@ end procedure`,
   // Searching
   {
     id: 'binary-search',
-    name: 'Binary Search',
+    name: 'Recherche binaire (Binary Search)',
     category: 'Searching',
-    description: 'A fast search algorithm with run-time complexity of O(log n). This search algorithm works on the principle of divide and conquer.',
+    description: "Un algorithme de recherche ultra-rapide fonctionnant sur des listes déjà triées. Il utilise la technique 'Diviser pour régner' en comparant la cible avec l'élément central du tableau. Si les valeurs ne correspondent pas, la moitié dans laquelle la cible ne peut pas se trouver est éliminée, et la recherche continue sur la moitié restante. Sa complexité logarithmique permet de trouver un élément parmi un milliard en seulement 30 comparaisons environ.",
     complexity: {
       time: 'O(log n)',
       space: 'O(1)',
@@ -372,9 +372,9 @@ end procedure`,
   },
   {
     id: 'jump-search',
-    name: 'Jump Search',
+    name: 'Recherche par sauts (Jump Search)',
     category: 'Searching',
-    description: 'An algorithm for searching in a sorted array. It checks fewer elements than linear search by jumping ahead by fixed steps.',
+    description: "Une alternative à la recherche binaire pour les tableaux triés. Au lieu de diviser le tableau par deux, il avance par bonds de taille fixe (généralement √n). Une fois qu'il a dépassé la valeur cible, il effectue une recherche linéaire en arrière dans le dernier bloc parcouru. Il offre un bon compromis entre la recherche linéaire et binaire, étant particulièrement utile lorsque le coût d'un saut en arrière est élevé ou sur certains systèmes de stockage.",
     complexity: {
       time: 'O(√n)',
       space: 'O(1)',
@@ -407,9 +407,9 @@ end procedure`,
   },
   {
     id: 'linear-search',
-    name: 'Linear Search',
+    name: 'Recherche linéaire (Linear Search)',
     category: 'Searching',
-    description: 'The simplest search algorithm that checks every element in the list sequentially until a match is found or the whole list has been searched.',
+    description: "La méthode de recherche la plus basique et intuitive. Elle consiste à examiner chaque élément de la liste les uns après les autres, du début à la fin, jusqu'à trouver la cible ou avoir parcouru toute la liste. Bien qu'elle soit inefficace sur de grands volumes de données (O(n)), elle ne nécessite aucune organisation préalable (comme le tri) et reste la seule option possible pour les données non triées.",
     complexity: {
       time: 'O(n)',
       space: 'O(1)',
@@ -435,9 +435,9 @@ end procedure`,
   // Backtracking
   {
     id: 'graph-coloring',
-    name: 'Graph Coloring',
+    name: 'Coloration de Graphe (Graph Coloring)',
     category: 'Backtracking',
-    description: 'A way of coloring the vertices of a graph such that no two adjacent vertices share the same color, using at most M colors.',
+    description: "Un problème classique de théorie des graphes qui consiste à attribuer une couleur à chaque sommet d'un graphe de telle sorte que deux sommets adjacents n'aient jamais la même couleur. L'objectif est souvent de trouver le nombre minimal de couleurs nécessaires. En utilisant le backtracking, l'algorithme tente d'attribuer une couleur à un sommet, puis passe récursivement au suivant, revenant sur ses choix s'il rencontre une impasse.",
     complexity: {
       time: 'O(M^V)',
       space: 'O(V)',
@@ -473,9 +473,9 @@ procedure solve(v, m, graph, colors)
   },
   {
     id: 'knights-tour',
-    name: "Knight's Tour",
+    name: 'Tour du Cavalier (Knight\'s Tour)',
     category: 'Backtracking',
-    description: "A sequence of moves of a knight on a chessboard such that the knight visits every square exactly once.",
+    description: "Un puzzle mathématique consistant à déplacer un cavalier sur un échiquier de telle sorte qu'il visite chaque case exactement une fois. C'est un cas particulier de chemin hamiltonien. L'algorithme explore les chemins possibles par récursion et utilise le backtracking pour explorer d'autres options lorsqu'un cavalier se retrouve bloqué sans avoir visité toutes les cases. Sa complexité est exponentielle, ce qui rend le problème difficile pour de grands échiquiers.",
     complexity: {
       time: 'O(8^(N*N))',
       space: 'O(N²)',
@@ -507,9 +507,9 @@ procedure solve(v, m, graph, colors)
   },
   {
     id: 'rat-in-a-maze',
-    name: 'Rat in a Maze',
+    name: 'Rat dans un Labyrinthe (Rat in a Maze)',
     category: 'Backtracking',
-    description: 'Finding a path from source to destination in a maze with some blocked cells.',
+    description: "Un problème classique de recherche de chemin où un 'rat' doit trouver une sortie dans un labyrinthe représenté par une grille, dont certaines cases sont bloquées. L'algorithme tente d'avancer dans les directions permises et marque son chemin. S'il atteint un cul-de-sac, il revient en arrière (backtrack) pour essayer une autre direction. C'est une excellente illustration de la recherche en profondeur (Depth-First Search) avec gestion d'état.",
     complexity: {
       time: 'O(2^(N*N))',
       space: 'O(N²)',
@@ -541,9 +541,9 @@ procedure solve(v, m, graph, colors)
   },
   {
     id: 'n-queens',
-    name: 'N-Queens',
+    name: 'Problème des N-Reines (N-Queens)',
     category: 'Backtracking',
-    description: 'The problem of placing N chess queens on an N×N chessboard so that no two queens threaten each other.',
+    description: "Le défi consiste à placer N reines sur un échiquier de N×N de telle sorte qu'aucune reine ne puisse en attaquer une autre (ni sur la même ligne, ni sur la même colonne, ni sur les diagonales). L'algorithme place les reines colonne par colonne et vérifie la sécurité de chaque position. S'il devient impossible de placer une reine dans une colonne donnée, il revient à la colonne précédente pour déplacer la reine qui y a été placée, illustrant parfaitement la puissance du backtracking.",
     complexity: {
       time: 'O(N!)',
       space: 'O(N²)',
@@ -573,9 +573,9 @@ procedure solve(v, m, graph, colors)
   },
   {
     id: 'sudoku-solver',
-    name: 'Sudoku Solver',
+    name: 'Résolveur de Sudoku (Sudoku Solver)',
     category: 'Backtracking',
-    description: 'A logic-based, combinatorial number-placement puzzle. The objective is to fill a 9×9 grid with digits so that each column, each row, and each of the nine 3×3 subgrids contain all of the digits from 1 to 9.',
+    description: "Un algorithme qui résout n'importe quelle grille de Sudoku valide. Il recherche les cases vides et tente d'y placer un chiffre de 1 à 9 en vérifiant les contraintes de ligne, de colonne et de bloc 3×3. S'il ne parvient pas à compléter la grille avec un choix donné, il annule ce choix et en essaie un autre. Bien que le Sudoku soit un problème NP-complet, le backtracking permet de résoudre les grilles 9×9 standard de manière quasi instantanée.",
     complexity: {
       time: 'O(9^(N*N))',
       space: 'O(N²)',
