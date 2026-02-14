@@ -9,7 +9,6 @@ import com.algo.model.AlgorithmStep;
 import com.algo.repository.AlgorithmRepository;
 import com.algo.repository.ExecutionLogRepository;
 import com.algo.utils.IO;
-import jakarta.annotation.PostConstruct;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -36,33 +35,6 @@ public class AlgorithmService {
         this.algorithmMap = new HashMap<>();
         for (var algo : algorithms) {
             this.algorithmMap.put(algo.getId(), algo);
-        }
-    }
-
-    /// Synchronise les algorithmes en base de données au démarrage.
-    @PostConstruct
-    public void syncAlgorithms() {
-        for (Algorithm algo : algorithmMap.values()) {
-            try {
-                // Créer un JSON simple manuellement pour éviter les problèmes de dépendance Jackson
-                String json = String.format(
-                    "{\"id\":\"%s\", \"name\":\"%s\", \"category\":\"%s\"}",
-                    algo.getId(), algo.getName(), algo.getCategory()
-                );
-                
-                AlgorithmEntity entity = algorithmRepository.findById(algo.getId())
-                    .orElse(new AlgorithmEntity());
-                
-                entity.setId(algo.getId());
-                entity.setName(algo.getName());
-                entity.setDescription(algo.getDescription());
-                entity.setCategory(algo.getCategory());
-                entity.setFullJson(json);
-                
-                algorithmRepository.save(entity);
-            } catch (Exception e) {
-                IO.println("Erreur lors de la synchronisation de l'algorithme " + algo.getId() + " : " + e.getMessage());
-            }
         }
     }
 

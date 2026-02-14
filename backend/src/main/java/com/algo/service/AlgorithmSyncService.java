@@ -28,11 +28,17 @@ public class AlgorithmSyncService {
     @Transactional
     public void syncAlgorithms() {
         for (var algo : algorithms) {
+            String json = String.format(
+                "{\"id\":\"%s\", \"name\":\"%s\", \"category\":\"%s\"}",
+                algo.getId(), algo.getName(), algo.getCategory()
+            );
+
             var entity = new AlgorithmEntity(
                 algo.getId(),
                 algo.getName(),
                 algo.getDescription(),
-                algo.getCategory()
+                algo.getCategory(),
+                json
             );
             repository.save(entity);
         }
