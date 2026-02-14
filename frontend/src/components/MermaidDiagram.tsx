@@ -31,6 +31,46 @@ const MermaidDiagram: React.FC<MermaidDiagramProps> = ({ chart }) => {
     });
   }, []);
 
+  const setupZoom = (svgElement: SVGSVGElement, gElement: SVGGElement) => {
+    if (!containerRef.current) return;
+
+    const svgD3 = d3.select(svgElement);
+    const gD3 = d3.select(gElement);
+
+    const zoom = d3Zoom.zoom<SVGSVGElement, unknown>()
+      .scaleExtent([0.05, 20])
+      .on('zoom', (event) => {
+        gD3.attr('transform', event.transform);
+      });
+
+    zoomRef.current = zoom;
+    svgD3.call(zoom);
+
+    // Final Fit function
+    const performFit = () => {
+      if (!containerRef.current) return;
+      const { width: containerWidth, height: containerHeight } = containerRef.current.getBoundingClientRect();
+      const bbox = gElement.getBBox();
+      
+      // Use 95% of available space to be very close to edges like in the image
+      const padding = 20;
+      const scale = Math.min(
+        (containerWidth - padding) / bbox.width,
+        (containerHeight - padding) / bbox.height
+      );
+
+      const tx = (containerWidth - bbox.width * scale) / 2 - bbox.x * scale;
+      const ty = (containerHeight - bbox.height * scale) / 2 - bbox.y * scale;
+
+      svgD3.transition().duration(0).call(
+        zoom.transform,
+        d3Zoom.zoomIdentity.translate(tx, ty).scale(scale)
+      );
+    };
+
+    setTimeout(performFit, 100);
+  };
+
   useEffect(() => {
     const renderDiagram = async () => {
       if (!containerRef.current || !chart) return;
@@ -39,61 +79,29 @@ const MermaidDiagram: React.FC<MermaidDiagramProps> = ({ chart }) => {
       try {
         containerRef.current.innerHTML = '';
         const id = `mermaid-${Math.random().toString(36).substring(2, 11)}`;
-        
-        // Clean the chart string to avoid potential issues
-        const cleanChart = chart.trim();
-        
-        const { svg } = await mermaid.render(id, cleanChart);
+        const { svg } = await mermaid.render(id, chart.trim());
         containerRef.current.innerHTML = svg;
 
         const svgElement = containerRef.current.querySelector('svg');
         if (svgElement) {
           svgRef.current = svgElement;
-          
-          // setupZoom inline to avoid dependency issues
-          const svgD3 = d3.select(svgElement);
-          svgD3.attr('width', '100%').attr('height', '100%');
-          
-          let g = svgD3.select('g');
-          if (g.empty()) {
-              const children = svgD3.node()?.childNodes;
-              if (children) {
-                  g = svgD3.append('g');
-                  Array.from(children).forEach(child => {
-                      if (child !== g.node()) g.node()?.appendChild(child);
-                  });
-              }
+          svgElement.setAttribute('width', '100%');
+          svgElement.setAttribute('height', '100%');
+          svgElement.style.maxWidth = '100%';
+          svgElement.style.height = '100%';
+
+          // In Mermaid v11, the main content is usually in a g with class "root" or similar
+          // We wrap everything in our own g if needed to control zoom perfectly
+          let gElement = svgElement.querySelector('g');
+          if (!gElement) {
+            gElement = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+            while (svgElement.firstChild) {
+              gElement.appendChild(svgElement.firstChild);
+            }
+            svgElement.appendChild(gElement);
           }
-
-          const zoom = d3Zoom.zoom<SVGSVGElement, unknown>()
-            .scaleExtent([0.1, 10])
-            .on('zoom', (event) => {
-              g.attr('transform', event.transform);
-            });
-
-          zoomRef.current = zoom;
-          svgD3.call(zoom);
-
-          // Initial fit with a small delay to ensure accurate bbox
-          setTimeout(() => {
-            if (!containerRef.current) return;
-            const container = containerRef.current;
-            const { width: containerWidth, height: containerHeight } = container.getBoundingClientRect();
-            const bbox = (g.node() as SVGGElement).getBBox();
-            
-            const scale = Math.min(
-              containerWidth / bbox.width,
-              containerHeight / bbox.height
-            );
-
-            const tx = (containerWidth - bbox.width * scale) / 2 - bbox.x * scale;
-            const ty = (containerHeight - bbox.height * scale) / 2 - bbox.y * scale;
-
-            svgD3.call(
-              zoom.transform,
-              d3Zoom.zoomIdentity.translate(tx, ty).scale(scale)
-            );
-          }, 50);
+          
+          setupZoom(svgElement, gElement as SVGGElement);
         }
       } catch (error) {
         console.error('Failed to render mermaid diagram:', error);
@@ -108,7 +116,7 @@ const MermaidDiagram: React.FC<MermaidDiagramProps> = ({ chart }) => {
 
   const handleZoomIn = () => {
     if (svgRef.current && zoomRef.current) {
-      d3.select(svgRef.current).transition().duration(300).call(zoomRef.current.scaleBy, 1.3);
+      d3.select(svgRef.current).transition().duration(300).call(zoomRef.current.scaleBy, 1.4);
     }
   };
 
@@ -121,16 +129,17 @@ const MermaidDiagram: React.FC<MermaidDiagramProps> = ({ chart }) => {
   const handleReset = () => {
     if (svgRef.current && zoomRef.current && containerRef.current) {
       const svg = d3.select(svgRef.current);
+      const g = svg.select('g');
+      if (g.empty()) return;
+
       const container = containerRef.current;
-      
       const { width: containerWidth, height: containerHeight } = container.getBoundingClientRect();
+      const bbox = (g.node() as SVGGElement).getBBox();
       
-      // Get the actual content size from the SVG viewBox or bounding box
-      const bbox = (svg.select('g').node() as SVGGElement).getBBox();
-      
+      const padding = 20;
       const scale = Math.min(
-        containerWidth / bbox.width,
-        containerHeight / bbox.height
+        (containerWidth - padding) / bbox.width,
+        (containerHeight - padding) / bbox.height
       );
 
       const tx = (containerWidth - bbox.width * scale) / 2 - bbox.x * scale;
