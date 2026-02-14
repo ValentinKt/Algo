@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ALGORITHMS, type Algorithm } from './data/algorithms';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -37,6 +37,9 @@ function App() {
   const [logs, setLogs] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [graphStep, setGraphStep] = useState(0);
+  const graphStepRef = useRef(0);
+  const maxGraphStepRef = useRef(0);
+  const graphCompleteRef = useRef(false);
 
   const filteredAlgorithms = ALGORITHMS.filter(algo => 
     algo.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -46,10 +49,18 @@ function App() {
   useEffect(() => {
     webSocketService.connect(
       (step) => {
+        graphStepRef.current = step.stepNumber;
         setGraphStep(step.stepNumber);
       },
       (line) => {
+        if (graphCompleteRef.current && graphStepRef.current >= maxGraphStepRef.current && maxGraphStepRef.current > 0) {
+          return;
+        }
         setLogs(prev => [...prev, line]);
+      },
+      (completion) => {
+        maxGraphStepRef.current = completion.lastStep;
+        graphCompleteRef.current = true;
       }
     );
     return () => {
@@ -61,6 +72,9 @@ function App() {
     setSelectedAlgo(algo);
     setLogs([]);
     setGraphStep(0);
+    graphStepRef.current = 0;
+    maxGraphStepRef.current = 0;
+    graphCompleteRef.current = false;
     setIsSimulating(false);
     toast.info(`Chargement de l'algorithme : ${algo.name}`);
   };
@@ -69,6 +83,9 @@ function App() {
     setIsSimulating(true);
     setLogs([]);
     setGraphStep(0);
+    graphStepRef.current = 0;
+    maxGraphStepRef.current = 0;
+    graphCompleteRef.current = false;
     const startTime = Date.now();
     
     try {
@@ -313,6 +330,9 @@ function App() {
                       <TerminalOutput logs={logs} onClear={() => {
                         setLogs([]);
                         setGraphStep(0);
+                        graphStepRef.current = 0;
+                        maxGraphStepRef.current = 0;
+                        graphCompleteRef.current = false;
                       }} />
                     </div>
                   </div>

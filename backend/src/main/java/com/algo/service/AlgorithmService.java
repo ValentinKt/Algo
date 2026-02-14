@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.regex.Pattern;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
@@ -87,6 +88,7 @@ public class AlgorithmService {
     /// @return liste des logs d'exécution.
     public List<String> execute(String algoId, int[] input) {
         IO.startCapturing(line -> messagingTemplate.convertAndSend("/topic/stdout", line));
+        var lastStepNumber = new AtomicInteger(0);
         Algorithm executedAlgorithm = null;
         
         try {
@@ -141,10 +143,15 @@ public class AlgorithmService {
                 }
                 
                 algorithm.execute(params, step -> {
+                    lastStepNumber.set(step.stepNumber());
                     messagingTemplate.convertAndSend("/topic/steps", step);
                     // Optionnel : ajouter un petit délai pour la visualisation en temps réel
                     try { Thread.sleep(500); } catch (InterruptedException ignored) {}
                 });
+                messagingTemplate.convertAndSend(
+                    "/topic/steps-complete",
+                    (Object) Map.of("algorithmId", algoId, "lastStep", lastStepNumber.get())
+                );
             } else {
                 // No more fallback needed as all algorithms are refactored
                 IO.println("Algorithme non supporté : " + algoId);
