@@ -26,6 +26,7 @@ const MermaidDiagram: React.FC<MermaidDiagramProps> = ({ chart }) => {
         useMaxWidth: false,
         htmlLabels: true,
         padding: 0,
+        curve: 'basis',
       },
     });
   }, []);
@@ -81,8 +82,8 @@ const MermaidDiagram: React.FC<MermaidDiagramProps> = ({ chart }) => {
             const bbox = (g.node() as SVGGElement).getBBox();
             
             const scale = Math.min(
-              (containerWidth - 20) / bbox.width,
-              (containerHeight - 20) / bbox.height
+              containerWidth / bbox.width,
+              containerHeight / bbox.height
             );
 
             const tx = (containerWidth - bbox.width * scale) / 2 - bbox.x * scale;
@@ -128,8 +129,8 @@ const MermaidDiagram: React.FC<MermaidDiagramProps> = ({ chart }) => {
       const bbox = (svg.select('g').node() as SVGGElement).getBBox();
       
       const scale = Math.min(
-        (containerWidth - 20) / bbox.width,
-        (containerHeight - 20) / bbox.height
+        containerWidth / bbox.width,
+        containerHeight / bbox.height
       );
 
       const tx = (containerWidth - bbox.width * scale) / 2 - bbox.x * scale;
