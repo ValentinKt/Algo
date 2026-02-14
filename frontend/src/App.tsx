@@ -53,7 +53,7 @@ function App() {
         setGraphStep(step.stepNumber);
       },
       (line) => {
-        if (graphCompleteRef.current && graphStepRef.current >= maxGraphStepRef.current && maxGraphStepRef.current > 0) {
+        if (graphCompleteRef.current) {
           return;
         }
         setLogs(prev => [...prev, line]);
