@@ -90,6 +90,8 @@ public class AlgorithmService {
         IO.startCapturing(line -> messagingTemplate.convertAndSend("/topic/stdout", line));
         var lastStepNumber = new AtomicInteger(0);
         Algorithm executedAlgorithm = null;
+        List<String> logs = null;
+        boolean logsCaptured = false;
         
         try {
             var algorithm = getAlgorithmFromDb(algoId);
@@ -143,11 +145,16 @@ public class AlgorithmService {
                 }
                 
                 algorithm.execute(params, step -> {
-                    lastStepNumber.set(step.stepNumber());
-                    messagingTemplate.convertAndSend("/topic/steps", step);
                     // Optionnel : ajouter un petit délai pour la visualisation en temps réel
                     try { Thread.sleep(500); } catch (InterruptedException ignored) {}
+                    lastStepNumber.set(step.stepNumber());
+                    messagingTemplate.convertAndSend("/topic/steps", step);
                 });
+                
+                // Stop capturing logs IMMEDIATELY after execution finished
+                logs = IO.stopCapturing();
+                logsCaptured = true;
+
                 messagingTemplate.convertAndSend(
                     "/topic/steps-complete",
                     (Object) Map.of("algorithmId", algoId, "lastStep", lastStepNumber.get())
@@ -161,7 +168,9 @@ public class AlgorithmService {
             e.printStackTrace();
         }
 
-        var logs = IO.stopCapturing();
+        if (!logsCaptured) {
+            logs = IO.stopCapturing();
+        }
         
         // Save to DB
         try {

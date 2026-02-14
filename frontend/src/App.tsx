@@ -40,6 +40,7 @@ function App() {
   const graphStepRef = useRef(0);
   const maxGraphStepRef = useRef(0);
   const graphCompleteRef = useRef(false);
+  const isSimulatingRef = useRef(false);
 
   const filteredAlgorithms = ALGORITHMS.filter(algo => 
     algo.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -53,7 +54,7 @@ function App() {
         setGraphStep(step.stepNumber);
       },
       (line) => {
-        if (graphCompleteRef.current) {
+        if (graphCompleteRef.current || !isSimulatingRef.current) {
           return;
         }
         setLogs(prev => [...prev, line]);
@@ -75,12 +76,14 @@ function App() {
     graphStepRef.current = 0;
     maxGraphStepRef.current = 0;
     graphCompleteRef.current = false;
+    isSimulatingRef.current = false;
     setIsSimulating(false);
     toast.info(`Chargement de l'algorithme : ${algo.name}`);
   };
 
   const executeAlgorithm = async () => {
     setIsSimulating(true);
+    isSimulatingRef.current = true;
     setLogs([]);
     setGraphStep(0);
     graphStepRef.current = 0;
@@ -111,8 +114,8 @@ function App() {
       );
     } finally {
       setIsSimulating(false);
+      isSimulatingRef.current = false;
     }
-    
   };
 
   return (

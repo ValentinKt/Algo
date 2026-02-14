@@ -10,12 +10,12 @@ import java.util.function.Consumer;
 public class IO {
     private static final ThreadLocal<List<String>> logBuffer = ThreadLocal.withInitial(ArrayList::new);
     private static final ThreadLocal<Consumer<String>> logListener = new ThreadLocal<>();
-    private static boolean capturing = false;
+    private static final ThreadLocal<Boolean> capturing = ThreadLocal.withInitial(() -> false);
 
     /// Active la capture des sorties console.
     public static void startCapturing() {
         logBuffer.get().clear();
-        capturing = true;
+        capturing.set(true);
         logListener.remove();
     }
 
@@ -31,7 +31,7 @@ public class IO {
     ///
     /// @return la liste des messages capturés.
     public static List<String> stopCapturing() {
-        capturing = false;
+        capturing.set(false);
         logListener.remove();
         return new ArrayList<>(logBuffer.get());
     }
@@ -40,7 +40,7 @@ public class IO {
     ///
     /// @param message le message à afficher.
     public static void println(String message) {
-        if (capturing) {
+        if (capturing.get()) {
             logBuffer.get().add(message);
             var listener = logListener.get();
             if (listener != null) {
@@ -59,7 +59,7 @@ public class IO {
     ///
     /// @param message le message à afficher.
     public static void print(String message) {
-        if (capturing) {
+        if (capturing.get()) {
             var buffer = logBuffer.get();
             if (buffer.isEmpty()) {
                 buffer.add(message);
