@@ -3,6 +3,7 @@ package com.algo.service;
 
 
 import com.algo.base.Algorithm;
+import com.algo.entity.AlgorithmEntity;
 import com.algo.entity.ExecutionLog;
 import com.algo.repository.AlgorithmRepository;
 import com.algo.repository.ExecutionLogRepository;
@@ -22,6 +23,24 @@ import org.springframework.stereotype.Service;
 /// Service responsable de la gestion et de l'exécution des algorithmes.
 @Service
 public class AlgorithmService {
+
+    /// # AlgorithmComplexity
+    ///
+    /// Complexité temporelle et spatiale d'un algorithme.
+    public record AlgorithmComplexity(String time, String space) {}
+
+    /// # AlgorithmDefinition
+    ///
+    /// Définition complète d'un algorithme côté frontend.
+    public record AlgorithmDefinition(
+        String id,
+        String name,
+        String category,
+        String description,
+        AlgorithmComplexity complexity,
+        String pseudoCode,
+        String mermaid
+    ) {}
 
     private final ExecutionLogRepository repository;
     private final AlgorithmRepository algorithmRepository;
@@ -82,6 +101,42 @@ public class AlgorithmService {
                 return algorithmMap.get(entity.getId());
             })
             .orElse(null);
+    }
+
+    /// Liste les algorithmes stockés en base sous forme de définitions frontend.
+    ///
+    /// @return la liste des définitions.
+    public List<AlgorithmDefinition> listAlgorithmDefinitions() {
+        return algorithmRepository.findAll().stream()
+            .map(this::toDefinition)
+            .toList();
+    }
+
+    /// Synchronise les définitions d'algorithmes envoyées par le frontend.
+    ///
+    /// @param algorithms liste des définitions à persister.
+    public void syncAlgorithms(List<AlgorithmDefinition> algorithms) {
+        if (algorithms == null || algorithms.isEmpty()) {
+            return;
+        }
+        for (var definition : algorithms) {
+            if (definition == null || definition.id() == null || definition.id().isBlank()) {
+                continue;
+            }
+            var entity = algorithmRepository.findById(definition.id())
+                .orElseGet(AlgorithmEntity::new);
+            entity.setId(definition.id());
+            entity.setName(definition.name());
+            entity.setDescription(definition.description());
+            entity.setCategory(definition.category());
+            entity.setPseudoCode(definition.pseudoCode());
+            entity.setMermaid(definition.mermaid());
+            if (definition.complexity() != null) {
+                entity.setComplexityTime(definition.complexity().time());
+                entity.setComplexitySpace(definition.complexity().space());
+            }
+            algorithmRepository.save(entity);
+        }
     }
 
     /// Exécute un algorithme par son identifiant.
@@ -191,5 +246,20 @@ public class AlgorithmService {
         }
 
         return logs;
+    }
+
+    private AlgorithmDefinition toDefinition(AlgorithmEntity entity) {
+        var complexityTime = entity.getComplexityTime() != null ? entity.getComplexityTime() : "N/A";
+        var complexitySpace = entity.getComplexitySpace() != null ? entity.getComplexitySpace() : "N/A";
+        var baseComplexity = new AlgorithmComplexity(complexityTime, complexitySpace);
+        return new AlgorithmDefinition(
+            entity.getId(),
+            entity.getName(),
+            entity.getCategory(),
+            entity.getDescription(),
+            baseComplexity,
+            entity.getPseudoCode(),
+            entity.getMermaid()
+        );
     }
 }

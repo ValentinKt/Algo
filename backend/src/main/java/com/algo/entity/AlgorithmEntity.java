@@ -21,6 +21,16 @@ public class AlgorithmEntity {
     private String fullJson;
     
     private String category;
+
+    @Column(columnDefinition = "TEXT")
+    private String pseudoCode;
+
+    @Column(columnDefinition = "TEXT")
+    private String mermaid;
+
+    private String complexityTime;
+
+    private String complexitySpace;
     
     private LocalDateTime lastSync;
 
@@ -56,6 +66,18 @@ public class AlgorithmEntity {
 
     public String getCategory() { return category; }
     public void setCategory(String category) { this.category = category; }
+
+    public String getPseudoCode() { return pseudoCode; }
+    public void setPseudoCode(String pseudoCode) { this.pseudoCode = pseudoCode; }
+
+    public String getMermaid() { return mermaid; }
+    public void setMermaid(String mermaid) { this.mermaid = mermaid; }
+
+    public String getComplexityTime() { return complexityTime; }
+    public void setComplexityTime(String complexityTime) { this.complexityTime = complexityTime; }
+
+    public String getComplexitySpace() { return complexitySpace; }
+    public void setComplexitySpace(String complexitySpace) { this.complexitySpace = complexitySpace; }
 
     public LocalDateTime getLastSync() { return lastSync; }
     public void setLastSync(LocalDateTime lastSync) { this.lastSync = lastSync; }

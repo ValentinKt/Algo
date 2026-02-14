@@ -31,6 +31,7 @@ import { Separator } from "@/components/ui/separator";
 import { webSocketService } from './lib/websocket';
 
 function App() {
+  const [algorithms, setAlgorithms] = useState<Algorithm[]>(ALGORITHMS);
   const [selectedAlgo, setSelectedAlgo] = useState<Algorithm>(ALGORITHMS[0]);
   const [activeTab, setActiveTab] = useState<string>("pseudo");
   const [isSimulating, setIsSimulating] = useState(false);
@@ -42,10 +43,37 @@ function App() {
   const graphCompleteRef = useRef(false);
   const isSimulatingRef = useRef(false);
 
-  const filteredAlgorithms = ALGORITHMS.filter(algo => 
+  const filteredAlgorithms = algorithms.filter(algo => 
     algo.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
     algo.category.toLowerCase().includes(searchQuery.toLowerCase())
   );
+
+  useEffect(() => {
+    const loadAlgorithms = async () => {
+      try {
+        const syncResponse = await fetch('http://localhost:8080/api/algorithms/sync', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(ALGORITHMS),
+        });
+        if (!syncResponse.ok) {
+          throw new Error(`Erreur de synchronisation: ${syncResponse.status}`);
+        }
+        const response = await fetch('http://localhost:8080/api/algorithms');
+        if (!response.ok) {
+          throw new Error(`Erreur de chargement: ${response.status}`);
+        }
+        const data = await response.json();
+        if (Array.isArray(data) && data.length > 0) {
+          setAlgorithms(data);
+          setSelectedAlgo((current) => data.find((algo) => algo.id === current.id) ?? data[0]);
+        }
+      } catch {
+        toast.error('Impossible de charger les algorithmes depuis le backend.');
+      }
+    };
+    loadAlgorithms();
+  }, []);
 
   useEffect(() => {
     webSocketService.connect(
@@ -227,7 +255,7 @@ function App() {
               </div>
               <ScrollArea className="h-[calc(100vh-100px)] p-4">
                 <div className="space-y-1.5">
-                  {ALGORITHMS.map((algo) => (
+                  {algorithms.map((algo) => (
                     <button
                       key={algo.id}
                       onClick={() => handleAlgoChange(algo)}
