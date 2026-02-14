@@ -86,7 +86,7 @@ public class AlgorithmService {
     /// @param input données d'entrée.
     /// @return liste des logs d'exécution.
     public List<String> execute(String algoId, int[] input) {
-        IO.startCapturing();
+        IO.startCapturing(line -> messagingTemplate.convertAndSend("/topic/stdout", line));
         Algorithm executedAlgorithm = null;
         
         try {

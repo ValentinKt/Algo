@@ -2,18 +2,29 @@ package com.algo.utils;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 /// # IO
 ///
 /// Classe utilitaire pour la gestion des entrées/sorties et la capture des logs d'exécution.
 public class IO {
     private static final ThreadLocal<List<String>> logBuffer = ThreadLocal.withInitial(ArrayList::new);
+    private static final ThreadLocal<Consumer<String>> logListener = new ThreadLocal<>();
     private static boolean capturing = false;
 
     /// Active la capture des sorties console.
     public static void startCapturing() {
         logBuffer.get().clear();
         capturing = true;
+        logListener.remove();
+    }
+
+    /// Active la capture des sorties console avec un écouteur de ligne.
+    ///
+    /// @param listener le callback déclenché à chaque println.
+    public static void startCapturing(Consumer<String> listener) {
+        startCapturing();
+        logListener.set(listener);
     }
 
     /// Désactive la capture et retourne les logs accumulés.
@@ -21,6 +32,7 @@ public class IO {
     /// @return la liste des messages capturés.
     public static List<String> stopCapturing() {
         capturing = false;
+        logListener.remove();
         return new ArrayList<>(logBuffer.get());
     }
 
@@ -30,6 +42,10 @@ public class IO {
     public static void println(String message) {
         if (capturing) {
             logBuffer.get().add(message);
+            var listener = logListener.get();
+            if (listener != null) {
+                listener.accept(message);
+            }
         }
         System.out.println(message);
     }

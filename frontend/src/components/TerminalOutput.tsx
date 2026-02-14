@@ -39,7 +39,8 @@ const TerminalOutput = ({ logs, onClear }: TerminalOutputProps) => {
   }, [logs]);
 
   const handleCopy = () => {
-    const text = logs.join('\n').replace(/\x1b\[[0-9;]*m/g, '');
+    const ansi = String.fromCharCode(27);
+    const text = logs.join('\n').replace(new RegExp(`${ansi}\\[[0-9;]*m`, 'g'), '');
     navigator.clipboard.writeText(text);
     setCopied(true);
     toast.success("Logs copiés dans le presse-papier");

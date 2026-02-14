@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ALGORITHMS, type Algorithm } from './data/algorithms';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -28,6 +28,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Separator } from "@/components/ui/separator";
+import { webSocketService } from './lib/websocket';
 
 function App() {
   const [selectedAlgo, setSelectedAlgo] = useState<Algorithm>(ALGORITHMS[0]);
@@ -36,51 +37,27 @@ function App() {
   const [logs, setLogs] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [graphStep, setGraphStep] = useState(0);
-  const stdoutTimerRef = useRef<number | null>(null);
-  const stdoutIndexRef = useRef(0);
-  const stdoutLogsRef = useRef<string[]>([]);
 
   const filteredAlgorithms = ALGORITHMS.filter(algo => 
     algo.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
     algo.category.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const clearStdoutTimer = () => {
-    if (stdoutTimerRef.current !== null) {
-      window.clearInterval(stdoutTimerRef.current);
-      stdoutTimerRef.current = null;
-    }
-  };
-
-  const startStdoutStreaming = (lines: string[]) => {
-    clearStdoutTimer();
-    stdoutLogsRef.current = lines;
-    stdoutIndexRef.current = 0;
-    setLogs([]);
-    setGraphStep(0);
-
-    stdoutTimerRef.current = window.setInterval(() => {
-      const idx = stdoutIndexRef.current;
-      if (idx >= stdoutLogsRef.current.length) {
-        clearStdoutTimer();
-        return;
-      }
-
-      const nextLine = stdoutLogsRef.current[idx];
-      stdoutIndexRef.current += 1;
-      setLogs(prev => [...prev, nextLine]);
-      setGraphStep(stdoutIndexRef.current);
-    }, 120);
-  };
-
   useEffect(() => {
+    webSocketService.connect(
+      (step) => {
+        setGraphStep(step.stepNumber);
+      },
+      (line) => {
+        setLogs(prev => [...prev, line]);
+      }
+    );
     return () => {
-      clearStdoutTimer();
+      webSocketService.disconnect();
     };
   }, []);
 
   const handleAlgoChange = (algo: Algorithm) => {
-    clearStdoutTimer();
     setSelectedAlgo(algo);
     setLogs([]);
     setGraphStep(0);
@@ -90,10 +67,12 @@ function App() {
 
   const executeAlgorithm = async () => {
     setIsSimulating(true);
-    setLogs([]); // Reset logs for new execution
+    setLogs([]);
+    setGraphStep(0);
     const startTime = Date.now();
     
-    toast.promise(
+    try {
+      await toast.promise(
       async () => {
         const response = await fetch(`http://localhost:8080/api/algorithms/${selectedAlgo.id}/execute`, {
           method: 'POST',
@@ -102,9 +81,7 @@ function App() {
         });
 
         if (!response.ok) throw new Error(`Erreur serveur: ${response.status}`);
-        const results = await response.json();
-        startStdoutStreaming(results);
-        return results;
+        return response.json();
       },
       {
         loading: 'Exécution de l\'algorithme en cours...',
@@ -114,9 +91,11 @@ function App() {
         },
         error: 'Erreur lors de l\'exécution.',
       }
-    );
+      );
+    } finally {
+      setIsSimulating(false);
+    }
     
-    setIsSimulating(false);
   };
 
   return (
@@ -332,7 +311,6 @@ function App() {
                     </div>
                     <div className="flex-1 p-8 overflow-hidden">
                       <TerminalOutput logs={logs} onClear={() => {
-                        clearStdoutTimer();
                         setLogs([]);
                         setGraphStep(0);
                       }} />
