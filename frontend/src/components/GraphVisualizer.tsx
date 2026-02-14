@@ -326,11 +326,31 @@ const GraphVisualizer: React.FC<GraphVisualizerProps> = ({
   // Helper sets for fast lookup
   const visitedSet = useMemo(() => new Set(visitedNodes), [visitedNodes]);
 
-  const setupZoom = useCallback((svgElement: SVGSVGElement, gElement: SVGGElement) => {
-    if (!containerRef.current) return;
+  const performFit = useCallback(() => {
+    if (!containerRef.current || !svgRef.current || !zoomRef.current || layout.nodes.length === 0) return;
+    
+    const { width: containerWidth, height: containerHeight } = containerRef.current.getBoundingClientRect();
+    const { width: graphWidth, height: graphHeight, minX, minY } = layout.bounds;
+    
+    if (graphWidth === 0 || graphHeight === 0 || containerWidth === 0 || containerHeight === 0) return;
 
-    const svgD3 = d3.select(svgElement);
-    const gD3 = d3.select(gElement);
+    const scale = Math.min(
+        containerWidth / graphWidth, 
+        containerHeight / graphHeight
+    ) * 0.9;
+    
+    const tx = (containerWidth - graphWidth * scale) / 2 - minX * scale;
+    const ty = (containerHeight - graphHeight * scale) / 2 - minY * scale;
+
+    const svgD3 = d3.select(svgRef.current);
+    svgD3.call(zoomRef.current.transform, d3Zoom.zoomIdentity.translate(tx, ty).scale(scale));
+  }, [layout]);
+
+  useEffect(() => {
+    if (!svgRef.current || !gRef.current) return;
+
+    const svgD3 = d3.select(svgRef.current);
+    const gD3 = d3.select(gRef.current);
 
     const zoom = d3Zoom.zoom<SVGSVGElement, unknown>()
       .scaleExtent([0.1, 4]) 
@@ -340,41 +360,28 @@ const GraphVisualizer: React.FC<GraphVisualizerProps> = ({
 
     zoomRef.current = zoom;
     svgD3.call(zoom);
+    
+    // Initial fit
+    requestAnimationFrame(performFit);
 
-    // Initial Fit
-    const performFit = () => {
-      if (!containerRef.current || layout.nodes.length === 0) return;
-      
-      const { width: containerWidth, height: containerHeight } = containerRef.current.getBoundingClientRect();
-      const { width: graphWidth, height: graphHeight, minX, minY } = layout.bounds;
-      
-      if (graphWidth === 0 || graphHeight === 0) return;
+  }, [performFit]);
 
-      const scale = Math.min(
-          containerWidth / graphWidth, 
-          containerHeight / graphHeight, 
-          0.9 
-      );
-      
-      const tx = (containerWidth - graphWidth * scale) / 2 - minX * scale;
-      const ty = (containerHeight - graphHeight * scale) / 2 - minY * scale;
-
-      svgD3.call(zoom.transform, d3Zoom.zoomIdentity.translate(tx, ty).scale(scale));
-    };
-
-    setTimeout(performFit, 50);
-  }, [layout.bounds, layout.nodes.length]);
-
+  // Resize Observer
   useEffect(() => {
-    if (!svgRef.current || !gRef.current) return;
-    setupZoom(svgRef.current, gRef.current);
-  }, [setupZoom]);
+      if (!containerRef.current) return;
+      
+      const ro = new ResizeObserver(() => {
+          requestAnimationFrame(performFit);
+      });
+      
+      ro.observe(containerRef.current);
+      
+      return () => ro.disconnect();
+  }, [performFit]);
 
   const handleZoomIn = () => svgRef.current && zoomRef.current && d3.select(svgRef.current).call(zoomRef.current.scaleBy, 1.3);
   const handleZoomOut = () => svgRef.current && zoomRef.current && d3.select(svgRef.current).call(zoomRef.current.scaleBy, 0.7);
-  const handleReset = () => {
-      if (svgRef.current && gRef.current) setupZoom(svgRef.current, gRef.current);
-  };
+  const handleReset = () => performFit();
 
   return (
     <div className={`relative w-full h-full flex flex-col bg-white dark:bg-slate-900 rounded-xl overflow-hidden shadow-inner border border-slate-200 dark:border-slate-800 ${className}`}>
@@ -422,8 +429,8 @@ const GraphVisualizer: React.FC<GraphVisualizerProps> = ({
             ref={svgRef}
             width="100%"
             height="100%"
-            viewBox={`${layout.bounds.minX} ${layout.bounds.minY} ${layout.bounds.width} ${layout.bounds.height}`}
             preserveAspectRatio="xMidYMid meet"
+            className="w-full h-full"
           >
             <defs>
               <marker id="arrow-default" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">

@@ -85,7 +85,10 @@ const TerminalOutput = ({ logs, onClear }: TerminalOutputProps) => {
         ref={scrollRef}
         className="flex-1 overflow-y-auto pr-4 scrollbar-thin scrollbar-thumb-slate-800 scrollbar-track-transparent"
       >
-        <div className="space-y-1.5 font-mono text-[13px] leading-relaxed">
+        <div 
+            className="space-y-1.5 font-mono text-sm leading-relaxed"
+            style={{ fontFamily: 'Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' }}
+        >
           {logs.map((log, i) => (
             <div key={i} className="flex gap-4 group/line">
               <span className="w-8 text-right text-slate-600 select-none shrink-0 font-bold opacity-50 group-hover/line:opacity-100 transition-opacity">

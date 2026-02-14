@@ -99,7 +99,16 @@ const AlgorithmVisualizer: React.FC = () => {
   const graphState = (currentStep?.state ?? {}) as {
     matrix?: number[][];
     colors?: number[];
+    currentNode?: string;
   };
+
+  // Derive visitedNodes from colors if available (for graph coloring)
+  const visitedNodes = React.useMemo(() => {
+    if (!graphState.colors) return [];
+    return graphState.colors
+        .map((color, index) => color > 0 ? index.toString() : null)
+        .filter((id): id is string => id !== null);
+  }, [graphState.colors]);
 
   // Helper to get category color
   const getCategoryStyles = (category?: string) => {
@@ -240,6 +249,8 @@ const AlgorithmVisualizer: React.FC = () => {
                         <GraphVisualizer 
                            adjacencyMatrix={graphState.matrix}
                            colors={graphState.colors}
+                           visitedNodes={visitedNodes}
+                           currentNode={graphState.currentNode || null}
                            className="w-full h-full min-h-[500px]"
                         />
                       ) : (
