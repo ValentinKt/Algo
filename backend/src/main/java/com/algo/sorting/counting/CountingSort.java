@@ -45,6 +45,46 @@ public class CountingSort implements Algorithm {
         return "SORTING";
     }
 
+    @Override
+    public String getPseudoCode() {
+        return """
+            function countingSort(array):
+                max = findMax(array)
+                count = array of size max+1 initialized to 0
+                for x in array:
+                    count[x]++
+                
+                // Reconstruct sorted array
+                index = 0
+                for i = 0 to max:
+                    while count[i] > 0:
+                        array[index] = i
+                        index++
+                        count[i]--
+            """;
+    }
+
+    @Override
+    public String getComplexityTime() {
+        return "O(n + k)";
+    }
+
+    @Override
+    public String getComplexitySpace() {
+        return "O(k)";
+    }
+
+    @Override
+    public String getMermaid() {
+        return """
+            graph TD
+                A[Start] --> B[Find Max Value]
+                B --> C[Count Frequencies]
+                C --> D[Reconstruct Array]
+                D --> E[End]
+            """;
+    }
+
     private int stepCount = 0;
 
     @Override

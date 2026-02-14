@@ -36,6 +36,50 @@ public class NQueensSolver implements Algorithm {
     }
 
     @Override
+    public String getPseudoCode() {
+        return """
+            function solveNQueens(board, col):
+                if col >= N:
+                    return true
+                for i = 0 to N-1:
+                    if isSafe(board, i, col):
+                        board[i][col] = 1
+                        if solveNQueens(board, col + 1):
+                            return true
+                        board[i][col] = 0 // Backtrack
+                return false
+            """;
+    }
+
+    @Override
+    public String getComplexityTime() {
+        return "O(N!)";
+    }
+
+    @Override
+    public String getComplexitySpace() {
+        return "O(N^2)";
+    }
+
+    @Override
+    public String getMermaid() {
+        return """
+            graph TD
+                A[Start] --> B{Col >= N?}
+                B -- Yes --> C[Return True]
+                B -- No --> D[Try Rows 0 to N-1]
+                D --> E{Is Safe?}
+                E -- Yes --> F[Place Queen]
+                F --> G[Recursive Call (Col + 1)]
+                G -- True --> C
+                G -- False --> H[Backtrack (Remove Queen)]
+                H --> D
+                E -- No --> D
+                D -- All Rows Tried --> I[Return False]
+            """;
+    }
+
+    @Override
     public Object execute(Map<String, Object> params, Consumer<AlgorithmStep> stepListener) {
         var n = (int) params.getOrDefault("n", 8);
         this.boardSize = n;

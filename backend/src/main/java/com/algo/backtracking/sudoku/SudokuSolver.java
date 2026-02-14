@@ -38,6 +38,51 @@ public class SudokuSolver implements Algorithm {
         return "BACKTRACKING";
     }
 
+    @Override
+    public String getPseudoCode() {
+        return """
+            function solveSudoku(board):
+                row, col = findEmptyLocation(board)
+                if no empty location:
+                    return true
+                for num = 1 to 9:
+                    if isSafe(board, row, col, num):
+                        board[row][col] = num
+                        if solveSudoku(board):
+                            return true
+                        board[row][col] = 0 // Backtrack
+                return false
+            """;
+    }
+
+    @Override
+    public String getComplexityTime() {
+        return "O(9^(n*n))";
+    }
+
+    @Override
+    public String getComplexitySpace() {
+        return "O(n*n)";
+    }
+
+    @Override
+    public String getMermaid() {
+        return """
+            graph TD
+                A[Start] --> B{Find Empty Cell}
+                B -- None --> C[Return True]
+                B -- Found --> D[Try numbers 1-9]
+                D --> E{Is Safe?}
+                E -- Yes --> F[Place Number]
+                F --> G[Recursive Call]
+                G -- True --> C
+                G -- False --> H[Backtrack (Reset Cell)]
+                H --> D
+                E -- No --> D
+                D -- All tried --> I[Return False]
+            """;
+    }
+
     private int stepCount = 0;
 
     @Override

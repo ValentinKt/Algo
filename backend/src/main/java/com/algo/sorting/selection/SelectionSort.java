@@ -42,6 +42,50 @@ public class SelectionSort implements Algorithm {
     }
 
     @Override
+    public String getPseudoCode() {
+        return """
+            function selectionSort(array):
+                n = length(array)
+                for i = 0 to n - 2:
+                    min = i
+                    for j = i + 1 to n - 1:
+                        if array[j] < array[min]:
+                            min = j
+                    if min != i:
+                        swap(array[i], array[min])
+            """;
+    }
+
+    @Override
+    public String getComplexityTime() {
+        return "O(n²)";
+    }
+
+    @Override
+    public String getComplexitySpace() {
+        return "O(1)";
+    }
+
+    @Override
+    public String getMermaid() {
+        return """
+            graph TD
+                A[Start] --> B[For i = 0 to n-2]
+                B --> C[Set min = i]
+                C --> D[For j = i+1 to n-1]
+                D --> E{array[j] < array[min]?}
+                E -- Yes --> F[min = j]
+                E -- No --> D
+                F --> D
+                D -- End Loop --> G{min != i?}
+                G -- Yes --> H[Swap array[i] and array[min]]
+                G -- No --> B
+                H --> B
+                B -- End Loop --> I[End]
+            """;
+    }
+
+    @Override
     public Object execute(Map<String, Object> params, Consumer<AlgorithmStep> stepListener) {
         var input = (int[]) params.get("input");
         if (input == null) return null;

@@ -159,7 +159,11 @@ public class GraphColoring implements Algorithm {
                 
                 stepListener.accept(new AlgorithmStep(
                     getId(), ++stepCount, "Essai couleur %d pour sommet %d".formatted(colorIndex, currentVertex), 
-                    Map.of("colors", assignedColors.clone(), "matrix", adjacencyMatrix), "GRAPH"
+                    Map.of(
+                        "colors", assignedColors.clone(), 
+                        "matrix", adjacencyMatrix,
+                        "currentNode", String.valueOf(currentVertex)
+                    ), "GRAPH"
                 ));
 
                 if (solveRecursive(currentVertex + 1, stepListener)) {
@@ -171,7 +175,11 @@ public class GraphColoring implements Algorithm {
                 
                 stepListener.accept(new AlgorithmStep(
                     getId(), ++stepCount, "Backtracking sommet %d".formatted(currentVertex), 
-                    Map.of("colors", assignedColors.clone(), "matrix", adjacencyMatrix), "GRAPH"
+                    Map.of(
+                        "colors", assignedColors.clone(), 
+                        "matrix", adjacencyMatrix,
+                        "currentNode", String.valueOf(currentVertex)
+                    ), "GRAPH"
                 ));
             }
         }

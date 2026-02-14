@@ -43,6 +43,48 @@ public class BubbleSort implements Algorithm {
     }
 
     @Override
+    public String getPseudoCode() {
+        return """
+            function bubbleSort(array):
+                n = length(array)
+                do
+                    swapped = false
+                    for i = 1 to n-1:
+                        if array[i-1] > array[i]:
+                            swap(array[i-1], array[i])
+                            swapped = true
+                while swapped
+            """;
+    }
+
+    @Override
+    public String getComplexityTime() {
+        return "O(n²)";
+    }
+
+    @Override
+    public String getComplexitySpace() {
+        return "O(1)";
+    }
+
+    @Override
+    public String getMermaid() {
+        return """
+            graph TD
+                A[Start] --> B[Initialize swapped = false]
+                B --> C[Loop i from 0 to n-2]
+                C --> D{Is array[i] > array[i+1]?}
+                D -- Yes --> E[Swap array[i] and array[i+1]]
+                E --> F[Set swapped = true]
+                F --> C
+                D -- No --> C
+                C -- End Loop --> G{Was swapped true?}
+                G -- Yes --> B
+                G -- No --> H[End]
+            """;
+    }
+
+    @Override
     public Object execute(Map<String, Object> params, Consumer<AlgorithmStep> stepListener) {
         var input = (int[]) params.get("input");
         if (input == null) return null;

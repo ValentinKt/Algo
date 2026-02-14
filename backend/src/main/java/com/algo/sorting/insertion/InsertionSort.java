@@ -43,6 +43,47 @@ public class InsertionSort implements Algorithm {
     }
 
     @Override
+    public String getPseudoCode() {
+        return """
+            function insertionSort(array):
+                for i = 1 to length(array) - 1:
+                    key = array[i]
+                    j = i - 1
+                    while j >= 0 and array[j] > key:
+                        array[j+1] = array[j]
+                        j = j - 1
+                    array[j+1] = key
+            """;
+    }
+
+    @Override
+    public String getComplexityTime() {
+        return "O(n²)";
+    }
+
+    @Override
+    public String getComplexitySpace() {
+        return "O(1)";
+    }
+
+    @Override
+    public String getMermaid() {
+        return """
+            graph TD
+                A[Start] --> B[For i = 1 to n-1]
+                B --> C[Set key = array[i]]
+                C --> D[Set j = i - 1]
+                D --> E{j >= 0 and array[j] > key?}
+                E -- Yes --> F[array[j+1] = array[j]]
+                F --> G[j = j - 1]
+                G --> E
+                E -- No --> H[array[j+1] = key]
+                H --> B
+                B -- End Loop --> I[End]
+            """;
+    }
+
+    @Override
     public Object execute(Map<String, Object> params, Consumer<AlgorithmStep> stepListener) {
         var input = (int[]) params.get("input");
         if (input == null) return null;

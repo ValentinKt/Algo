@@ -41,6 +41,40 @@ public class QuickSort implements Algorithm {
         return "SORTING";
     }
 
+    @Override
+    public String getPseudoCode() {
+        return """
+            function quickSort(arr, low, high):
+                if low < high:
+                    pi = partition(arr, low, high)
+                    quickSort(arr, low, pi - 1)
+                    quickSort(arr, pi + 1, high)
+            """;
+    }
+
+    @Override
+    public String getComplexityTime() {
+        return "O(n log n)";
+    }
+
+    @Override
+    public String getComplexitySpace() {
+        return "O(log n)";
+    }
+
+    @Override
+    public String getMermaid() {
+        return """
+            graph TD
+                A[Start] --> B{low < high?}
+                B -- Yes --> C[Partition Array]
+                C --> D[Recursive Call Left]
+                D --> E[Recursive Call Right]
+                E --> F[End]
+                B -- No --> F
+            """;
+    }
+
     private int stepCount = 0;
 
     @Override

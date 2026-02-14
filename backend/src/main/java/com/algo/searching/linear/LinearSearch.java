@@ -43,6 +43,39 @@ public class LinearSearch implements Algorithm {
     }
 
     @Override
+    public String getPseudoCode() {
+        return """
+            function linearSearch(array, target):
+                for i = 0 to length(array) - 1:
+                    if array[i] == target:
+                        return i
+                return -1
+            """;
+    }
+
+    @Override
+    public String getComplexityTime() {
+        return "O(n)";
+    }
+
+    @Override
+    public String getComplexitySpace() {
+        return "O(1)";
+    }
+
+    @Override
+    public String getMermaid() {
+        return """
+            graph TD
+                A[Start] --> B[Loop through array]
+                B --> C{Found target?}
+                C -- Yes --> D[Return index]
+                C -- No --> B
+                B -- End Loop --> E[Return -1]
+            """;
+    }
+
+    @Override
     public Object execute(Map<String, Object> params, Consumer<AlgorithmStep> stepListener) {
         var input = (int[]) params.get("input");
         var target = (int) params.getOrDefault("target", 0);

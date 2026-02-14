@@ -41,6 +41,42 @@ public class MergeSort implements Algorithm {
         return "SORTING";
     }
 
+    @Override
+    public String getPseudoCode() {
+        return """
+            function mergeSort(arr, l, r):
+                if l < r:
+                    m = l + (r - l) / 2
+                    mergeSort(arr, l, m)
+                    mergeSort(arr, m + 1, r)
+                    merge(arr, l, m, r)
+            """;
+    }
+
+    @Override
+    public String getComplexityTime() {
+        return "O(n log n)";
+    }
+
+    @Override
+    public String getComplexitySpace() {
+        return "O(n)";
+    }
+
+    @Override
+    public String getMermaid() {
+        return """
+            graph TD
+                A[Start] --> B{l < r?}
+                B -- Yes --> C[Calculate m]
+                C --> D[Recursive Call Left]
+                D --> E[Recursive Call Right]
+                E --> F[Merge Results]
+                F --> G[End]
+                B -- No --> G
+            """;
+    }
+
     private int stepCount = 0;
 
     @Override

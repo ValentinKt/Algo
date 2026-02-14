@@ -55,6 +55,51 @@ public class RatInAMaze implements Algorithm {
     }
 
     @Override
+    public String getPseudoCode() {
+        return """
+            function solveMaze(maze, x, y, sol):
+                if x, y is goal:
+                    sol[x][y] = 1
+                    return true
+                if isSafe(maze, x, y):
+                    sol[x][y] = 1
+                    if solveMaze(maze, x+1, y, sol): return true
+                    if solveMaze(maze, x, y+1, sol): return true
+                    sol[x][y] = 0 // Backtrack
+                    return false
+                return false
+            """;
+    }
+
+    @Override
+    public String getComplexityTime() {
+        return "O(2^(N^2))";
+    }
+
+    @Override
+    public String getComplexitySpace() {
+        return "O(N^2)";
+    }
+
+    @Override
+    public String getMermaid() {
+        return """
+            graph TD
+                A[Start] --> B{Is Goal?}
+                B -- Yes --> C[Return True]
+                B -- No --> D{Is Safe?}
+                D -- Yes --> E[Mark Path]
+                E --> F[Move Right]
+                F -- Success --> C
+                F -- Fail --> G[Move Down]
+                G -- Success --> C
+                G -- Fail --> H[Backtrack (Unmark)]
+                H --> I[Return False]
+                D -- No --> I
+            """;
+    }
+
+    @Override
     public Object execute(Map<String, Object> params, Consumer<AlgorithmStep> stepListener) {
         var maze = (int[][]) params.get("maze");
         if (maze == null) return false;

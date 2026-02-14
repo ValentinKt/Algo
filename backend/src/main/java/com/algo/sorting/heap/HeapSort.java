@@ -41,6 +41,41 @@ public class HeapSort implements Algorithm {
         return "SORTING";
     }
 
+    @Override
+    public String getPseudoCode() {
+        return """
+            function heapSort(arr):
+                n = length(arr)
+                buildMaxHeap(arr, n)
+                for i = n - 1 down to 1:
+                    swap(arr[0], arr[i])
+                    heapify(arr, i, 0)
+            """;
+    }
+
+    @Override
+    public String getComplexityTime() {
+        return "O(n log n)";
+    }
+
+    @Override
+    public String getComplexitySpace() {
+        return "O(1)";
+    }
+
+    @Override
+    public String getMermaid() {
+        return """
+            graph TD
+                A[Start] --> B[Build Max Heap]
+                B --> C[For i = n-1 down to 1]
+                C --> D[Swap arr[0] and arr[i]]
+                D --> E[Heapify Root]
+                E --> C
+                C -- End Loop --> F[End]
+            """;
+    }
+
     private int stepCount = 0;
 
     @Override

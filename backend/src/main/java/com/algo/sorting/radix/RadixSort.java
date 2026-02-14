@@ -44,6 +44,38 @@ public class RadixSort implements Algorithm {
     }
 
     @Override
+    public String getPseudoCode() {
+        return """
+            function radixSort(array):
+                max = getMax(array)
+                for exp = 1 to max/exp > 0:
+                    countingSort(array, exp)
+            """;
+    }
+
+    @Override
+    public String getComplexityTime() {
+        return "O(nk)";
+    }
+
+    @Override
+    public String getComplexitySpace() {
+        return "O(n + k)";
+    }
+
+    @Override
+    public String getMermaid() {
+        return """
+            graph TD
+                A[Start] --> B[Find Max Element]
+                B --> C[Loop through digits (exp)]
+                C --> D[Counting Sort by Digit]
+                D --> C
+                C -- All digits processed --> E[End]
+            """;
+    }
+
+    @Override
     public Object execute(Map<String, Object> params, Consumer<AlgorithmStep> stepListener) {
         var input = (int[]) params.get("input");
         if (input == null) return null;

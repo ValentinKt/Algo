@@ -44,6 +44,48 @@ public class ShellSort implements Algorithm {
     }
 
     @Override
+    public String getPseudoCode() {
+        return """
+            function shellSort(array):
+                n = length(array)
+                gap = n / 2
+                while gap > 0:
+                    for i = gap to n-1:
+                        temp = array[i]
+                        j = i
+                        while j >= gap and array[j - gap] > temp:
+                            array[j] = array[j - gap]
+                            j = j - gap
+                        array[j] = temp
+                    gap = gap / 2
+            """;
+    }
+
+    @Override
+    public String getComplexityTime() {
+        return "O(n log² n)";
+    }
+
+    @Override
+    public String getComplexitySpace() {
+        return "O(1)";
+    }
+
+    @Override
+    public String getMermaid() {
+        return """
+            graph TD
+                A[Start] --> B[Initialize gap = n/2]
+                B --> C{gap > 0?}
+                C -- Yes --> D[For i = gap to n-1]
+                D --> E[Insertion Sort with gap]
+                E --> F[gap = gap / 2]
+                F --> C
+                C -- No --> G[End]
+            """;
+    }
+
+    @Override
     public Object execute(Map<String, Object> params, Consumer<AlgorithmStep> stepListener) {
         var input = (int[]) params.get("input");
         if (input == null) return null;

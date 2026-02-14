@@ -40,6 +40,51 @@ public class BinarySearch implements Algorithm {
     }
 
     @Override
+    public String getPseudoCode() {
+        return """
+            function binarySearch(array, target):
+                low = 0
+                high = length(array) - 1
+                while low <= high:
+                    mid = low + (high - low) / 2
+                    if array[mid] == target:
+                        return mid
+                    if array[mid] < target:
+                        low = mid + 1
+                    else:
+                        high = mid - 1
+                return -1
+            """;
+    }
+
+    @Override
+    public String getComplexityTime() {
+        return "O(log n)";
+    }
+
+    @Override
+    public String getComplexitySpace() {
+        return "O(1)";
+    }
+
+    @Override
+    public String getMermaid() {
+        return """
+            graph TD
+                A[Start] --> B{low <= high?}
+                B -- Yes --> C[Calculate mid]
+                C --> D{array[mid] == target?}
+                D -- Yes --> E[Return mid]
+                D -- No --> F{array[mid] < target?}
+                F -- Yes --> G[low = mid + 1]
+                F -- No --> H[high = mid - 1]
+                G --> B
+                H --> B
+                B -- No --> I[Return -1]
+            """;
+    }
+
+    @Override
     public Object execute(Map<String, Object> params, Consumer<AlgorithmStep> stepListener) {
         var input = (int[]) params.get("input");
         var target = (int) params.getOrDefault("target", 0);

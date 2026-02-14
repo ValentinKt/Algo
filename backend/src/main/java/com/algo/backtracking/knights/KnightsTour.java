@@ -59,6 +59,52 @@ public class KnightsTour implements Algorithm {
     }
 
     @Override
+    public String getPseudoCode() {
+        return """
+            function solveKT(x, y, movei, sol, xMove, yMove):
+                if movei == N*N:
+                    return true
+                for k = 0 to 7:
+                    next_x = x + xMove[k]
+                    next_y = y + yMove[k]
+                    if isSafe(next_x, next_y, sol):
+                        sol[next_x][next_y] = movei
+                        if solveKT(next_x, next_y, movei + 1, sol, xMove, yMove):
+                            return true
+                        sol[next_x][next_y] = -1 // Backtrack
+                return false
+            """;
+    }
+
+    @Override
+    public String getComplexityTime() {
+        return "O(8^(N^2))";
+    }
+
+    @Override
+    public String getComplexitySpace() {
+        return "O(N^2)";
+    }
+
+    @Override
+    public String getMermaid() {
+        return """
+            graph TD
+                A[Start] --> B{All Cells Visited?}
+                B -- Yes --> C[Return True]
+                B -- No --> D[Try 8 Possible Moves]
+                D --> E{Is Safe?}
+                E -- Yes --> F[Move Knight]
+                F --> G[Recursive Call (Move + 1)]
+                G -- True --> C
+                G -- False --> H[Backtrack (Unmark)]
+                H --> D
+                E -- No --> D
+                D -- All Moves Tried --> I[Return False]
+            """;
+    }
+
+    @Override
     public Object execute(Map<String, Object> params, Consumer<AlgorithmStep> stepListener) {
         var n = (int) params.getOrDefault("n", 5);
         this.boardSize = n > 6 ? 5 : n; // Limitation pour éviter les calculs trop longs

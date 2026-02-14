@@ -40,6 +40,53 @@ public class JumpSearch implements Algorithm {
     }
 
     @Override
+    public String getPseudoCode() {
+        return """
+            function jumpSearch(array, target):
+                n = length(array)
+                step = sqrt(n)
+                prev = 0
+                while array[min(step, n)-1] < target:
+                    prev = step
+                    step += sqrt(n)
+                    if prev >= n:
+                        return -1
+                while array[prev] < target:
+                    prev++
+                    if prev == min(step, n):
+                        return -1
+                if array[prev] == target:
+                    return prev
+                return -1
+            """;
+    }
+
+    @Override
+    public String getComplexityTime() {
+        return "O(√n)";
+    }
+
+    @Override
+    public String getComplexitySpace() {
+        return "O(1)";
+    }
+
+    @Override
+    public String getMermaid() {
+        return """
+            graph TD
+                A[Start] --> B[Calculate step = sqrt(n)]
+                B --> C{Block < target?}
+                C -- Yes --> D[Jump to next block]
+                D --> C
+                C -- No --> E[Linear Search in block]
+                E --> F{Found target?}
+                F -- Yes --> G[Return index]
+                F -- No --> H[Return -1]
+            """;
+    }
+
+    @Override
     public Object execute(Map<String, Object> params, Consumer<AlgorithmStep> stepListener) {
         var input = (int[]) params.get("input");
         var target = (int) params.getOrDefault("target", 0);
