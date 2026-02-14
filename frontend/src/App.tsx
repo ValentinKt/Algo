@@ -54,7 +54,7 @@ function App() {
         setGraphStep(step.stepNumber);
       },
       (line) => {
-        if (graphCompleteRef.current || !isSimulatingRef.current) {
+        if (!isSimulatingRef.current) {
           return;
         }
         setLogs(prev => [...prev, line]);

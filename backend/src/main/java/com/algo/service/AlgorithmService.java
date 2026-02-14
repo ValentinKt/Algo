@@ -155,6 +155,9 @@ public class AlgorithmService {
                 logs = IO.stopCapturing();
                 logsCaptured = true;
 
+                // Petit délai pour laisser le temps aux derniers messages stdout d'arriver au client
+                try { Thread.sleep(200); } catch (InterruptedException ignored) {}
+
                 messagingTemplate.convertAndSend(
                     "/topic/steps-complete",
                     (Object) Map.of("algorithmId", algoId, "lastStep", lastStepNumber.get())
