@@ -47,3 +47,4 @@ Utiliser le serveur MCP Git pour committer après chaque changement significatif
 - Use mui-mcp for project containing mui-ui components
 - Use angular-cli mcp for project containing angular-ui components
 - Use the SKIIL.md : `mcp-skill`  containing all mcp that you must use.
+- Use the SKIIL.md : `java-expert`  in order to use best practices of Java 25.

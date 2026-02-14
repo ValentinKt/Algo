@@ -102,6 +102,7 @@ const AlgorithmVisualizer: React.FC = () => {
     currentNode?: string;
     nodeValues?: Record<string, string | number>;
     edgeValues?: Record<string, string | number>;
+    nodeLabels?: Record<string, string>;
   };
 
   // Derive visitedNodes from colors if available (for graph coloring)
@@ -255,6 +256,7 @@ const AlgorithmVisualizer: React.FC = () => {
                            currentNode={graphState.currentNode || null}
                            nodeValues={graphState.nodeValues}
                            edgeValues={graphState.edgeValues}
+                           nodeLabels={graphState.nodeLabels}
                            className="w-full h-full min-h-[500px]"
                         />
                       ) : (

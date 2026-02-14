@@ -14,6 +14,7 @@ interface GraphVisualizerProps {
   currentNode?: string | null;
   nodeValues?: Record<string, string | number>;
   edgeValues?: Record<string, string | number>;
+  nodeLabels?: Record<string, string>;
   className?: string;
 }
 
@@ -303,6 +304,7 @@ const GraphVisualizer: React.FC<GraphVisualizerProps> = ({
     currentNode = null,
     nodeValues = {},
     edgeValues = {},
+    nodeLabels = {},
     className 
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -311,14 +313,26 @@ const GraphVisualizer: React.FC<GraphVisualizerProps> = ({
   const zoomRef = useRef<d3Zoom.ZoomBehavior<SVGSVGElement, unknown> | null>(null);
 
   const parsed = useMemo(() => {
+    let result = { nodes: new Map<string, string>(), edges: [] as Array<{ from: string; to: string }>, order: [] as string[] };
+
     if (adjacencyMatrix) {
-        return parseAdjacencyMatrix(adjacencyMatrix);
+        result = parseAdjacencyMatrix(adjacencyMatrix);
+    } else if (graphData) {
+        result = parseMermaidData(graphData);
     }
-    if (graphData) {
-        return parseMermaidData(graphData);
+
+    // Override labels if provided
+    if (nodeLabels) {
+        Object.entries(nodeLabels).forEach(([id, label]) => {
+            // Only update if node exists (structure comes from matrix/mermaid)
+            if (result.nodes.has(id)) {
+                result.nodes.set(id, label);
+            }
+        });
     }
-    return { nodes: new Map(), edges: [], order: [] };
-  }, [adjacencyMatrix, graphData]);
+
+    return result;
+  }, [adjacencyMatrix, graphData, nodeLabels]);
 
   const nodeIds = useMemo(() => Array.from(parsed.nodes.keys()), [parsed.nodes]);
   

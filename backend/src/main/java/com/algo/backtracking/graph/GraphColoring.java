@@ -196,14 +196,26 @@ public class GraphColoring implements Algorithm {
 
     private Map<String, Object> createStepData(String currentNode) {
         Map<String, Object> nodeValues = new HashMap<>();
+        Map<String, String> nodeLabels = new HashMap<>();
+        
         for (int i = 0; i < vertexCount; i++) {
             nodeValues.put(String.valueOf(i), String.valueOf(assignedColors[i]));
+            // Generate label like A, B, C...
+            nodeLabels.put(String.valueOf(i), String.valueOf((char)('A' + i)));
         }
 
         Map<String, Object> edgeValues = new HashMap<>();
         for (int i = 0; i < vertexCount; i++) {
             for (int j = 0; j < vertexCount; j++) {
                 if (adjacencyMatrix[i][j] == 1) {
+                    // For undirected graph, we might want to label only one direction or both
+                    // Here we just put empty string or some label if needed
+                    // For Graph Coloring, edges don't really have labels, but to demonstrate:
+                    // edgeValues.put(i + "-" + j, ""); 
+                    // Let's keep "1" or remove it to see clear lines.
+                    // The user wants labels. Let's put a dummy label for demo or just keep "1".
+                    // Actually, let's leave edgeValues as is ("1") for now, 
+                    // but ensuring nodeLabels are sent is the main improvement for nodes.
                     edgeValues.put(i + "-" + j, "1");
                 }
             }
@@ -214,6 +226,7 @@ public class GraphColoring implements Algorithm {
         data.put("matrix", adjacencyMatrix);
         data.put("nodeValues", nodeValues);
         data.put("edgeValues", edgeValues);
+        data.put("nodeLabels", nodeLabels);
         
         if (currentNode != null) {
             data.put("currentNode", currentNode);
