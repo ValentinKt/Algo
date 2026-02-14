@@ -330,6 +330,279 @@ end procedure`,
     L -- "Oui" --> M["gap = gap / 2"]
     M --> C`
   },
+  {
+    id: 'bucket-sort',
+    name: 'Tri par seaux (Bucket Sort)',
+    category: 'Sorting',
+    description: "Un algorithme qui distribue les éléments dans plusieurs seaux (buckets) selon leur valeur, trie chaque seau séparément (souvent par insertion), puis concatène les seaux. Il est très efficace lorsque les données sont uniformément réparties.",
+    complexity: {
+      time: 'O(n + k)',
+      space: 'O(n + k)',
+    },
+    pseudoCode: `procedure bucketSort(array, k)
+  create k empty buckets
+  for each x in array
+    index = bucketIndex(x, k)
+    add x to buckets[index]
+  for each bucket in buckets
+    sort(bucket)
+  return concatenate(buckets)
+end procedure`,
+    mermaid: `graph TD
+    A["Début"] --> B["Créer k seaux vides"]
+    B --> C["Distribuer chaque élément dans un seau"]
+    C --> D["Trier chaque seau"]
+    D --> E["Concaténer les seaux"]
+    E --> F["Fin"]`
+  },
+  {
+    id: 'gnome-sort',
+    name: 'Tri de Gnome (Gnome Sort)',
+    category: 'Sorting',
+    description: "Un tri simple qui avance pas à pas et recule lorsqu'un ordre est incorrect. Il ressemble au tri par insertion mais s'exprime avec un seul index qui se déplace en avant ou en arrière.",
+    complexity: {
+      time: 'O(n²)',
+      space: 'O(1)',
+    },
+    pseudoCode: `procedure gnomeSort(array)
+  i = 1
+  while i < length(array)
+    if i == 0 or array[i] >= array[i-1]
+      i = i + 1
+    else
+      swap(array[i], array[i-1])
+      i = i - 1
+  end while
+end procedure`,
+    mermaid: `graph TD
+    A["Début"] --> B["i = 1"]
+    B --> C{"i < n ?"}
+    C -- "Non" --> H["Fin"]
+    C -- "Oui" --> D{"i == 0 ou T[i] >= T[i-1] ?"}
+    D -- "Oui" --> E["i = i + 1"]
+    D -- "Non" --> F["Échanger T[i] et T[i-1]"]
+    F --> G["i = i - 1"]
+    E --> C
+    G --> C`
+  },
+  {
+    id: 'cocktail-sort',
+    name: 'Tri Cocktail (Cocktail Shaker Sort)',
+    category: 'Sorting',
+    description: "Une variante du tri à bulles qui parcourt alternativement le tableau de gauche à droite puis de droite à gauche, ce qui permet de déplacer rapidement les petits éléments vers le début.",
+    complexity: {
+      time: 'O(n²)',
+      space: 'O(1)',
+    },
+    pseudoCode: `procedure cocktailSort(array)
+  start = 0
+  end = length(array) - 1
+  swapped = true
+  while swapped
+    swapped = false
+    for i from start to end - 1
+      if array[i] > array[i+1]
+        swap(array[i], array[i+1])
+        swapped = true
+    end for
+    if not swapped break
+    swapped = false
+    end = end - 1
+    for i from end - 1 down to start
+      if array[i] > array[i+1]
+        swap(array[i], array[i+1])
+        swapped = true
+    end for
+    start = start + 1
+  end while
+end procedure`,
+    mermaid: `graph TD
+    A["Début"] --> B["start = 0, end = n-1"]
+    B --> C{"swapped ?"}
+    C -- "Non" --> H["Fin"]
+    C -- "Oui" --> D["Passage gauche -> droite"]
+    D --> E["Passage droite -> gauche"]
+    E --> F["Réduire intervalle"]
+    F --> C`
+  },
+  {
+    id: 'comb-sort',
+    name: 'Tri Peigne (Comb Sort)',
+    category: 'Sorting',
+    description: "Une amélioration du tri à bulles qui compare des éléments éloignés d'un certain écart (gap) qui diminue progressivement, réduisant les petites valeurs éloignées plus vite.",
+    complexity: {
+      time: 'O(n²)',
+      space: 'O(1)',
+    },
+    pseudoCode: `procedure combSort(array)
+  gap = length(array)
+  shrink = 1.3
+  swapped = true
+  while gap > 1 or swapped
+    gap = floor(gap / shrink)
+    if gap < 1 then gap = 1
+    swapped = false
+    for i from 0 to length(array) - gap - 1
+      if array[i] > array[i + gap]
+        swap(array[i], array[i + gap])
+        swapped = true
+    end for
+  end while
+end procedure`,
+    mermaid: `graph TD
+    A["Début"] --> B["gap = n"]
+    B --> C{"gap > 1 ou swapped ?"}
+    C -- "Non" --> H["Fin"]
+    C -- "Oui" --> D["Réduire gap"]
+    D --> E["Comparer éléments à distance gap"]
+    E --> F{"Échanges ?"}
+    F --> C`
+  },
+  {
+    id: 'odd-even-sort',
+    name: 'Tri Parité Impaire (Odd-Even Sort)',
+    category: 'Sorting',
+    description: "Un tri par phases alternées : il compare et échange d'abord les paires d'indices impairs, puis les paires d'indices pairs. Il répète jusqu'à ce qu'aucun échange ne soit nécessaire.",
+    complexity: {
+      time: 'O(n²)',
+      space: 'O(1)',
+    },
+    pseudoCode: `procedure oddEvenSort(array)
+  sorted = false
+  while not sorted
+    sorted = true
+    for i from 1 to n-2 step 2
+      if array[i] > array[i+1]
+        swap(array[i], array[i+1])
+        sorted = false
+    for i from 0 to n-2 step 2
+      if array[i] > array[i+1]
+        swap(array[i], array[i+1])
+        sorted = false
+  end while
+end procedure`,
+    mermaid: `graph TD
+    A["Début"] --> B["Phase indices impairs"]
+    B --> C["Phase indices pairs"]
+    C --> D{"Échanges effectués ?"}
+    D -- "Oui" --> B
+    D -- "Non" --> E["Fin"]`
+  },
+  {
+    id: 'cycle-sort',
+    name: 'Tri Cycle (Cycle Sort)',
+    category: 'Sorting',
+    description: "Un tri in-place qui minimise le nombre d'écritures en plaçant chaque élément directement à sa position finale. Il est utile lorsque l'écriture en mémoire est coûteuse.",
+    complexity: {
+      time: 'O(n²)',
+      space: 'O(1)',
+    },
+    pseudoCode: `procedure cycleSort(array)
+  for cycleStart from 0 to n-2
+    item = array[cycleStart]
+    pos = cycleStart
+    for i from cycleStart + 1 to n-1
+      if array[i] < item then pos++
+    if pos == cycleStart continue
+    while item == array[pos] do pos++
+    swap(item, array[pos])
+    while pos != cycleStart
+      pos = cycleStart
+      for i from cycleStart + 1 to n-1
+        if array[i] < item then pos++
+      while item == array[pos] do pos++
+      swap(item, array[pos])
+  end for
+end procedure`,
+    mermaid: `graph TD
+    A["Début"] --> B["Choisir cycleStart"]
+    B --> C["Calculer position finale"]
+    C --> D{"Déjà en place ?"}
+    D -- "Oui" --> B
+    D -- "Non" --> E["Placer l'élément"]
+    E --> F{"Cycle terminé ?"}
+    F -- "Non" --> C
+    F -- "Oui" --> B`
+  },
+  {
+    id: 'tim-sort',
+    name: 'Tri Tim (Tim Sort)',
+    category: 'Sorting',
+    description: "Un tri hybride stable qui combine tri par insertion et tri fusion. Il exploite les séquences déjà triées (runs) pour améliorer les performances et sert de base au tri des objets en Java.",
+    complexity: {
+      time: 'O(n log n)',
+      space: 'O(n)',
+    },
+    pseudoCode: `procedure timSort(array)
+  minRun = computeMinRun(length(array))
+  for i from 0 to n-1 step minRun
+    insertionSort(array, i, min(i + minRun - 1, n - 1))
+  size = minRun
+  while size < n
+    for left from 0 to n-1 step 2*size
+      mid = left + size - 1
+      right = min(left + 2*size - 1, n - 1)
+      merge(array, left, mid, right)
+    size = size * 2
+end procedure`,
+    mermaid: `graph TD
+    A["Début"] --> B["Déterminer minRun"]
+    B --> C["Trier chaque run par insertion"]
+    C --> D["Fusionner les runs par tailles croissantes"]
+    D --> E["Fin"]`
+  },
+  {
+    id: 'pigeonhole-sort',
+    name: 'Tri Pigeonhole (Pigeonhole Sort)',
+    category: 'Sorting',
+    description: "Un tri non comparatif qui place chaque valeur dans un 'trou' correspondant à sa position dans l'intervalle [min, max]. Il est efficace lorsque l'intervalle des valeurs est restreint.",
+    complexity: {
+      time: 'O(n + k)',
+      space: 'O(n + k)',
+    },
+    pseudoCode: `procedure pigeonholeSort(array)
+  min = findMin(array)
+  max = findMax(array)
+  size = max - min + 1
+  holes = array of size filled with empty lists
+  for each x in array
+    holes[x - min].add(x)
+  i = 0
+  for h from 0 to size - 1
+    while holes[h] not empty
+      array[i] = removeFirst(holes[h])
+      i++
+end procedure`,
+    mermaid: `graph TD
+    A["Début"] --> B["Trouver min et max"]
+    B --> C["Créer les trous"]
+    C --> D["Distribuer les éléments"]
+    D --> E["Reconstruire le tableau"]
+    E --> F["Fin"]`
+  },
+  {
+    id: 'base-sort',
+    name: 'Tri par Base (Base Sort)',
+    category: 'Sorting',
+    description: "Un tri qui traite les clés chiffre par chiffre selon une base fixe. Il applique un tri stable sur chaque position, ce qui le rend proche du tri radix mais paramétré par la base.",
+    complexity: {
+      time: 'O(d * (n + b))',
+      space: 'O(n + b)',
+    },
+    pseudoCode: `procedure baseSort(array, base)
+  max = findMax(array)
+  for exp = 1; max/exp > 0; exp = exp * base
+    stableDigitSort(array, exp, base)
+end procedure`,
+    mermaid: `graph TD
+    A["Début"] --> B["Choisir base b"]
+    B --> C["exp = 1"]
+    C --> D{"max / exp > 0 ?"}
+    D -- "Oui" --> E["Tri stable selon exp"]
+    E --> F["exp = exp * b"]
+    F --> D
+    D -- "Non" --> G["Fin"]`
+  },
 
   // Searching
   {
