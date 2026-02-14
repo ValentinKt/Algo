@@ -6,6 +6,9 @@ package com.algo.sorting.selection;
 
 import com.algo.base.Algorithm;
 import com.algo.model.AlgorithmStep;
+import static com.algo.utils.ColorUtils.*;
+import com.algo.utils.IO;
+import java.util.Arrays;
 import java.util.Map;
 import java.util.function.Consumer;
 import org.springframework.stereotype.Component;
@@ -58,7 +61,9 @@ public class SelectionSort implements Algorithm {
     public void sort(int[] array, Consumer<AlgorithmStep> stepListener) {
         var length = array.length;
         var stepCount = 0;
+        IO.println(colorize("Début du tri par sélection sur le tableau : %s".formatted(Arrays.toString(array)), ANSI_BLUE));
 
+        // État initial
         stepListener.accept(new AlgorithmStep(
             getId(), ++stepCount, "État initial", 
             Map.of("array", array.clone()), "ARRAY"
@@ -66,6 +71,7 @@ public class SelectionSort implements Algorithm {
 
         // On parcourt tout le tableau sauf le dernier élément (qui sera forcément trié)
         for (var currentIndex = 0; currentIndex < length - 1; currentIndex++) {
+            IO.println(colorize("\nPassage %d (recherche du minimum à partir de l'index %d)".formatted(currentIndex + 1, currentIndex), ANSI_PURPLE));
             // Trouver le minimum dans la partie non triée [currentIndex...length-1]
             var minElementIndex = currentIndex;
             
@@ -75,12 +81,14 @@ public class SelectionSort implements Algorithm {
             ));
 
             for (var comparisonIndex = currentIndex + 1; comparisonIndex < length; comparisonIndex++) {
+                IO.println(colorize("  Comparaison de %d (min actuel) et %d".formatted(array[minElementIndex], array[comparisonIndex]), ANSI_CYAN));
                 stepListener.accept(new AlgorithmStep(
                     getId(), ++stepCount, "Comparaison avec l'index %d".formatted(comparisonIndex), 
                     Map.of("array", array.clone(), "comparing", new int[]{comparisonIndex, minElementIndex}, "current", currentIndex), "ARRAY"
                 ));
                 
                 if (array[comparisonIndex] < array[minElementIndex]) {
+                    IO.println(colorize("    -> Nouveau minimum trouvé : %d".formatted(array[comparisonIndex]), ANSI_YELLOW));
                     minElementIndex = comparisonIndex;
                     stepListener.accept(new AlgorithmStep(
                         getId(), ++stepCount, "Nouveau minimum trouvé à l'index %d".formatted(minElementIndex), 
@@ -91,6 +99,7 @@ public class SelectionSort implements Algorithm {
 
             // Échanger le minimum trouvé avec l'élément à l'index actuel (si différent)
             if (minElementIndex != currentIndex) {
+                IO.println(colorize("  Échange de %d et %d".formatted(array[currentIndex], array[minElementIndex]), ANSI_RED));
                 var temporaryValue = array[minElementIndex];
                 array[minElementIndex] = array[currentIndex];
                 array[currentIndex] = temporaryValue;
@@ -99,8 +108,11 @@ public class SelectionSort implements Algorithm {
                     getId(), ++stepCount, "Échange du minimum", 
                     Map.of("array", array.clone(), "swapping", new int[]{currentIndex, minElementIndex}), "ARRAY"
                 ));
+            } else {
+                IO.println(colorize("  L'élément à l'index %d est déjà le minimum".formatted(currentIndex), ANSI_GREEN));
             }
         }
+        IO.println(colorize("\nTri par sélection terminé. Tableau trié : %s".formatted(Arrays.toString(array)), ANSI_GREEN));
         
         stepListener.accept(new AlgorithmStep(
             getId(), ++stepCount, "Tri terminé", 

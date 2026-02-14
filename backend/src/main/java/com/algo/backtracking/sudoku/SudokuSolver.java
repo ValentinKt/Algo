@@ -6,6 +6,8 @@ package com.algo.backtracking.sudoku;
 
 import com.algo.base.Algorithm;
 import com.algo.model.AlgorithmStep;
+import static com.algo.utils.ColorUtils.*;
+import com.algo.utils.IO;
 import java.util.Map;
 import java.util.function.Consumer;
 import org.springframework.stereotype.Component;
@@ -44,6 +46,7 @@ public class SudokuSolver implements Algorithm {
         if (sudokuGrid == null) return false;
         stepCount = 0;
         
+        IO.println(colorize("Début de la résolution du Sudoku...", ANSI_BLUE));
         stepListener.accept(new AlgorithmStep(
             getId(), ++stepCount, "État initial", 
             Map.of("board", cloneBoard(sudokuGrid), "n", 9), "GRID"
@@ -66,12 +69,14 @@ public class SudokuSolver implements Algorithm {
     /// @return `true` si une solution est trouvée.
     public boolean solve(int[][] sudokuGrid, Consumer<AlgorithmStep> stepListener) {
         if (solveRecursive(sudokuGrid, stepListener)) {
+            IO.println(colorize("\nSudoku résolu avec succès !", ANSI_GREEN));
             stepListener.accept(new AlgorithmStep(
                 getId(), ++stepCount, "Sudoku résolu !", 
                 Map.of("board", cloneBoard(sudokuGrid), "n", 9), "GRID"
             ));
             return true;
         } else {
+            IO.println(colorize("\nAucune solution trouvée pour ce Sudoku.", ANSI_RED));
             stepListener.accept(new AlgorithmStep(
                 getId(), ++stepCount, "Aucune solution trouvée", 
                 Map.of("board", cloneBoard(sudokuGrid), "n", 9), "GRID"
@@ -93,6 +98,7 @@ public class SudokuSolver implements Algorithm {
                     // Essayer les chiffres de 1 à 9
                     for (var candidateNumber = 1; candidateNumber <= GRID_SIZE; candidateNumber++) {
                         if (isSafe(grid, currentRow, currentCol, candidateNumber)) {
+                            IO.println(colorize("  Essai du chiffre %d à la position (%d, %d)".formatted(candidateNumber, currentRow, currentCol), ANSI_CYAN));
                             grid[currentRow][currentCol] = candidateNumber;
 
                             // Récursion pour la case suivante
@@ -100,7 +106,8 @@ public class SudokuSolver implements Algorithm {
                                 return true;
                             }
 
-                            // Backtracking
+                            // Backtrack
+                            IO.println(colorize("  Backtrack : retrait du chiffre %d à la position (%d, %d)".formatted(candidateNumber, currentRow, currentCol), ANSI_YELLOW));
                             grid[currentRow][currentCol] = EMPTY_CELL;
                         }
                     }
@@ -108,7 +115,7 @@ public class SudokuSolver implements Algorithm {
                 }
             }
         }
-        return true; // Toutes les cases sont remplies
+        return true; // Grille remplie
     }
 
     /// Vérifie si le placement d'un chiffre est valide.

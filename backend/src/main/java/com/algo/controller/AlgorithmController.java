@@ -7,6 +7,9 @@ import java.util.List;
 import java.util.Map;
 import org.springframework.web.bind.annotation.*;
 
+/// # AlgorithmController
+///
+/// Contrôleur REST pour l'exécution des algorithmes.
 @RestController
 @RequestMapping("/api/algorithms")
 public class AlgorithmController {

@@ -17,6 +17,9 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
+/// # AlgorithmService
+///
+/// Service responsable de la gestion et de l'exécution des algorithmes.
 @Service
 public class AlgorithmService {
 
