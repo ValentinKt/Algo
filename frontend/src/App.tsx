@@ -6,9 +6,9 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { 
-  Code2, Timer, Box, ChevronRight, Play, RefreshCw, 
-  Terminal, Sparkles, Search, Menu, 
-  Settings2, Database, Share2, Cpu, History
+  Timer, Box, ChevronRight, Play, RefreshCw, 
+  Terminal, Search, Menu, 
+  Settings2, Share2, Cpu, History
 } from 'lucide-react';
 import TerminalOutput from './components/TerminalOutput';
 import MermaidDiagram from './components/MermaidDiagram';
@@ -346,53 +346,6 @@ function App() {
 
             {/* Sidebar Stats */}
             <div className="space-y-6">
-              <Card className="border-none bg-gradient-to-br from-teal-600 to-emerald-700 text-white rounded-3xl p-8 shadow-xl shadow-teal-900/20 relative overflow-hidden group">
-                <Sparkles className="absolute -top-4 -right-4 h-32 w-32 opacity-10 group-hover:scale-125 transition-transform duration-700" />
-                <div className="relative z-10 space-y-6">
-                  <h3 className="text-2xl font-black tracking-tight leading-none">Statistiques de Simulation</h3>
-                  <div className="space-y-4">
-                    <div className="flex justify-between items-center py-3 border-b border-white/10">
-                      <span className="text-teal-100 text-sm font-medium">Appels API</span>
-                      <span className="font-black text-xl">124</span>
-                    </div>
-                    <div className="flex justify-between items-center py-3 border-b border-white/10">
-                      <span className="text-teal-100 text-sm font-medium">Réussite</span>
-                      <span className="font-black text-xl text-emerald-300">98.2%</span>
-                    </div>
-                    <div className="flex justify-between items-center py-3">
-                      <span className="text-teal-100 text-sm font-medium">Temps moyen</span>
-                      <span className="font-black text-xl">42ms</span>
-                    </div>
-                  </div>
-                  <Button className="w-full h-12 rounded-xl bg-white text-teal-700 hover:bg-teal-50 font-bold border-none shadow-lg">
-                    Voir le rapport détaillé
-                  </Button>
-                </div>
-              </Card>
-
-              <Card className="border-none bg-white shadow-sm ring-1 ring-zinc-200/60 rounded-3xl p-8 space-y-6">
-                <h3 className="text-lg font-black tracking-tight text-zinc-900">Ressources Java 25</h3>
-                <div className="space-y-3">
-                  <a href="#" className="group flex items-center gap-3 p-3 rounded-2xl hover:bg-zinc-50 transition-colors border border-transparent hover:border-zinc-100">
-                    <div className="h-10 w-10 rounded-xl bg-zinc-100 flex items-center justify-center group-hover:bg-teal-50 transition-colors">
-                      <Database className="h-5 w-5 text-zinc-500 group-hover:text-teal-600" />
-                    </div>
-                    <div className="flex flex-col">
-                      <span className="text-sm font-bold text-zinc-900">Documentation API</span>
-                      <span className="text-[10px] text-zinc-400 font-bold uppercase tracking-widest">Swagger / OpenAPI</span>
-                    </div>
-                  </a>
-                  <a href="#" className="group flex items-center gap-3 p-3 rounded-2xl hover:bg-zinc-50 transition-colors border border-transparent hover:border-zinc-100">
-                    <div className="h-10 w-10 rounded-xl bg-zinc-100 flex items-center justify-center group-hover:bg-teal-50 transition-colors">
-                      <Code2 className="h-5 w-5 text-zinc-500 group-hover:text-teal-600" />
-                    </div>
-                    <div className="flex flex-col">
-                      <span className="text-sm font-bold text-zinc-900">Source GitHub</span>
-                      <span className="text-[10px] text-zinc-400 font-bold uppercase tracking-widest">Version Open Source</span>
-                    </div>
-                  </a>
-                </div>
-              </Card>
             </div>
           </div>
         </main>
