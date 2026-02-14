@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ALGORITHMS, type Algorithm } from './data/algorithms';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -35,15 +35,55 @@ function App() {
   const [isSimulating, setIsSimulating] = useState(false);
   const [logs, setLogs] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
+  const [graphStep, setGraphStep] = useState(0);
+  const stdoutTimerRef = useRef<number | null>(null);
+  const stdoutIndexRef = useRef(0);
+  const stdoutLogsRef = useRef<string[]>([]);
 
   const filteredAlgorithms = ALGORITHMS.filter(algo => 
     algo.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
     algo.category.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
+  const clearStdoutTimer = () => {
+    if (stdoutTimerRef.current !== null) {
+      window.clearInterval(stdoutTimerRef.current);
+      stdoutTimerRef.current = null;
+    }
+  };
+
+  const startStdoutStreaming = (lines: string[]) => {
+    clearStdoutTimer();
+    stdoutLogsRef.current = lines;
+    stdoutIndexRef.current = 0;
+    setLogs([]);
+    setGraphStep(0);
+
+    stdoutTimerRef.current = window.setInterval(() => {
+      const idx = stdoutIndexRef.current;
+      if (idx >= stdoutLogsRef.current.length) {
+        clearStdoutTimer();
+        return;
+      }
+
+      const nextLine = stdoutLogsRef.current[idx];
+      stdoutIndexRef.current += 1;
+      setLogs(prev => [...prev, nextLine]);
+      setGraphStep(stdoutIndexRef.current);
+    }, 120);
+  };
+
+  useEffect(() => {
+    return () => {
+      clearStdoutTimer();
+    };
+  }, []);
+
   const handleAlgoChange = (algo: Algorithm) => {
+    clearStdoutTimer();
     setSelectedAlgo(algo);
     setLogs([]);
+    setGraphStep(0);
     setIsSimulating(false);
     toast.info(`Chargement de l'algorithme : ${algo.name}`);
   };
@@ -63,7 +103,7 @@ function App() {
 
         if (!response.ok) throw new Error(`Erreur serveur: ${response.status}`);
         const results = await response.json();
-        setLogs(results);
+        startStdoutStreaming(results);
         return results;
       },
       {
@@ -291,7 +331,11 @@ function App() {
                       </div>
                     </div>
                     <div className="flex-1 p-8 overflow-hidden">
-                      <TerminalOutput logs={logs} onClear={() => setLogs([])} />
+                      <TerminalOutput logs={logs} onClear={() => {
+                        clearStdoutTimer();
+                        setLogs([]);
+                        setGraphStep(0);
+                      }} />
                     </div>
                   </div>
                 </TabsContent>
@@ -334,7 +378,7 @@ function App() {
               </div>
               <Card className="h-[calc(100vh-280px)] min-h-[600px] border-zinc-200/60 shadow-sm overflow-hidden bg-white/50 backdrop-blur-sm sticky top-10">
                 {selectedAlgo.mermaid ? (
-                  <MermaidDiagram chart={selectedAlgo.mermaid} />
+                  <MermaidDiagram chart={selectedAlgo.mermaid} activeStep={graphStep} />
                 ) : (
                   <div className="flex flex-col items-center justify-center h-full text-zinc-400 gap-4">
                     <Share2 className="w-12 h-12 opacity-20" />

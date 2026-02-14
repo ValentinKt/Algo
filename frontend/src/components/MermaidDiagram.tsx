@@ -8,12 +8,14 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/t
 
 interface MermaidDiagramProps {
   chart: string;
+  activeStep?: number;
 }
 
-const MermaidDiagram: React.FC<MermaidDiagramProps> = ({ chart }) => {
+const MermaidDiagram: React.FC<MermaidDiagramProps> = ({ chart, activeStep = 0 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
   const zoomRef = useRef<d3Zoom.ZoomBehavior<SVGSVGElement, unknown> | null>(null);
+  const sequenceRef = useRef<SVGGElement[]>([]);
   const [isRendering, setIsRendering] = useState(false);
 
   useEffect(() => {
@@ -91,8 +93,6 @@ const MermaidDiagram: React.FC<MermaidDiagramProps> = ({ chart }) => {
           svgElement.style.maxWidth = '100%';
           svgElement.style.height = '100%';
 
-          // In Mermaid v11, the main content is usually in a g with class "root" or similar
-          // We wrap everything in our own g if needed to control zoom perfectly
           let gElement = svgElement.querySelector('g');
           if (!gElement) {
             gElement = document.createElementNS('http://www.w3.org/2000/svg', 'g');
@@ -101,6 +101,54 @@ const MermaidDiagram: React.FC<MermaidDiagramProps> = ({ chart }) => {
             }
             svgElement.appendChild(gElement);
           }
+
+          const existingStyle = svgElement.querySelector('style[data-algo]');
+          if (existingStyle) {
+            existingStyle.remove();
+          }
+          const style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+          style.setAttribute('data-algo', '1');
+          style.textContent = `
+            g.algo-visited path,
+            g.algo-visited rect,
+            g.algo-visited polygon,
+            g.algo-visited circle,
+            g.algo-visited ellipse {
+              stroke: #14b8a6 !important;
+              stroke-width: 2.5 !important;
+            }
+            g.algo-visited rect,
+            g.algo-visited polygon,
+            g.algo-visited circle,
+            g.algo-visited ellipse {
+              fill: rgba(20, 184, 166, 0.15) !important;
+            }
+            g.algo-visited text {
+              fill: #0f766e !important;
+            }
+            g.algo-active path,
+            g.algo-active rect,
+            g.algo-active polygon,
+            g.algo-active circle,
+            g.algo-active ellipse {
+              stroke: #f59e0b !important;
+              stroke-width: 3.5 !important;
+            }
+            g.algo-active rect,
+            g.algo-active polygon,
+            g.algo-active circle,
+            g.algo-active ellipse {
+              fill: rgba(245, 158, 11, 0.2) !important;
+            }
+            g.algo-active text {
+              fill: #f59e0b !important;
+              font-weight: 700 !important;
+            }
+          `;
+          svgElement.prepend(style);
+
+          const sequence = Array.from(svgElement.querySelectorAll('g.node, g.edgePath, g.edge')) as SVGGElement[];
+          sequenceRef.current = sequence;
           
           setupZoom(svgElement, gElement as SVGGElement);
         }
@@ -114,6 +162,22 @@ const MermaidDiagram: React.FC<MermaidDiagramProps> = ({ chart }) => {
 
     renderDiagram();
   }, [chart]);
+
+  useEffect(() => {
+    const sequence = sequenceRef.current;
+    if (!sequence.length) return;
+    sequence.forEach((element) => {
+      element.classList.remove('algo-visited');
+      element.classList.remove('algo-active');
+    });
+    const cappedIndex = Math.min(activeStep, sequence.length);
+    for (let i = 0; i < cappedIndex; i += 1) {
+      sequence[i].classList.add('algo-visited');
+    }
+    if (cappedIndex > 0) {
+      sequence[cappedIndex - 1].classList.add('algo-active');
+    }
+  }, [activeStep]);
 
   const handleZoomIn = () => {
     if (svgRef.current && zoomRef.current) {
