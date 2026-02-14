@@ -11,7 +11,7 @@ import {
   Settings2, Share2, Cpu, History
 } from 'lucide-react';
 import TerminalOutput from './components/TerminalOutput';
-import MermaidDiagram from './components/MermaidDiagram';
+import GraphVisualizer from './components/GraphVisualizer';
 import { toast } from "sonner";
 import {
   Sheet,
@@ -28,7 +28,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Separator } from "@/components/ui/separator";
-import { webSocketService } from './lib/websocket';
+import { webSocketService, type AlgorithmStep } from './lib/websocket';
 
 function App() {
   const [algorithms, setAlgorithms] = useState<Algorithm[]>([]);
@@ -37,7 +37,7 @@ function App() {
   const [isSimulating, setIsSimulating] = useState(false);
   const [logs, setLogs] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
-  const [graphStep, setGraphStep] = useState(0);
+  const [currentGraphState, setCurrentGraphState] = useState<{ matrix?: number[][]; colors?: number[] }>({});
   const graphStepRef = useRef(0);
   const maxGraphStepRef = useRef(0);
   const graphCompleteRef = useRef(false);
@@ -81,9 +81,15 @@ function App() {
 
   useEffect(() => {
     webSocketService.connect(
-      (step) => {
+      (step: AlgorithmStep) => {
         graphStepRef.current = step.stepNumber;
-        setGraphStep(step.stepNumber);
+        if (step.type === 'GRAPH' && step.state) {
+          const state = step.state as { matrix?: number[][]; colors?: number[] };
+          setCurrentGraphState({
+             matrix: state.matrix,
+             colors: state.colors
+          });
+        }
       },
       (line) => {
         setLogs(prev => [...prev, line]);
@@ -103,7 +109,6 @@ function App() {
   const handleAlgoChange = (algo: Algorithm) => {
     setSelectedAlgo(algo);
     setLogs([]);
-    setGraphStep(0);
     graphStepRef.current = 0;
     maxGraphStepRef.current = 0;
     graphCompleteRef.current = false;
@@ -120,7 +125,6 @@ function App() {
     setIsSimulating(true);
     isSimulatingRef.current = true;
     setLogs([]);
-    setGraphStep(0);
     graphStepRef.current = 0;
     maxGraphStepRef.current = 0;
     graphCompleteRef.current = false;
@@ -416,8 +420,13 @@ function App() {
                 <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100 uppercase tracking-wider">Flux Logique</h3>
               </div>
               <Card className="h-[calc(100vh-280px)] min-h-[600px] border-zinc-200/60 shadow-sm overflow-hidden bg-white/50 backdrop-blur-sm sticky top-10">
-                {selectedAlgo?.mermaid ? (
-                  <MermaidDiagram chart={selectedAlgo.mermaid} activeStep={graphStep} />
+                {selectedAlgo?.mermaid || currentGraphState.matrix ? (
+                  <GraphVisualizer 
+                    graphData={selectedAlgo?.mermaid} 
+                    adjacencyMatrix={currentGraphState.matrix}
+                    colors={currentGraphState.colors}
+                    className="w-full h-full"
+                  />
                 ) : (
                   <div className="flex flex-col items-center justify-center h-full text-zinc-400 gap-4">
                     <Share2 className="w-12 h-12 opacity-20" />
