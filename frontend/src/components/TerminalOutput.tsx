@@ -21,13 +21,13 @@ const TerminalOutput = ({ logs, onClear }: TerminalOutputProps) => {
     escapeXML: false,
     stream: false,
     colors: {
-      0: '#1e293b', // black
-      1: '#ef4444', // red
-      2: '#22c55e', // green
-      3: '#eab308', // yellow
-      4: '#3b82f6', // blue
-      5: '#a855f7', // magenta
-      6: '#06b6d4', // cyan
+      0: '#94a3b8', // black -> slate-400 (readable gray)
+      1: '#f87171', // red -> red-400 (brighter)
+      2: '#4ade80', // green -> green-400 (brighter)
+      3: '#facc15', // yellow -> yellow-400 (brighter)
+      4: '#60a5fa', // blue -> blue-400 (brighter)
+      5: '#c084fc', // magenta -> purple-400 (brighter)
+      6: '#22d3ee', // cyan -> cyan-400 (brighter)
       7: '#f8fafc', // white
     }
   }), []);

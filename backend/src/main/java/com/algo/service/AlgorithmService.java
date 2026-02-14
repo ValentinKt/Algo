@@ -320,17 +320,39 @@ public class AlgorithmService {
     }
 
     private AlgorithmDefinition toDefinition(AlgorithmEntity entity) {
-        var complexityTime = entity.getComplexityTime() != null ? entity.getComplexityTime() : "N/A";
-        var complexitySpace = entity.getComplexitySpace() != null ? entity.getComplexitySpace() : "N/A";
+        // Enrich with component data if available
+        var component = algorithmMap.get(entity.getId());
+        
+        var name = entity.getName();
+        var description = entity.getDescription();
+        var category = entity.getCategory();
+        var pseudoCode = entity.getPseudoCode();
+        var mermaid = entity.getMermaid();
+        var time = entity.getComplexityTime();
+        var space = entity.getComplexitySpace();
+
+        if (component != null) {
+            if (name == null || name.isBlank()) name = component.getName();
+            if (description == null || description.isBlank()) description = component.getDescription();
+            if (category == null || category.isBlank()) category = component.getCategory();
+            if (pseudoCode == null || pseudoCode.isBlank()) pseudoCode = component.getPseudoCode();
+            if (mermaid == null || mermaid.isBlank()) mermaid = component.getMermaid();
+            if (time == null || time.isBlank()) time = component.getComplexityTime();
+            if (space == null || space.isBlank()) space = component.getComplexitySpace();
+        }
+
+        var complexityTime = time != null ? time : "N/A";
+        var complexitySpace = space != null ? space : "N/A";
         var baseComplexity = new AlgorithmComplexity(complexityTime, complexitySpace);
+        
         return new AlgorithmDefinition(
             entity.getId(),
-            entity.getName(),
-            entity.getCategory(),
-            entity.getDescription(),
+            name,
+            category,
+            description,
             baseComplexity,
-            entity.getPseudoCode(),
-            entity.getMermaid()
+            pseudoCode,
+            mermaid
         );
     }
 }
