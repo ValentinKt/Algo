@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { webSocketService, AlgorithmStep } from '../lib/websocket';
+import { webSocketService, type AlgorithmStep } from '../lib/websocket';
 import ArrayVisualizer from './ArrayVisualizer';
 import GridVisualizer from './GridVisualizer';
 import { Card, CardHeader, CardTitle, CardContent } from './ui/card';
@@ -79,6 +79,22 @@ const AlgorithmVisualizer: React.FC = () => {
   };
 
   const currentStep = steps[currentStepIndex];
+  const arrayState = (currentStep?.state ?? {}) as {
+    array?: number[];
+    comparing?: number[];
+    swapping?: number[];
+    current?: number;
+    left?: number;
+    right?: number;
+    middle?: number;
+  };
+  const gridState = (currentStep?.state ?? {}) as {
+    board?: number[][];
+    n?: number;
+    trying?: [number, number];
+    placed?: [number, number];
+    backtrack?: [number, number];
+  };
 
   // Helper to get category color
   const getCategoryStyles = (category?: string) => {
@@ -187,7 +203,7 @@ const AlgorithmVisualizer: React.FC = () => {
                   {currentStep && (
                     <div className="flex gap-2">
                       <Badge variant="outline" className="bg-blue-500/5 border-blue-500/20 text-blue-400 px-4 py-1.5 rounded-xl font-bold">
-                        ID: {currentStep.id}
+                        ID: {currentStep.stepNumber}
                       </Badge>
                     </div>
                   )}
@@ -207,21 +223,21 @@ const AlgorithmVisualizer: React.FC = () => {
                     >
                       {currentStep.type === 'ARRAY' ? (
                         <ArrayVisualizer 
-                          array={currentStep.state.array} 
-                          comparingIndices={currentStep.state.comparing}
-                          swappedIndices={currentStep.state.swapping}
-                          currentIndex={currentStep.state.current}
-                          left={currentStep.state.left}
-                          right={currentStep.state.right}
-                          middle={currentStep.state.middle}
+                          array={arrayState.array ?? []} 
+                          comparingIndices={arrayState.comparing}
+                          swappedIndices={arrayState.swapping}
+                          currentIndex={arrayState.current}
+                          left={arrayState.left}
+                          right={arrayState.right}
+                          middle={arrayState.middle}
                         />
                       ) : (
                         <GridVisualizer 
-                          board={currentStep.state.board}
-                          n={currentStep.state.n}
-                          trying={currentStep.state.trying}
-                          placed={currentStep.state.placed}
-                          backtrack={currentStep.state.backtrack}
+                          board={gridState.board ?? []}
+                          n={gridState.n ?? 0}
+                          trying={gridState.trying}
+                          placed={gridState.placed}
+                          backtrack={gridState.backtrack}
                         />
                       )}
                     </motion.div>
@@ -422,7 +438,7 @@ const AlgorithmVisualizer: React.FC = () => {
         </div>
       </div>
       
-      <style jsx global>{`
+      <style>{`
         @keyframes gradient-x {
           0%, 100% { background-position: 0% 50%; }
           50% { background-position: 100% 50%; }

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import mermaid from 'mermaid';
 import * as d3 from 'd3-selection';
 import * as d3Zoom from 'd3-zoom';
+import buildTree from 'fast-tree-builder';
 import { ZoomIn, ZoomOut, Maximize, RotateCcw } from 'lucide-react';
 import { Button } from './ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
@@ -11,11 +12,155 @@ interface MermaidDiagramProps {
   activeStep?: number;
 }
 
+type PassageItem = {
+  id: string;
+  parentId: string | null;
+  nodeId: string;
+  from: string | null;
+  to: string;
+};
+
+type PassageTreeNode = {
+  value: PassageItem;
+  children?: PassageTreeNode[];
+};
+
+const extractNodeTokenId = (token: string) => {
+  const match = token.trim().match(/^([A-Za-z0-9_]+)/);
+  return match ? match[1] : null;
+};
+
+const parseChartEdges = (chart: string) => {
+  const edges: Array<{ from: string; to: string }> = [];
+  chart.split('\n').forEach((line) => {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('%%') || trimmed.startsWith('flowchart') || trimmed.startsWith('graph')) {
+      return;
+    }
+    if (!trimmed.includes('>')) return;
+    const match = trimmed.match(/^(.*?)[-.]+.*?>\s*(.*)$/);
+    if (!match) return;
+    const fromId = extractNodeTokenId(match[1]);
+    const toId = extractNodeTokenId(match[2]);
+    if (fromId && toId) {
+      edges.push({ from: fromId, to: toId });
+    }
+  });
+  return edges;
+};
+
+const buildPassageSequence = (chart: string) => {
+  const edges = parseChartEdges(chart);
+  if (!edges.length) {
+    return { nodeSequence: [], edgeSequence: [] as Array<string | null> };
+  }
+  const nodeIds = new Set<string>();
+  const adjacency = new Map<string, string[]>();
+  const incoming = new Map<string, number>();
+
+  edges.forEach(({ from, to }) => {
+    nodeIds.add(from);
+    nodeIds.add(to);
+    if (!adjacency.has(from)) adjacency.set(from, []);
+    adjacency.get(from)!.push(to);
+    incoming.set(to, (incoming.get(to) ?? 0) + 1);
+    if (!incoming.has(from)) incoming.set(from, incoming.get(from) ?? 0);
+  });
+
+  const roots = Array.from(nodeIds).filter((id) => (incoming.get(id) ?? 0) === 0);
+  const startNodes = roots.length ? roots : Array.from(nodeIds);
+  const paths: string[][] = [];
+  const maxDepth = nodeIds.size + 5;
+
+  const dfs = (node: string, path: string[]) => {
+    if (path.includes(node)) return;
+    const nextPath = [...path, node];
+    if (nextPath.length > maxDepth) return;
+    const children = adjacency.get(node) ?? [];
+    if (!children.length) {
+      paths.push(nextPath);
+      return;
+    }
+    children.forEach((child) => dfs(child, nextPath));
+  };
+
+  startNodes.forEach((root) => dfs(root, []));
+
+  if (!paths.length) {
+    return { nodeSequence: [], edgeSequence: [] as Array<string | null> };
+  }
+
+  const items: PassageItem[] = [];
+  paths.forEach((path, pathIndex) => {
+    let parentId: string | null = null;
+    path.forEach((nodeId, stepIndex) => {
+      const id = `${pathIndex}-${stepIndex}-${nodeId}`;
+      items.push({
+        id,
+        parentId,
+        nodeId,
+        from: stepIndex === 0 ? null : path[stepIndex - 1],
+        to: nodeId,
+      });
+      parentId = id;
+    });
+  });
+
+  const { roots: treeRoots } = buildTree(items, {
+    id: 'id',
+    parentId: 'parentId',
+    valueKey: 'value',
+    parentKey: false,
+    childrenKey: 'children',
+    includeEmptyChildrenArray: true,
+  });
+
+  const nodeSequence: string[] = [];
+  const edgeSequence: Array<string | null> = [];
+  const traverse = (node: PassageTreeNode) => {
+    nodeSequence.push(node.value.nodeId);
+    edgeSequence.push(node.value.from ? `${node.value.from}->${node.value.to}` : null);
+    node.children?.forEach(traverse);
+  };
+
+  treeRoots.forEach(traverse);
+
+  return { nodeSequence, edgeSequence };
+};
+
+const getMermaidNodeId = (element: SVGGElement) => {
+  const dataId = element.getAttribute('data-id');
+  if (dataId) return dataId;
+  const rawId = element.getAttribute('id') ?? '';
+  const match = rawId.match(/-([A-Za-z0-9_]+)-\d+$/);
+  if (match?.[1]) return match[1];
+  const title = element.querySelector('title')?.textContent?.trim();
+  if (title) {
+    const titleMatch = title.match(/^([A-Za-z0-9_]+)/);
+    if (titleMatch?.[1]) return titleMatch[1];
+  }
+  return null;
+};
+
+const getMermaidEdgeKey = (element: SVGGElement) => {
+  const rawId = element.getAttribute('id') ?? '';
+  const match = rawId.match(/L-([A-Za-z0-9_]+)-([A-Za-z0-9_]+)/);
+  if (match?.[1] && match?.[2]) return `${match[1]}->${match[2]}`;
+  const title = element.querySelector('title')?.textContent?.trim();
+  if (title) {
+    const titleMatch = title.match(/([A-Za-z0-9_]+).*?([A-Za-z0-9_]+)$/);
+    if (titleMatch?.[1] && titleMatch?.[2]) return `${titleMatch[1]}->${titleMatch[2]}`;
+  }
+  return null;
+};
+
 const MermaidDiagram: React.FC<MermaidDiagramProps> = ({ chart, activeStep = 0 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
   const zoomRef = useRef<d3Zoom.ZoomBehavior<SVGSVGElement, unknown> | null>(null);
-  const sequenceRef = useRef<SVGGElement[]>([]);
+  const nodeSequenceRef = useRef<Array<SVGGElement | null>>([]);
+  const edgeSequenceRef = useRef<Array<SVGGElement | null>>([]);
+  const elementPoolRef = useRef<SVGGElement[]>([]);
   const [isRendering, setIsRendering] = useState(false);
 
   useEffect(() => {
@@ -147,8 +292,31 @@ const MermaidDiagram: React.FC<MermaidDiagramProps> = ({ chart, activeStep = 0 }
           `;
           svgElement.prepend(style);
 
-          const sequence = Array.from(svgElement.querySelectorAll('g.node, g.edgePath, g.edge')) as SVGGElement[];
-          sequenceRef.current = sequence;
+          const allElements = Array.from(svgElement.querySelectorAll('g.node, g.edgePath, g.edge')) as SVGGElement[];
+          const nodeElements = Array.from(svgElement.querySelectorAll('g.node')) as SVGGElement[];
+          const edgeElements = Array.from(svgElement.querySelectorAll('g.edgePath, g.edge')) as SVGGElement[];
+          elementPoolRef.current = allElements;
+
+          const nodeMap = new Map<string, SVGGElement>();
+          nodeElements.forEach((element) => {
+            const id = getMermaidNodeId(element);
+            if (id && !nodeMap.has(id)) nodeMap.set(id, element);
+          });
+
+          const edgeMap = new Map<string, SVGGElement>();
+          edgeElements.forEach((element) => {
+            const key = getMermaidEdgeKey(element);
+            if (key && !edgeMap.has(key)) edgeMap.set(key, element);
+          });
+
+          const { nodeSequence, edgeSequence } = buildPassageSequence(chart);
+          if (nodeSequence.length) {
+            nodeSequenceRef.current = nodeSequence.map((id) => nodeMap.get(id) ?? null);
+            edgeSequenceRef.current = edgeSequence.map((key) => (key ? edgeMap.get(key) ?? null : null));
+          } else {
+            nodeSequenceRef.current = nodeElements;
+            edgeSequenceRef.current = nodeElements.map(() => null);
+          }
           
           setupZoom(svgElement, gElement as SVGGElement);
         }
@@ -164,18 +332,25 @@ const MermaidDiagram: React.FC<MermaidDiagramProps> = ({ chart, activeStep = 0 }
   }, [chart]);
 
   useEffect(() => {
-    const sequence = sequenceRef.current;
+    const sequence = nodeSequenceRef.current;
+    const allElements = elementPoolRef.current;
     if (!sequence.length) return;
-    sequence.forEach((element) => {
+    allElements.forEach((element) => {
       element.classList.remove('algo-visited');
       element.classList.remove('algo-active');
     });
     const cappedIndex = Math.min(activeStep, sequence.length);
     for (let i = 0; i < cappedIndex; i += 1) {
-      sequence[i].classList.add('algo-visited');
+      const nodeElement = nodeSequenceRef.current[i];
+      const edgeElement = edgeSequenceRef.current[i];
+      if (edgeElement) edgeElement.classList.add('algo-visited');
+      if (nodeElement) nodeElement.classList.add('algo-visited');
     }
     if (cappedIndex > 0) {
-      sequence[cappedIndex - 1].classList.add('algo-active');
+      const nodeElement = nodeSequenceRef.current[cappedIndex - 1];
+      const edgeElement = edgeSequenceRef.current[cappedIndex - 1];
+      if (edgeElement) edgeElement.classList.add('algo-active');
+      if (nodeElement) nodeElement.classList.add('algo-active');
     }
   }, [activeStep]);
 
