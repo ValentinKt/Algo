@@ -6,6 +6,9 @@ package com.algo.sorting.insertion;
 
 import com.algo.base.Algorithm;
 import com.algo.model.AlgorithmStep;
+import static com.algo.utils.ColorUtils.*;
+import com.algo.utils.IO;
+import java.util.Arrays;
 import java.util.Map;
 import java.util.function.Consumer;
 import org.springframework.stereotype.Component;
@@ -59,7 +62,9 @@ public class InsertionSort implements Algorithm {
     public void sort(int[] array, Consumer<AlgorithmStep> stepListener) {
         var length = array.length;
         var stepCount = 0;
+        IO.println(colorize("Début du tri par insertion sur le tableau : %s".formatted(Arrays.toString(array)), ANSI_BLUE));
 
+        // État initial
         stepListener.accept(new AlgorithmStep(
             getId(), ++stepCount, "État initial", 
             Map.of("array", array.clone()), "ARRAY"
@@ -70,6 +75,7 @@ public class InsertionSort implements Algorithm {
             var currentValue = array[currentIndex];
             var comparisonIndex = currentIndex - 1;
 
+            IO.println(colorize("\nInsertion de l'élément %d (index %d)".formatted(currentValue, currentIndex), ANSI_PURPLE));
             stepListener.accept(new AlgorithmStep(
                 getId(), ++stepCount, "Élément à insérer : %d".formatted(currentValue), 
                 Map.of("array", array.clone(), "current", currentIndex), "ARRAY"
@@ -79,6 +85,7 @@ public class InsertionSort implements Algorithm {
             // plus grands que currentValue vers une position en avant
             // de leur position actuelle.
             while (comparisonIndex >= 0 && array[comparisonIndex] > currentValue) {
+                IO.println(colorize("  Déplacement de %d vers la droite".formatted(array[comparisonIndex]), ANSI_CYAN));
                 stepListener.accept(new AlgorithmStep(
                     getId(), ++stepCount, "Déplacement de %d".formatted(array[comparisonIndex]), 
                     Map.of("array", array.clone(), "comparing", new int[]{comparisonIndex, comparisonIndex + 1}), "ARRAY"
@@ -94,6 +101,7 @@ public class InsertionSort implements Algorithm {
             }
             
             // Insérer currentValue à sa position correcte
+            IO.println(colorize("  Insertion de %d à l'index %d".formatted(currentValue, comparisonIndex + 1), ANSI_YELLOW));
             array[comparisonIndex + 1] = currentValue;
             
             stepListener.accept(new AlgorithmStep(
@@ -101,6 +109,7 @@ public class InsertionSort implements Algorithm {
                 Map.of("array", array.clone(), "current", comparisonIndex + 1), "ARRAY"
             ));
         }
+        IO.println(colorize("\nTri par insertion terminé. Tableau trié : %s".formatted(Arrays.toString(array)), ANSI_GREEN));
         
         stepListener.accept(new AlgorithmStep(
             getId(), ++stepCount, "Tri terminé", 
