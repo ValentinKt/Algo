@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ALGORITHMS, type Algorithm } from './data/algorithms';
+import { type Algorithm } from './data/algorithms';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -31,8 +31,8 @@ import { Separator } from "@/components/ui/separator";
 import { webSocketService } from './lib/websocket';
 
 function App() {
-  const [algorithms, setAlgorithms] = useState<Algorithm[]>(ALGORITHMS);
-  const [selectedAlgo, setSelectedAlgo] = useState<Algorithm>(ALGORITHMS[0]);
+  const [algorithms, setAlgorithms] = useState<Algorithm[]>([]);
+  const [selectedAlgo, setSelectedAlgo] = useState<Algorithm | null>(null);
   const [activeTab, setActiveTab] = useState<string>("pseudo");
   const [isSimulating, setIsSimulating] = useState(false);
   const [logs, setLogs] = useState<string[]>([]);
@@ -51,22 +51,26 @@ function App() {
   useEffect(() => {
     const loadAlgorithms = async () => {
       try {
-        const syncResponse = await fetch('http://localhost:8080/api/algorithms/sync', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(ALGORITHMS),
-        });
-        if (!syncResponse.ok) {
-          throw new Error(`Erreur de synchronisation: ${syncResponse.status}`);
-        }
         const response = await fetch('http://localhost:8080/api/algorithms');
         if (!response.ok) {
           throw new Error(`Erreur de chargement: ${response.status}`);
         }
         const data = await response.json();
-        if (Array.isArray(data) && data.length > 0) {
+        if (Array.isArray(data)) {
           setAlgorithms(data);
-          setSelectedAlgo((current) => data.find((algo) => algo.id === current.id) ?? data[0]);
+          setSelectedAlgo((current) => data.find((algo) => algo.id === current?.id) ?? data[0] ?? null);
+          if (data.length === 0) {
+            toast.error("Aucun algorithme n'est disponible en base.");
+          }
+        }
+        const hydrationResponse = await fetch('http://localhost:8080/api/algorithms/hydration');
+        if (hydrationResponse.ok) {
+          const report = await hydrationResponse.json();
+          if (report?.issues?.length > 0) {
+            toast.warning(`Hydratation incomplète pour ${report.issues.length} algorithme(s).`);
+          } else if (report?.total > 0) {
+            toast.success('Hydratation complète des algorithmes.');
+          }
         }
       } catch {
         toast.error('Impossible de charger les algorithmes depuis le backend.');
@@ -109,6 +113,10 @@ function App() {
   };
 
   const executeAlgorithm = async () => {
+    if (!selectedAlgo) {
+      toast.error("Aucun algorithme sélectionné.");
+      return;
+    }
     setIsSimulating(true);
     isSimulatingRef.current = true;
     setLogs([]);
@@ -220,17 +228,17 @@ function App() {
                     key={algo.id}
                     onClick={() => handleAlgoChange(algo)}
                     className={`w-full group flex items-center gap-3 p-3 rounded-xl text-sm font-medium transition-all duration-200 ${
-                      selectedAlgo.id === algo.id
+                      selectedAlgo?.id === algo.id
                         ? 'bg-white text-teal-700 shadow-sm ring-1 ring-zinc-200'
                         : 'text-zinc-600 hover:bg-white hover:shadow-sm'
                     }`}
                   >
                     <div className={`h-2 w-2 rounded-full transition-all ${
-                      selectedAlgo.id === algo.id ? 'bg-teal-500 scale-125' : 'bg-zinc-300 group-hover:bg-zinc-400'
+                      selectedAlgo?.id === algo.id ? 'bg-teal-500 scale-125' : 'bg-zinc-300 group-hover:bg-zinc-400'
                     }`} />
                     {algo.name}
                     <ChevronRight className={`ml-auto h-4 w-4 transition-transform duration-200 ${
-                      selectedAlgo.id === algo.id ? 'translate-x-0 opacity-100' : '-translate-x-2 opacity-0'
+                      selectedAlgo?.id === algo.id ? 'translate-x-0 opacity-100' : '-translate-x-2 opacity-0'
                     }`} />
                   </button>
                 ))}
@@ -261,8 +269,8 @@ function App() {
                     <button
                       key={algo.id}
                       onClick={() => handleAlgoChange(algo)}
-                      className={`w-full flex items-center gap-3 p-3 rounded-xl text-sm font-medium transition-all ${
-                        selectedAlgo.id === algo.id ? 'bg-teal-50 text-teal-700' : 'text-zinc-600'
+                    className={`w-full flex items-center gap-3 p-3 rounded-xl text-sm font-medium transition-all ${
+                      selectedAlgo?.id === algo.id ? 'bg-teal-50 text-teal-700' : 'text-zinc-600'
                       }`}
                     >
                       {algo.name}
@@ -280,8 +288,8 @@ function App() {
           <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
             <div className="space-y-3">
               <div className="flex items-center gap-2">
-                <Badge className="bg-teal-600/10 text-teal-700 hover:bg-teal-600/10 border-none font-bold uppercase tracking-widest text-[10px]">
-                  {selectedAlgo.category}
+              <Badge className="bg-teal-600/10 text-teal-700 hover:bg-teal-600/10 border-none font-bold uppercase tracking-widest text-[10px]">
+                  {selectedAlgo?.category ?? 'Aucun'}
                 </Badge>
                 <span className="text-zinc-300">•</span>
                 <div className="flex items-center gap-1 text-zinc-400 text-xs">
@@ -289,16 +297,16 @@ function App() {
                 </div>
               </div>
               <h1 className="text-5xl font-black tracking-tighter text-zinc-900 leading-none">
-                {selectedAlgo.name}
+                {selectedAlgo?.name ?? 'Aucun algorithme chargé'}
               </h1>
               <p className="text-zinc-500 text-lg max-w-2xl font-medium leading-relaxed">
-                {selectedAlgo.description}
+                {selectedAlgo?.description ?? 'Chargez les algorithmes depuis la base de données.'}
               </p>
             </div>
             <div className="flex items-center gap-3">
               <Button 
                 onClick={executeAlgorithm}
-                disabled={isSimulating}
+                disabled={!selectedAlgo || isSimulating}
                 className="h-14 px-8 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white shadow-xl shadow-teal-600/20 font-bold text-lg transition-all hover:scale-[1.02] active:scale-95"
               >
                 {isSimulating ? (
@@ -338,7 +346,7 @@ function App() {
                       </div>
                     </div>
                     <pre className="p-8 text-sm font-mono leading-relaxed text-zinc-300 overflow-x-auto scrollbar-thin scrollbar-thumb-zinc-800">
-                      <code>{selectedAlgo.pseudoCode}</code>
+                      <code>{selectedAlgo?.pseudoCode ?? '// Aucun pseudo-code disponible.'}</code>
                     </pre>
                   </div>
                 </TabsContent>
@@ -381,7 +389,7 @@ function App() {
                     </div>
                     <div>
                       <p className="text-xs font-bold text-zinc-400 uppercase tracking-widest">Complexité Temporelle</p>
-                      <p className="text-2xl font-black text-zinc-900">{selectedAlgo.complexity.time}</p>
+                      <p className="text-2xl font-black text-zinc-900">{selectedAlgo?.complexity?.time ?? 'N/A'}</p>
                     </div>
                   </div>
                 </Card>
@@ -392,7 +400,7 @@ function App() {
                     </div>
                     <div>
                       <p className="text-xs font-bold text-zinc-400 uppercase tracking-widest">Complexité Spatiale</p>
-                      <p className="text-2xl font-black text-zinc-900">{selectedAlgo.complexity.space}</p>
+                      <p className="text-2xl font-black text-zinc-900">{selectedAlgo?.complexity?.space ?? 'N/A'}</p>
                     </div>
                   </div>
                 </Card>
@@ -408,7 +416,7 @@ function App() {
                 <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100 uppercase tracking-wider">Flux Logique</h3>
               </div>
               <Card className="h-[calc(100vh-280px)] min-h-[600px] border-zinc-200/60 shadow-sm overflow-hidden bg-white/50 backdrop-blur-sm sticky top-10">
-                {selectedAlgo.mermaid ? (
+                {selectedAlgo?.mermaid ? (
                   <MermaidDiagram chart={selectedAlgo.mermaid} activeStep={graphStep} />
                 ) : (
                   <div className="flex flex-col items-center justify-center h-full text-zinc-400 gap-4">

@@ -6,7 +6,7 @@ export interface AlgorithmStep {
   stepNumber: number;
   description: string;
   state: Record<string, unknown>;
-  type: 'ARRAY' | 'GRID' | 'TREE';
+  type: 'ARRAY' | 'GRID' | 'TREE' | 'GRAPH';
 }
 
 export interface StepsComplete {

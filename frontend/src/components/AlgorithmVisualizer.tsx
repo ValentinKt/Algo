@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { webSocketService, type AlgorithmStep } from '../lib/websocket';
 import ArrayVisualizer from './ArrayVisualizer';
 import GridVisualizer from './GridVisualizer';
+import GraphVisualizer from './GraphVisualizer';
 import { Card, CardHeader, CardTitle, CardContent } from './ui/card';
 import { Button } from './ui/button';
 import { ScrollArea } from './ui/scroll-area';
@@ -94,6 +95,10 @@ const AlgorithmVisualizer: React.FC = () => {
     trying?: [number, number];
     placed?: [number, number];
     backtrack?: [number, number];
+  };
+  const graphState = (currentStep?.state ?? {}) as {
+    matrix?: number[][];
+    colors?: number[];
   };
 
   // Helper to get category color
@@ -230,6 +235,12 @@ const AlgorithmVisualizer: React.FC = () => {
                           left={arrayState.left}
                           right={arrayState.right}
                           middle={arrayState.middle}
+                        />
+                      ) : currentStep.type === 'GRAPH' ? (
+                        <GraphVisualizer 
+                           adjacencyMatrix={graphState.matrix}
+                           colors={graphState.colors}
+                           className="w-full h-full min-h-[500px]"
                         />
                       ) : (
                         <GridVisualizer 
