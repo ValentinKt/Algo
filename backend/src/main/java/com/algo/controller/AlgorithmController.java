@@ -40,6 +40,14 @@ public class AlgorithmController {
         return algorithmService.listAlgorithmDefinitions();
     }
 
+    /// Vérifie l'hydratation des algorithmes en base.
+    ///
+    /// @return rapport d'hydratation.
+    @GetMapping("/hydration")
+    public AlgorithmService.AlgorithmHydrationReport hydrationReport() {
+        return algorithmService.hydrationReport();
+    }
+
     @PostMapping("/{algoId}/execute")
     public List<String> executeAlgorithm(@PathVariable String algoId, @RequestBody Map<String, Object> payload) {
         var input = new int[]{64, 34, 25, 12, 22, 11, 90};

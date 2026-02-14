@@ -8,6 +8,7 @@ import com.algo.entity.ExecutionLog;
 import com.algo.repository.AlgorithmRepository;
 import com.algo.repository.ExecutionLogRepository;
 import com.algo.utils.IO;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -40,6 +41,23 @@ public class AlgorithmService {
         AlgorithmComplexity complexity,
         String pseudoCode,
         String mermaid
+    ) {}
+
+    /// # AlgorithmHydrationIssue
+    ///
+    /// Champs manquants pour un algorithme en base.
+    public record AlgorithmHydrationIssue(
+        String id,
+        List<String> missingFields
+    ) {}
+
+    /// # AlgorithmHydrationReport
+    ///
+    /// Rapport d'hydratation des algorithmes.
+    public record AlgorithmHydrationReport(
+        int total,
+        int hydrated,
+        List<AlgorithmHydrationIssue> issues
     ) {}
 
     private final ExecutionLogRepository repository;
@@ -100,7 +118,12 @@ public class AlgorithmService {
                 }
                 return algorithmMap.get(entity.getId());
             })
-            .orElse(null);
+            .orElseGet(() -> {
+                if ("base-sort".equals(algoId)) {
+                    return algorithmMap.get("radix-sort");
+                }
+                return algorithmMap.get(algoId);
+            });
     }
 
     /// Liste les algorithmes stockés en base sous forme de définitions frontend.
@@ -139,6 +162,43 @@ public class AlgorithmService {
         }
     }
 
+    /// Vérifie l'hydratation des algorithmes en base.
+    ///
+    /// @return rapport d'hydratation.
+    public AlgorithmHydrationReport hydrationReport() {
+        List<AlgorithmEntity> entities = algorithmRepository.findAll();
+        var issues = new ArrayList<AlgorithmHydrationIssue>();
+        for (var entity : entities) {
+            var missing = new ArrayList<String>();
+            if (entity.getId() == null || entity.getId().isBlank()) {
+                missing.add("id");
+            }
+            if (entity.getName() == null || entity.getName().isBlank()) {
+                missing.add("name");
+            }
+            if (entity.getCategory() == null || entity.getCategory().isBlank()) {
+                missing.add("category");
+            }
+            if (entity.getDescription() == null || entity.getDescription().isBlank()) {
+                missing.add("description");
+            }
+            if (entity.getPseudoCode() == null || entity.getPseudoCode().isBlank()) {
+                missing.add("pseudoCode");
+            }
+            if (entity.getComplexityTime() == null || entity.getComplexityTime().isBlank()) {
+                missing.add("complexity.time");
+            }
+            if (entity.getComplexitySpace() == null || entity.getComplexitySpace().isBlank()) {
+                missing.add("complexity.space");
+            }
+            if (!missing.isEmpty()) {
+                issues.add(new AlgorithmHydrationIssue(entity.getId(), missing));
+            }
+        }
+        var hydrated = Math.max(0, entities.size() - issues.size());
+        return new AlgorithmHydrationReport(entities.size(), hydrated, issues);
+    }
+
     /// Exécute un algorithme par son identifiant.
     ///
     /// @param algoId identifiant de l'algorithme.
@@ -155,6 +215,7 @@ public class AlgorithmService {
             var algorithm = getAlgorithmFromDb(algoId);
             if (algorithm != null) {
                 executedAlgorithm = algorithm;
+                var stepAlgorithmId = algoId;
                 var params = new HashMap<String, Object>();
                 params.put("input", input.clone());
                 // Handle special cases for targets if needed
@@ -205,8 +266,18 @@ public class AlgorithmService {
                 algorithm.execute(params, step -> {
                     // Optionnel : ajouter un petit délai pour la visualisation en temps réel
                     try { Thread.sleep(500); } catch (InterruptedException ignored) {}
-                    lastStepNumber.set(step.stepNumber());
-                    messagingTemplate.convertAndSend("/topic/steps", step);
+                    var stepPayload = step;
+                    if (!stepAlgorithmId.equals(step.algorithmId())) {
+                        stepPayload = new com.algo.model.AlgorithmStep(
+                            stepAlgorithmId,
+                            step.stepNumber(),
+                            step.description(),
+                            step.state(),
+                            step.type()
+                        );
+                    }
+                    lastStepNumber.set(stepPayload.stepNumber());
+                    messagingTemplate.convertAndSend("/topic/steps", stepPayload);
                 });
                 
                 // Stop capturing logs IMMEDIATELY after execution finished
