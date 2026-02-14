@@ -3,10 +3,13 @@ package com.algo.service;
 
 
 import com.algo.base.Algorithm;
+import com.algo.entity.AlgorithmEntity;
 import com.algo.entity.ExecutionLog;
 import com.algo.model.AlgorithmStep;
+import com.algo.repository.AlgorithmRepository;
 import com.algo.repository.ExecutionLogRepository;
 import com.algo.utils.IO;
+import jakarta.annotation.PostConstruct;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -19,16 +22,62 @@ import org.springframework.stereotype.Service;
 public class AlgorithmService {
 
     private final ExecutionLogRepository repository;
+    private final AlgorithmRepository algorithmRepository;
     private final Map<String, Algorithm> algorithmMap;
     private final SimpMessagingTemplate messagingTemplate;
 
-    public AlgorithmService(ExecutionLogRepository repository, List<Algorithm> algorithms, SimpMessagingTemplate messagingTemplate) {
+    public AlgorithmService(ExecutionLogRepository repository, 
+                            AlgorithmRepository algorithmRepository,
+                            List<Algorithm> algorithms, 
+                            SimpMessagingTemplate messagingTemplate) {
         this.repository = repository;
+        this.algorithmRepository = algorithmRepository;
         this.messagingTemplate = messagingTemplate;
         this.algorithmMap = new HashMap<>();
         for (var algo : algorithms) {
             this.algorithmMap.put(algo.getId(), algo);
         }
+    }
+
+    /// Synchronise les algorithmes en base de données au démarrage.
+    @PostConstruct
+    public void syncAlgorithms() {
+        for (Algorithm algo : algorithmMap.values()) {
+            try {
+                // Créer un JSON simple manuellement pour éviter les problèmes de dépendance Jackson
+                String json = String.format(
+                    "{\"id\":\"%s\", \"name\":\"%s\", \"category\":\"%s\"}",
+                    algo.getId(), algo.getName(), algo.getCategory()
+                );
+                
+                AlgorithmEntity entity = algorithmRepository.findById(algo.getId())
+                    .orElse(new AlgorithmEntity());
+                
+                entity.setId(algo.getId());
+                entity.setName(algo.getName());
+                entity.setDescription(algo.getDescription());
+                entity.setCategory(algo.getCategory());
+                entity.setFullJson(json);
+                
+                algorithmRepository.save(entity);
+            } catch (Exception e) {
+                IO.println("Erreur lors de la synchronisation de l'algorithme " + algo.getId() + " : " + e.getMessage());
+            }
+        }
+    }
+
+    /// Récupère un algorithme instancié depuis son JSON en base.
+    ///
+    /// @param algoId identifiant de l'algorithme.
+    /// @return l'algorithme instancié ou null.
+    public Algorithm getAlgorithmFromDb(String algoId) {
+        return algorithmRepository.findById(algoId)
+            .map(entity -> {
+                // Pour l'instant on retourne l'instance gérée par Spring
+                // mais l'ID vient de la base pour valider l'existence
+                return algorithmMap.get(entity.getId());
+            })
+            .orElse(null);
     }
 
     /// Exécute un algorithme par son identifiant.
@@ -40,7 +89,7 @@ public class AlgorithmService {
         IO.startCapturing();
         
         try {
-            var algorithm = algorithmMap.get(algoId);
+            var algorithm = getAlgorithmFromDb(algoId);
             if (algorithm != null) {
                 var params = new HashMap<String, Object>();
                 params.put("input", input.clone());

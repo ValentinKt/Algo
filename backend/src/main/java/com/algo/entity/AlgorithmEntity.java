@@ -17,6 +17,9 @@ public class AlgorithmEntity {
     @Column(columnDefinition = "TEXT")
     private String description;
     
+    @Column(columnDefinition = "TEXT")
+    private String fullJson;
+    
     private String category;
     
     private LocalDateTime lastSync;
@@ -29,11 +32,13 @@ public class AlgorithmEntity {
     /// @param name nom de l'algorithme.
     /// @param description description.
     /// @param category catégorie.
-    public AlgorithmEntity(String id, String name, String description, String category) {
+    /// @param fullJson JSON complet de l'algorithme.
+    public AlgorithmEntity(String id, String name, String description, String category, String fullJson) {
         this.id = id;
         this.name = name;
         this.description = description;
         this.category = category;
+        this.fullJson = fullJson;
         this.lastSync = LocalDateTime.now();
     }
 
@@ -46,6 +51,9 @@ public class AlgorithmEntity {
 
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
+
+    public String getFullJson() { return fullJson; }
+    public void setFullJson(String fullJson) { this.fullJson = fullJson; }
 
     public String getCategory() { return category; }
     public void setCategory(String category) { this.category = category; }
