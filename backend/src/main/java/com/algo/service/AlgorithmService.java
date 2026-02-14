@@ -3,9 +3,7 @@ package com.algo.service;
 
 
 import com.algo.base.Algorithm;
-import com.algo.entity.AlgorithmEntity;
 import com.algo.entity.ExecutionLog;
-import com.algo.model.AlgorithmStep;
 import com.algo.repository.AlgorithmRepository;
 import com.algo.repository.ExecutionLogRepository;
 import com.algo.utils.IO;
@@ -14,6 +12,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.regex.Pattern;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
@@ -38,6 +37,33 @@ public class AlgorithmService {
         }
     }
 
+    public Algorithm createAlgorithmFromJson(String json) {
+        if (json == null || json.isBlank()) {
+            return null;
+        }
+        try {
+            var className = extractJsonField(json, "implementationClass");
+            if (className != null) {
+                var clazz = Class.forName(className);
+                if (Algorithm.class.isAssignableFrom(clazz)) {
+                    return (Algorithm) clazz.getDeclaredConstructor().newInstance();
+                }
+            }
+        } catch (Exception e) {
+            IO.println("Erreur lors de l'instanciation depuis JSON : " + e.getMessage());
+        }
+        return null;
+    }
+
+    private String extractJsonField(String json, String field) {
+        var pattern = Pattern.compile("\"" + Pattern.quote(field) + "\"\\s*:\\s*\"([^\"]*)\"");
+        var matcher = pattern.matcher(json);
+        if (matcher.find()) {
+            return matcher.group(1);
+        }
+        return null;
+    }
+
     /// Récupère un algorithme instancié depuis son JSON en base.
     ///
     /// @param algoId identifiant de l'algorithme.
@@ -45,8 +71,10 @@ public class AlgorithmService {
     public Algorithm getAlgorithmFromDb(String algoId) {
         return algorithmRepository.findById(algoId)
             .map(entity -> {
-                // Pour l'instant on retourne l'instance gérée par Spring
-                // mais l'ID vient de la base pour valider l'existence
+                var fromJson = createAlgorithmFromJson(entity.getFullJson());
+                if (fromJson != null) {
+                    return fromJson;
+                }
                 return algorithmMap.get(entity.getId());
             })
             .orElse(null);
@@ -59,10 +87,12 @@ public class AlgorithmService {
     /// @return liste des logs d'exécution.
     public List<String> execute(String algoId, int[] input) {
         IO.startCapturing();
+        Algorithm executedAlgorithm = null;
         
         try {
             var algorithm = getAlgorithmFromDb(algoId);
             if (algorithm != null) {
+                executedAlgorithm = algorithm;
                 var params = new HashMap<String, Object>();
                 params.put("input", input.clone());
                 // Handle special cases for targets if needed
@@ -130,8 +160,7 @@ public class AlgorithmService {
         try {
             var log = new ExecutionLog();
             log.setAlgorithmId(algoId);
-            var algorithm = algorithmMap.get(algoId);
-            log.setAlgorithmName(algorithm != null ? algorithm.getName() : algoId);
+            log.setAlgorithmName(executedAlgorithm != null ? executedAlgorithm.getName() : algoId);
             log.setInputData(Arrays.toString(input));
             log.setOutputLogs(logs.stream().collect(Collectors.joining("\n")));
             repository.save(log);

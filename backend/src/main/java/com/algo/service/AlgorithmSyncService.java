@@ -28,20 +28,33 @@ public class AlgorithmSyncService {
     @Transactional
     public void syncAlgorithms() {
         for (var algo : algorithms) {
-            String json = String.format(
-                "{\"id\":\"%s\", \"name\":\"%s\", \"category\":\"%s\"}",
-                algo.getId(), algo.getName(), algo.getCategory()
-            );
+            try {
+                var json = "{\"id\":\"" + escapeJson(algo.getId())
+                    + "\",\"name\":\"" + escapeJson(algo.getName())
+                    + "\",\"description\":\"" + escapeJson(algo.getDescription())
+                    + "\",\"category\":\"" + escapeJson(algo.getCategory())
+                    + "\",\"implementationClass\":\"" + escapeJson(algo.getClass().getName())
+                    + "\"}";
 
-            var entity = new AlgorithmEntity(
-                algo.getId(),
-                algo.getName(),
-                algo.getDescription(),
-                algo.getCategory(),
-                json
-            );
-            repository.save(entity);
+                var entity = new AlgorithmEntity(
+                    algo.getId(),
+                    algo.getName(),
+                    algo.getDescription(),
+                    algo.getCategory(),
+                    json
+                );
+                repository.save(entity);
+            } catch (Exception e) {
+                IO.println("Erreur lors de la synchronisation de l'algorithme " + algo.getId() + " : " + e.getMessage());
+            }
         }
         IO.println("Synchronisation de " + algorithms.size() + " algorithmes terminée.");
+    }
+
+    private String escapeJson(String value) {
+        if (value == null) {
+            return "";
+        }
+        return value.replace("\\", "\\\\").replace("\"", "\\\"");
     }
 }
