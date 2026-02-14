@@ -22,7 +22,6 @@ public class AlgorithmController {
 
     @PostMapping("/{algoId}/execute")
     public List<String> executeAlgorithm(@PathVariable String algoId, @RequestBody Map<String, Object> payload) {
-        // Default input if not provided
         var input = new int[]{64, 34, 25, 12, 22, 11, 90};
         
         if (payload.containsKey("input")) {

@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 @Table(name = "algorithms")
 public class AlgorithmEntity {
     @Id
-    private String id; // L'identifiant unique (ex: "bubble-sort")
+    private String id;
 
     private String name;
     
@@ -42,7 +42,6 @@ public class AlgorithmEntity {
         this.lastSync = LocalDateTime.now();
     }
 
-    // Getters and Setters
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
 

@@ -5,6 +5,9 @@ package com.algo;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
+/// # BackendApplication
+///
+/// Point d'entrée principal de l'application backend.
 @SpringBootApplication
 public class BackendApplication {
     public void main() {
@@ -12,6 +15,7 @@ public class BackendApplication {
     }
 
     public static void main(String[] args) {
-        new BackendApplication().main();
+        var app = new BackendApplication();
+        app.main();
     }
 }
