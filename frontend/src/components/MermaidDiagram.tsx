@@ -52,9 +52,9 @@ const MermaidDiagram: React.FC<MermaidDiagramProps> = ({ chart }) => {
       const { width: containerWidth, height: containerHeight } = containerRef.current.getBoundingClientRect();
       const bbox = gElement.getBBox();
       
-      // Use 95% of available space to be very close to edges like in the image
-      const padding = 0;
-      const scale = Math.max(
+      // Use a fixed padding to prevent the graph from being too large and touching edges
+      const padding = 60;
+      const scale = Math.min(
         (containerWidth - padding) / bbox.width,
         (containerHeight - padding) / bbox.height
       );
@@ -87,7 +87,7 @@ const MermaidDiagram: React.FC<MermaidDiagramProps> = ({ chart }) => {
           svgRef.current = svgElement;
           svgElement.setAttribute('width', '100%');
           svgElement.setAttribute('height', '100%');
-          svgElement.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+          svgElement.setAttribute('preserveAspectRatio', 'xMidYMid meet');
           svgElement.style.maxWidth = '100%';
           svgElement.style.height = '100%';
 
@@ -137,8 +137,8 @@ const MermaidDiagram: React.FC<MermaidDiagramProps> = ({ chart }) => {
       const { width: containerWidth, height: containerHeight } = container.getBoundingClientRect();
       const bbox = (g.node() as SVGGElement).getBBox();
       
-      const padding = 0;
-      const scale = Math.max(
+      const padding = 60;
+      const scale = Math.min(
         (containerWidth - padding) / bbox.width,
         (containerHeight - padding) / bbox.height
       );

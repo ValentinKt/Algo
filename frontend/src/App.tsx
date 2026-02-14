@@ -242,54 +242,8 @@ function App() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
-            <div className="xl:col-span-2 space-y-8">
-              {/* Flow Diagram Section */}
-              <div className="space-y-4">
-                <div className="flex items-center gap-2">
-                  <div className="bg-teal-100 p-2 rounded-lg">
-                    <Share2 className="w-4 h-4 text-teal-700" />
-                  </div>
-                  <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100 uppercase tracking-wider">Flux Logique</h3>
-                </div>
-                <Card className="h-[600px] border-zinc-200/60 shadow-sm overflow-hidden bg-white/50 backdrop-blur-sm">
-                  {selectedAlgo.mermaid ? (
-                    <MermaidDiagram chart={selectedAlgo.mermaid} />
-                  ) : (
-                    <div className="flex flex-col items-center justify-center h-full text-zinc-400 gap-4">
-                      <Share2 className="w-12 h-12 opacity-20" />
-                      <p className="text-sm font-medium">Aucun diagramme de flux disponible</p>
-                    </div>
-                  )}
-                </Card>
-              </div>
-
-              {/* Complexities Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Card className="border-none bg-white shadow-sm ring-1 ring-zinc-200/60 rounded-3xl p-6">
-                  <div className="flex items-center gap-4">
-                    <div className="h-12 w-12 rounded-2xl bg-amber-50 flex items-center justify-center">
-                      <Timer className="h-6 w-6 text-amber-600" />
-                    </div>
-                    <div>
-                      <p className="text-xs font-bold text-zinc-400 uppercase tracking-widest">Complexité Temporelle</p>
-                      <p className="text-2xl font-black text-zinc-900">{selectedAlgo.complexity.time}</p>
-                    </div>
-                  </div>
-                </Card>
-                <Card className="border-none bg-white shadow-sm ring-1 ring-zinc-200/60 rounded-3xl p-6">
-                  <div className="flex items-center gap-4">
-                    <div className="h-12 w-12 rounded-2xl bg-blue-50 flex items-center justify-center">
-                      <Box className="h-6 w-6 text-blue-600" />
-                    </div>
-                    <div>
-                      <p className="text-xs font-bold text-zinc-400 uppercase tracking-widest">Complexité Spatiale</p>
-                      <p className="text-2xl font-black text-zinc-900">{selectedAlgo.complexity.space}</p>
-                    </div>
-                  </div>
-                </Card>
-              </div>
-
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
+            <div className="space-y-8">
               {/* Tabs Section */}
               <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
                 <TabsList className="bg-zinc-100/50 p-1 rounded-2xl h-14 border mb-6">
@@ -342,10 +296,52 @@ function App() {
                   </div>
                 </TabsContent>
               </Tabs>
+
+              {/* Complexities Grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <Card className="border-none bg-white shadow-sm ring-1 ring-zinc-200/60 rounded-3xl p-6">
+                  <div className="flex items-center gap-4">
+                    <div className="h-12 w-12 rounded-2xl bg-amber-50 flex items-center justify-center">
+                      <Timer className="h-6 w-6 text-amber-600" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold text-zinc-400 uppercase tracking-widest">Complexité Temporelle</p>
+                      <p className="text-2xl font-black text-zinc-900">{selectedAlgo.complexity.time}</p>
+                    </div>
+                  </div>
+                </Card>
+                <Card className="border-none bg-white shadow-sm ring-1 ring-zinc-200/60 rounded-3xl p-6">
+                  <div className="flex items-center gap-4">
+                    <div className="h-12 w-12 rounded-2xl bg-blue-50 flex items-center justify-center">
+                      <Box className="h-6 w-6 text-blue-600" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold text-zinc-400 uppercase tracking-widest">Complexité Spatiale</p>
+                      <p className="text-2xl font-black text-zinc-900">{selectedAlgo.complexity.space}</p>
+                    </div>
+                  </div>
+                </Card>
+              </div>
             </div>
 
-            {/* Sidebar Stats */}
-            <div className="space-y-6">
+            {/* Flow Diagram Section - Now on the right */}
+            <div className="space-y-4">
+              <div className="flex items-center gap-2">
+                <div className="bg-teal-100 p-2 rounded-lg">
+                  <Share2 className="w-4 h-4 text-teal-700" />
+                </div>
+                <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100 uppercase tracking-wider">Flux Logique</h3>
+              </div>
+              <Card className="h-[calc(100vh-280px)] min-h-[600px] border-zinc-200/60 shadow-sm overflow-hidden bg-white/50 backdrop-blur-sm sticky top-10">
+                {selectedAlgo.mermaid ? (
+                  <MermaidDiagram chart={selectedAlgo.mermaid} />
+                ) : (
+                  <div className="flex flex-col items-center justify-center h-full text-zinc-400 gap-4">
+                    <Share2 className="w-12 h-12 opacity-20" />
+                    <p className="text-sm font-medium">Aucun diagramme de flux disponible</p>
+                  </div>
+                )}
+              </Card>
             </div>
           </div>
         </main>
