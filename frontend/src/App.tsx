@@ -82,14 +82,13 @@ function App() {
         setGraphStep(step.stepNumber);
       },
       (line) => {
-        if (!isSimulatingRef.current) {
-          return;
-        }
         setLogs(prev => [...prev, line]);
       },
       (completion) => {
         maxGraphStepRef.current = completion.lastStep;
         graphCompleteRef.current = true;
+        isSimulatingRef.current = false;
+        setIsSimulating(false);
       }
     );
     return () => {
@@ -120,26 +119,29 @@ function App() {
     const startTime = Date.now();
     
     try {
-      await toast.promise(
-      async () => {
-        const response = await fetch(`http://localhost:8080/api/algorithms/${selectedAlgo.id}/execute`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ input: [64, 34, 25, 12, 22, 11, 90] }),
-        });
+      const data = await toast.promise(
+        async () => {
+          const response = await fetch(`http://localhost:8080/api/algorithms/${selectedAlgo.id}/execute`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ input: [64, 34, 25, 12, 22, 11, 90] }),
+          });
 
-        if (!response.ok) throw new Error(`Erreur serveur: ${response.status}`);
-        return response.json();
-      },
-      {
-        loading: 'Exécution de l\'algorithme en cours...',
-        success: () => {
-          const duration = Date.now() - startTime;
-          return `Exécution terminée en ${duration}ms !`;
+          if (!response.ok) throw new Error(`Erreur serveur: ${response.status}`);
+          return response.json();
         },
-        error: 'Erreur lors de l\'exécution.',
-      }
+        {
+          loading: 'Exécution de l\'algorithme en cours...',
+          success: () => {
+            const duration = Date.now() - startTime;
+            return `Exécution terminée en ${duration}ms !`;
+          },
+          error: 'Erreur lors de l\'exécution.',
+        }
       );
+      if (Array.isArray(data)) {
+        setLogs((prev) => (prev.length > 0 ? prev : data));
+      }
     } finally {
       setIsSimulating(false);
       isSimulatingRef.current = false;
