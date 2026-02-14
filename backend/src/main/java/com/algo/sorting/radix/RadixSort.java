@@ -1,9 +1,5 @@
 package com.algo.sorting.radix;
 
-
-
-
-
 import com.algo.base.Algorithm;
 import com.algo.model.AlgorithmStep;
 import static com.algo.utils.ColorUtils.*;
@@ -131,7 +127,7 @@ public class RadixSort implements Algorithm {
             var digitValue = (array[currentIndex] / exponent) % 10;
             countArray[digitValue]++;
         }
-        IO.println("  Tableau de comptage initial (fréquences) : %s".formatted(Arrays.toString(countArray)));
+        IO.println(colorize("  Tableau de comptage initial (fréquences) : %s".formatted(Arrays.toString(countArray)), ANSI_YELLOW));
 
         stepListener.accept(new AlgorithmStep(
             getId(), ++stepCount, "Comptage des chiffres pour l'exposant " + exponent, 
@@ -142,7 +138,7 @@ public class RadixSort implements Algorithm {
         for (var digitIndex = 1; digitIndex < 10; digitIndex++) {
             countArray[digitIndex] += countArray[digitIndex - 1];
         }
-        IO.println("  Tableau de comptage cumulé (positions) : %s".formatted(Arrays.toString(countArray)));
+        IO.println(colorize("  Tableau de comptage cumulé (positions) : %s".formatted(Arrays.toString(countArray)), ANSI_YELLOW));
 
         // 3. Construire le tableau de sortie en parcourant de droite à gauche pour maintenir la stabilité
         for (var currentIndex = length - 1; currentIndex >= 0; currentIndex--) {
@@ -176,7 +172,7 @@ public class RadixSort implements Algorithm {
 
         // Trouver la valeur maximale pour connaître le nombre de chiffres
         var maxValue = getMaxValue(array);
-        IO.println("Valeur maximale trouvée : %d".formatted(maxValue));
+        IO.println(colorize("Valeur maximale trouvée : %d".formatted(maxValue), ANSI_YELLOW));
 
         // Effectuer un tri par comptage pour chaque position de chiffre (1, 10, 100...)
         for (var exponent = 1; maxValue / exponent > 0; exponent *= 10) {
